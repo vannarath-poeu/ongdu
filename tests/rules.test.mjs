@@ -127,9 +127,11 @@ test('each layer pays its winner the value of the winning hand', () => {
 });
 
 test('tied layers pay nobody, and a losing one-suit hand earns no bonus', () => {
-  // Top: 5 ties 5. Middle: one-suit 6 loses to 7. Bottom: one-suit 9 beats 8.
-  checkMatchup('2h 3d Kc / Ah 2c 3c / 2d 3s 4s', '2s 3h Kd / Ac 2c 4d / Kh Qd 8c', [1, 1]);
-  checkMatchup('2h 3d Kc / Ah 2c 3c / 2s 3s 4s', '4h Ad Kd / 5h Qd 2d / Kh Qc 8c', [3, 1]);
+  // Top: 5 ties 5. Middle: one-suit 6 loses to a mixed 7 for 1. Bottom: 9 beats 8,
+  // for 1 when the nine is of mixed suits and for 3 when it is one suit.
+  const other = '2s 3h Kd / Ah 2d 4c / Kh Qd 8c';
+  checkMatchup('2h 3d Kc / Ac 2c 3c / 4d 5s Qs', other, [1, 1]);
+  checkMatchup('2h 3d Kc / Ac 2c 3c / 4s 5s Qs', other, [3, 1]);
 });
 
 test('layers must not get weaker from top to bottom', () => {
