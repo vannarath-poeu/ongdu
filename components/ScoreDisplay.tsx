@@ -5,7 +5,7 @@ import { useLocale } from '@/lib/i18n/context';
 
 import { useState } from 'react';
 import { Player, RoundScore, PlayerArrangement, AIDifficulty } from '@/lib/types';
-import { evaluateHand, checkBonuses, validateArrangement } from '@/lib/game-logic';
+import { evaluateHand, checkBonuses, validateArrangement, rankResults } from '@/lib/game-logic';
 import Card from './Card';
 import FeedbackModal from './FeedbackModal';
 
@@ -23,8 +23,7 @@ export default function ScoreDisplay({ players, roundScores, onContinue, isGameO
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const humanPlayer = players.find(p => p.isHuman);
 
-  // Sort players by score change (winners first)
-  const sortedScores = [...roundScores].sort((a, b) => b.cashChange - a.cashChange);
+  const { scores: sortedScores, winnerIds } = rankResults(players, roundScores, isGameOver);
 
   // Check if a player has special hand or foul
   const getPlayerStatus = (player: Player): { isSpecialHand: boolean; specialHandType: string | null; isFoul: boolean } => {
@@ -105,19 +104,21 @@ export default function ScoreDisplay({ players, roundScores, onContinue, isGameO
 
         {/* Score Cards */}
         <div className="space-y-4">
-          {sortedScores.map((score, idx) => {
+          {sortedScores.map(score => {
             const player = players.find(p => p.id === score.playerId);
             if (!player) return null;
 
-            const isWinner = idx === 0 && score.cashChange > 0;
+            const isWinner = winnerIds.includes(player.id);
             const { isSpecialHand, specialHandType, isFoul } = getPlayerStatus(player);
+            // On the final screen a trophy for the last hand would compete with the crown.
+            const highlightSpecialHand = isSpecialHand && !isGameOver;
 
             return (
               <div
                 key={score.playerId}
                 className={`
                   rounded-xl p-5 border transition-all
-                  ${isSpecialHand
+                  ${highlightSpecialHand
                     ? 'bg-gradient-to-r from-emerald-900/40 to-teal-900/30 border-emerald-500/50 ring-2 ring-emerald-500/30'
                     : isWinner 
                       ? 'bg-gradient-to-r from-amber-900/30 to-yellow-900/20 border-amber-600/30' 
@@ -132,7 +133,7 @@ export default function ScoreDisplay({ players, roundScores, onContinue, isGameO
                   <div className="flex items-center gap-4">
                     <div className={`
                       w-12 h-12 rounded-full flex items-center justify-center text-2xl
-                      ${isSpecialHand
+                      ${highlightSpecialHand
                         ? 'bg-emerald-500/30 text-emerald-300'
                         : isWinner 
                           ? 'bg-amber-500/20 text-amber-400' 
@@ -141,7 +142,7 @@ export default function ScoreDisplay({ players, roundScores, onContinue, isGameO
                             : 'bg-slate-700/50 text-slate-400'
                       }
                     `}>
-                      {isSpecialHand ? '🏆' : isWinner ? '👑' : isFoul ? '❌' : player.isHuman ? '👤' : '🤖'}
+                      {highlightSpecialHand ? '🏆' : isWinner ? '👑' : isFoul ? '❌' : player.isHuman ? '👤' : '🤖'}
                     </div>
                     <div>
                       <h3 className={`font-bold text-lg ${player.isHuman ? 'text-amber-400' : 'text-slate-200'}`}>

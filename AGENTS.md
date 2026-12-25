@@ -17,7 +17,8 @@ The application is a Next.js 16 App Router project using React 19, TypeScript in
 - `lib/game-logic.ts`: deck creation/shuffling, hand evaluation, layer validation, pairwise scoring, special hands, cash updates, and a basic arrangement search. This is the central rules module.
 - `lib/ai.ts`: difficulty selection and AI arrangement/discard entry points.
 - `lib/expected-value.ts`: sampling, EV ranking, and risk-adjusted decisions used by medium/hard AI and the helper page.
-- `lib/ai.worker.ts`, `lib/use-ai-worker.ts`: Web Worker protocol and React hook that keep expensive AI searches off the browser main thread.
+- `lib/ai.worker.ts`, `lib/ai-worker-client.ts`, `lib/use-ai-worker.ts`: Web Worker protocol, request handling (timeout, restart, cancel) and React hook that keep expensive AI searches off the browser main thread.
+- `lib/ai-fallback.ts`: legal arrangement and discard used when an AI request fails, so the round can finish.
 - `lib/supabase.ts`, `lib/feedback.ts`: optional browser Supabase client and `ai_feedback` access.
 - `scripts/experiment.ts`, `scripts/experiment-types.ts`: Node CLI for comparing hard and easy AI strategies and writing CSV results.
 - `spec/ongdu.md`: detailed gameplay specification. `README.md` is the user-facing overview and setup guide.
@@ -89,7 +90,7 @@ Do not assume the two exported `findBestArrangement` implementations are interch
 
 Important current invariants include a 55-card deck, exactly three cards per layer, `top <= middle <= bottom`, a 10-point foul/special-hand outcome, pairwise zero-sum cash changes, and game end when any player reaches zero or less. Wildcards cannot form J-Q-K straights, straight flushes, or same-suit bonuses in the current implementation. Use the implementation and spec together when resolving edge cases.
 
-Worker requests are correlated by generated IDs and return promises. If adding a worker operation, update the request/response unions, worker handler, and hook together, and reject or clean up outstanding work on errors/unmount.
+Worker requests are correlated by generated IDs and return promises. If adding a worker operation, update the request/response unions and handler in `lib/ai.worker.ts` together with `lib/ai-worker-client.ts`, which sends requests and rejects or cleans up outstanding work on errors, timeout, cancel and unmount. The hook only creates and disposes the client.
 
 ## Environment, integrations, and deployment
 

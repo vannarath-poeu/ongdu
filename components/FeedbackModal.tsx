@@ -64,6 +64,7 @@ export default function FeedbackModal({
         });
         setAiSuggestion(suggestion);
       } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') return;
         console.error('Failed to calculate AI suggestion:', error);
         setAiFailed(true);
       } finally {
