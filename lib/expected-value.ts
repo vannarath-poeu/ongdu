@@ -41,21 +41,15 @@ export interface EVRankedArrangement {
 
 // Get remaining deck after removing player's cards
 export function getRemainingDeck(playerCards: Card[]): Card[] {
-  const fullDeck = createDeck();
-  const playerCardIds = new Set(playerCards.map(c => {
-    // Normalize card IDs for comparison
-    if (c.isWild) {
-      return `wild-${c.id.split('-')[1] || '1'}`;
-    }
-    return `${c.rank}-${c.suit}`;
-  }));
+  const cardKey = (card: Card) => `${card.rank}-${card.suit}`;
+  const heldCards = new Set(playerCards.filter(c => !c.isWild).map(cardKey));
+  // Wildcards are interchangeable, so count them. Typed and scanned cards have
+  // IDs that do not say which of the deck's wildcards they are.
+  let wildcardsToRemove = playerCards.filter(c => c.isWild).length;
 
-  return fullDeck.filter(card => {
-    const cardKey = card.isWild
-      ? `wild-${card.id.split('-')[1]}`
-      : `${card.rank}-${card.suit}`;
-    return !playerCardIds.has(cardKey);
-  });
+  return createDeck().filter(card =>
+    card.isWild ? wildcardsToRemove-- <= 0 : !heldCards.has(cardKey(card))
+  );
 }
 
 // Sample random opponent hands from remaining deck

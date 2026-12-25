@@ -167,6 +167,7 @@ export default function HandArrangement({ hand, onConfirm, onArrangementChange, 
         setSelectedSlot(null);
       }
     } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
       console.error('Failed to calculate best hand:', error);
       setAnalysisFailed(true);
     } finally {

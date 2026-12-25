@@ -16,6 +16,7 @@ import {
   shouldGameEnd,
 } from '@/lib/game-logic';
 import { getAIDelay, AIContext } from '@/lib/ai';
+import { getFallbackArrangement, getFallbackDiscard } from '@/lib/ai-fallback';
 import { useAIWorker } from '@/lib/use-ai-worker';
 import { getStartingCash } from '@/lib/game-setup';
 import GameLobby from '@/components/GameLobby';
@@ -43,7 +44,7 @@ export default function Home() {
     && gameState.players.some(player => !player.isHuman && !player.isReady);
 
   // AI Worker for off-main-thread calculations
-  const { getArrangement, getDiscard } = useAIWorker();
+  const { getArrangement, getDiscard, cancel: cancelAIRequests } = useAIWorker();
 
   // Initialize a new game
   const initializeGame = useCallback((playerCount: number, cash: number, aiDifficulty: AIDifficulty) => {
@@ -157,22 +158,24 @@ export default function Home() {
       if (cancelled) return;
 
       const context = createAIContext(startingPlayer);
+      let cardToDiscard: Card;
       try {
-        const cardToDiscard = await getDiscard(startingPlayer.hand, context);
-        if (!cancelled && cardToDiscard) {
-          handleDiscard(cardToDiscard);
-        }
+        cardToDiscard = await getDiscard(startingPlayer.hand, context);
       } catch (error) {
-        console.error('AI discard error:', error);
+        if (cancelled) return;
+        console.error('AI discard failed, using a fallback:', error);
+        cardToDiscard = getFallbackDiscard(startingPlayer.hand);
       }
+      if (!cancelled) handleDiscard(cardToDiscard);
     };
 
     processDiscard();
 
     return () => {
       cancelled = true;
+      cancelAIRequests();
     };
-  }, [gameState.phase, gameState.players, gameState.startingPlayerIndex, handleDiscard, createAIContext, getDiscard]);
+  }, [gameState.phase, gameState.players, gameState.startingPlayerIndex, handleDiscard, createAIContext, getDiscard, cancelAIRequests]);
 
   // Handle player arrangement confirmation
   const handleArrangementConfirm = useCallback((arrangement: PlayerArrangement) => {
@@ -214,10 +217,10 @@ export default function Home() {
         const context = createAIContext(aiPlayer);
         try {
           const arrangement = await getArrangement(aiPlayer.hand, context);
-          return { aiPlayer, arrangement };
+          return { aiPlayer, arrangement, failed: false };
         } catch (error) {
-          console.error('AI arrangement error:', error);
-          return { aiPlayer, arrangement: null };
+          if (!cancelled) console.error('AI arrangement failed, using a fallback:', error);
+          return { aiPlayer, arrangement: getFallbackArrangement(aiPlayer.hand), failed: true };
         }
       });
 
@@ -225,25 +228,38 @@ export default function Home() {
       const results = await Promise.all(calculationPromises);
       if (cancelled) return;
 
+      // After a failure, finish everyone in one update. Each update restarts this
+      // effect for the AI players still left, and a silent worker would make every
+      // restart wait for the full timeout again.
+      if (results.some(result => result.failed)) {
+        const arrangements = new Map(results.map(({ aiPlayer, arrangement }) => [aiPlayer.id, arrangement]));
+        setGameState(prev => ({
+          ...prev,
+          players: prev.players.map(p => {
+            const arrangement = arrangements.get(p.id);
+            return arrangement ? { ...p, arrangement, isReady: true } : p;
+          }),
+        }));
+        return;
+      }
+
       // Show results with short staggered delays for visual effect
       for (let i = 0; i < results.length; i++) {
         if (cancelled) break;
 
         const { aiPlayer, arrangement } = results[i];
-        if (arrangement) {
-          // Short staggered delay (150-300ms per player)
-          await new Promise(resolve => setTimeout(resolve, 150 + Math.random() * 150));
-          if (cancelled) break;
+        // Short staggered delay (150-300ms per player)
+        await new Promise(resolve => setTimeout(resolve, 150 + Math.random() * 150));
+        if (cancelled) break;
 
-          setGameState(prev => ({
-            ...prev,
-            players: prev.players.map(p =>
-              p.id === aiPlayer.id
-                ? { ...p, arrangement, isReady: true }
-                : p
-            ),
-          }));
-        }
+        setGameState(prev => ({
+          ...prev,
+          players: prev.players.map(p =>
+            p.id === aiPlayer.id
+              ? { ...p, arrangement, isReady: true }
+              : p
+          ),
+        }));
       }
 
     };
@@ -252,8 +268,9 @@ export default function Home() {
 
     return () => {
       cancelled = true;
+      cancelAIRequests();
     };
-  }, [gameState.phase, gameState.players, createAIContext, getArrangement]);
+  }, [gameState.phase, gameState.players, createAIContext, getArrangement, cancelAIRequests]);
 
   // Check if all players are ready and move to reveal
   useEffect(() => {

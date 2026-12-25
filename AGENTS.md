@@ -17,7 +17,8 @@ The application is a Next.js 16 App Router project using React 19, TypeScript in
 - `lib/game-logic.ts`: deck creation/shuffling, hand evaluation, layer validation, pairwise scoring, special hands, cash updates, and a basic arrangement search. This is the central rules module.
 - `lib/ai.ts`: difficulty selection and AI arrangement/discard entry points.
 - `lib/expected-value.ts`: sampling, EV ranking, and risk-adjusted decisions used by medium/hard AI and the helper page.
-- `lib/ai.worker.ts`, `lib/use-ai-worker.ts`: Web Worker protocol and React hook that keep expensive AI searches off the browser main thread.
+- `lib/ai.worker.ts`, `lib/ai-worker-client.ts`, `lib/use-ai-worker.ts`: Web Worker protocol, request handling (timeout, restart, cancel) and React hook that keep expensive AI searches off the browser main thread.
+- `lib/ai-fallback.ts`: legal arrangement and discard used when an AI request fails, so the round can finish.
 - `lib/supabase.ts`, `lib/feedback.ts`: optional browser Supabase client and `ai_feedback` access.
 - `scripts/experiment.ts`, `scripts/experiment-types.ts`: Node CLI for comparing hard and easy AI strategies and writing CSV results.
 - `spec/ongdu.md`: detailed gameplay specification. `README.md` is the user-facing overview and setup guide.

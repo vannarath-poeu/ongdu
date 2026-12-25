@@ -635,14 +635,29 @@ export function checkBonuses(player: Player): { hasBonus: boolean; bonusType: st
   return { hasBonus: false, bonusType: null, specialHandId: null, isSpecialHand: false };
 }
 
-// Find winner (richest player)
-export function findWinner(players: Player[]): Player | null {
-  const activePlayers = players.filter(p => !p.isBankrupt);
-  if (activePlayers.length === 0) return null;
-  
-  return activePlayers.reduce((richest, player) => 
-    player.cash > richest.cash ? player : richest
-  );
+// Everyone who shares the highest cash: more than one player when they tie
+export function findWinners(players: Player[]): Player[] {
+  const highestCash = Math.max(...players.map(p => p.cash));
+  return players.filter(p => p.cash === highestCash);
+}
+
+// Order the score cards and decide who gets the crown. A round is won by its
+// biggest gain, but the game is won by the most cash.
+export function rankResults(
+  players: Player[],
+  roundScores: RoundScore[],
+  isGameOver: boolean
+): { scores: RoundScore[]; winnerIds: string[] } {
+  if (isGameOver) {
+    const cashOf = (score: RoundScore) => players.find(p => p.id === score.playerId)?.cash ?? -Infinity;
+    return {
+      scores: [...roundScores].sort((a, b) => cashOf(b) - cashOf(a)),
+      winnerIds: findWinners(players).map(p => p.id),
+    };
+  }
+
+  const scores = [...roundScores].sort((a, b) => b.cashChange - a.cashChange);
+  return { scores, winnerIds: scores.length > 0 && scores[0].cashChange > 0 ? [scores[0].playerId] : [] };
 }
 
 // Check if game should end (any player bankrupt)
