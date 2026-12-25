@@ -1,29 +1,13 @@
 import assert from 'node:assert/strict';
-import test, { after } from 'node:test';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, dirname } from 'node:path';
-import { createRequire } from 'node:module';
-import ts from 'typescript';
+import test from 'node:test';
+import { loadTypeScript } from './support/load-typescript.mjs';
 
-// Compile only the pure modules with the project's existing TypeScript dependency.
-// This avoids adding a test runtime and supports the domain enum on Node versions
-// whose built-in TypeScript support only strips types.
-const temporary = mkdtempSync(join(tmpdir(), 'ongdu-i18n-'));
-after(() => rmSync(temporary, { recursive: true, force: true }));
-for (const file of ['lib/types.ts', 'lib/game-logic.ts', 'lib/i18n/messages.ts', 'lib/i18n/message.ts', 'lib/i18n/core.ts', 'lib/i18n/errors.ts']) {
-  const output = join(temporary, file.replace(/\.ts$/, '.js'));
-  mkdirSync(dirname(output), { recursive: true });
-  writeFileSync(output, ts.transpileModule(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'), {
-    compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS, rewriteRelativeImportExtensions: true },
-  }).outputText);
-}
-const require = createRequire(import.meta.url);
-const { en, km } = require(join(temporary, 'lib/i18n/messages.js'));
-const { translate, msg, formatMessage, formatHand, formatCard, formatPlayer, formatNumber } = require(join(temporary, 'lib/i18n/core.js'));
-const { errorMessages, UIError } = require(join(temporary, 'lib/i18n/errors.js'));
-const { HandType } = require(join(temporary, 'lib/types.js'));
-const { evaluateHand, createDeck, checkBonuses } = require(join(temporary, 'lib/game-logic.js'));
+const { load } = loadTypeScript('lib/i18n/core.ts', 'lib/i18n/errors.ts', 'lib/game-logic.ts');
+const { en, km } = load('lib/i18n/messages.ts');
+const { translate, msg, formatMessage, formatHand, formatCard, formatPlayer, formatNumber } = load('lib/i18n/core.ts');
+const { errorMessages, UIError } = load('lib/i18n/errors.ts');
+const { HandType } = load('lib/types.ts');
+const { evaluateHand, createDeck, checkBonuses } = load('lib/game-logic.ts');
 const card = (rank, suit = 'hearts') => ({ id: `${rank}-${suit}`, rank, suit, isWild: rank === 'WILD' });
 const wild = { id: 'wild-1', rank: 'WILD', suit: 'wild', isWild: true };
 
