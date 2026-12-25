@@ -31,6 +31,7 @@ The repository uses npm and commits `package-lock.json`. No Node version is pinn
 npm ci                 # reproducible install from package-lock.json
 npm run dev            # development server at http://localhost:3000
 npm run lint           # ESLint: Next core-web-vitals + TypeScript rules
+npm test               # all tests that need no download (Node 22.18+)
 npm run build          # production compilation and Next checks
 npm start              # serve an existing production build
 npm run experiment     # run the default AI simulation; writes experiment-results.csv
@@ -46,7 +47,15 @@ Generated experiment CSV files are not currently ignored; do not accidentally co
 
 ## Testing and quality checks
 
-There is currently no test framework, test directory, or `npm test` script. For every change, run `npm run lint` and `npm run build`. Add focused automated tests when introducing a test harness, especially around pure exports in `lib/game-logic.ts` and `lib/expected-value.ts`; do not imply test coverage that does not exist.
+Tests live in `tests/*.test.mjs` and use Node's built-in runner (Node 22.18+). For every change, run `npm run lint`, `npx tsc --noEmit`, `npm test` and `npm run build`. CI (`.github/workflows/ci.yml`) runs the same four on pull requests and on pushes to `main`.
+
+- `tests/rules.test.mjs` is the readable list of rules: hands, special hands, fouls, matchups, cash, bankruptcy and dealing. Entries marked "current behaviour, not confirmed" record what the code does today, not a settled rule.
+- `tests/three-card-hands.test.mjs` compares all 26,235 three-card hands with `tests/snapshots/three-card-hands.txt`. After changing a hand rule on purpose, run `npm run test:update-hands` and review the diff before committing it.
+- `tests/random-deals.test.mjs` checks dealing, legal arrangements and zero-sum scoring over seeded random deals.
+- `tests/support/load-typescript.mjs` compiles `lib/` modules for tests. Reuse it instead of adding another loader.
+- `tests/card-recognition-images.test.mjs` can download OCR data, so `npm test` and CI leave it out. Run it with `npm run test:ocr-images`.
+
+AI quality, round flow and UI components have no automated tests; do not imply coverage that does not exist.
 
 Manually exercise the affected paths:
 
@@ -95,7 +104,7 @@ Both variables are intentionally browser-visible. Never put a Supabase service-r
 
 The client expects an `ai_feedback` table with fields matching `AIFeedback` plus `id`, `created_at`, and `session_id`. Schema migrations, row-level-security policies, and deployment setup are not stored in this repository, so verify them in the target Supabase project before changing queries. A per-browser UUID is kept in `localStorage` as `feedback_session_id`; it is an identifier, not authentication.
 
-No checked-in CI workflow or hosting configuration exists. Production is the standard `npm run build` followed by `npm start`; configure the two public Supabase variables in the hosting environment if feedback is enabled. Do not claim a specific deployment provider based only on the default Next.js/Vercel ignore entries and assets.
+CI runs checks only and does not deploy. No hosting configuration is checked in. Production is the standard `npm run build` followed by `npm start`; configure the two public Supabase variables in the hosting environment if feedback is enabled. Do not claim a specific deployment provider based only on the default Next.js/Vercel ignore entries and assets.
 
 ## Practical cautions
 

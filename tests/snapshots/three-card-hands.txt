@@ -1,0 +1,977 @@
+# What every three-card hand is worth today. Generated: do not edit by hand.
+# If you changed a rule on purpose, run "npm run test:update-hands" and review the diff.
+#
+# "strength" lines list the possible results from weakest to strongest.
+# The other lines cover all 26,235 hands, grouped by rank. "suited" means that all
+# the ordinary cards (two or more) share a suit. W is a wildcard.
+
+strength 01: SUM_MODULO 0
+strength 02: SUM_MODULO 1
+strength 03: SUM_MODULO 2
+strength 04: SUM_MODULO 3
+strength 05: SUM_MODULO 4
+strength 06: SUM_MODULO 5
+strength 07: SUM_MODULO 6
+strength 08: SUM_MODULO 7
+strength 09: SUM_MODULO 8
+strength 10: SUM_MODULO 9
+strength 11: THREE_FACE_CARDS 23
+strength 12: THREE_FACE_CARDS 24
+strength 13: THREE_FACE_CARDS 25
+strength 14: THREE_FACE_CARDS 34
+strength 15: THREE_FACE_CARDS 35
+strength 16: THREE_FACE_CARDS 37
+strength 17: THREE_FACE_CARDS 38
+strength 18: THREE_OF_KIND_WILD 0
+strength 19: THREE_OF_KIND_WILD 2
+strength 20: THREE_OF_KIND_WILD 3
+strength 21: THREE_OF_KIND_WILD 4
+strength 22: THREE_OF_KIND_WILD 5
+strength 23: THREE_OF_KIND_WILD 6
+strength 24: THREE_OF_KIND_WILD 7
+strength 25: THREE_OF_KIND_WILD 8
+strength 26: THREE_OF_KIND_WILD 9
+strength 27: THREE_OF_KIND_WILD 10
+strength 28: THREE_OF_KIND_WILD 11
+strength 29: THREE_OF_KIND_WILD 12
+strength 30: THREE_OF_KIND_WILD 13
+strength 31: THREE_OF_KIND_WILD 14
+strength 32: STRAIGHT_JQK 100
+strength 33: STRAIGHT_FLUSH_JQK 100
+strength 34: THREE_OF_KIND_PURE 2
+strength 35: THREE_OF_KIND_PURE 3
+strength 36: THREE_OF_KIND_PURE 4
+strength 37: THREE_OF_KIND_PURE 5
+strength 38: THREE_OF_KIND_PURE 6
+strength 39: THREE_OF_KIND_PURE 7
+strength 40: THREE_OF_KIND_PURE 8
+strength 41: THREE_OF_KIND_PURE 9
+strength 42: THREE_OF_KIND_PURE 10
+strength 43: THREE_OF_KIND_PURE 11
+strength 44: THREE_OF_KIND_PURE 12
+strength 45: THREE_OF_KIND_PURE 13
+strength 46: THREE_OF_KIND_PURE 14
+2 3 4 suited: SUM_MODULO 9, 3 pt
+2 3 5 suited: SUM_MODULO 0, 3 pt
+2 3 6 suited: SUM_MODULO 1, 3 pt
+2 3 7 suited: SUM_MODULO 2, 3 pt
+2 3 8 suited: SUM_MODULO 3, 3 pt
+2 3 9 suited: SUM_MODULO 4, 3 pt
+2 3 10 suited: SUM_MODULO 5, 3 pt
+2 3 J suited: SUM_MODULO 5, 3 pt
+2 3 Q suited: SUM_MODULO 5, 3 pt
+2 3 K suited: SUM_MODULO 5, 3 pt
+2 3 A suited: SUM_MODULO 6, 3 pt
+2 2 3: SUM_MODULO 7, 1 pt
+2 3 3: SUM_MODULO 8, 1 pt
+2 3 4: SUM_MODULO 9, 1 pt
+2 3 5: SUM_MODULO 0, 1 pt
+2 3 6: SUM_MODULO 1, 1 pt
+2 3 7: SUM_MODULO 2, 1 pt
+2 3 8: SUM_MODULO 3, 1 pt
+2 3 9: SUM_MODULO 4, 1 pt
+2 3 10: SUM_MODULO 5, 1 pt
+2 3 J: SUM_MODULO 5, 1 pt
+2 3 Q: SUM_MODULO 5, 1 pt
+2 3 K: SUM_MODULO 5, 1 pt
+2 3 A: SUM_MODULO 6, 1 pt
+2 3 W suited: SUM_MODULO 9, 1 pt
+2 4 5 suited: SUM_MODULO 1, 3 pt
+2 4 6 suited: SUM_MODULO 2, 3 pt
+2 4 7 suited: SUM_MODULO 3, 3 pt
+2 4 8 suited: SUM_MODULO 4, 3 pt
+2 4 9 suited: SUM_MODULO 5, 3 pt
+2 4 10 suited: SUM_MODULO 6, 3 pt
+2 4 J suited: SUM_MODULO 6, 3 pt
+2 4 Q suited: SUM_MODULO 6, 3 pt
+2 4 K suited: SUM_MODULO 6, 3 pt
+2 4 A suited: SUM_MODULO 7, 3 pt
+2 2 4: SUM_MODULO 8, 1 pt
+2 4 4: SUM_MODULO 0, 1 pt
+2 4 5: SUM_MODULO 1, 1 pt
+2 4 6: SUM_MODULO 2, 1 pt
+2 4 7: SUM_MODULO 3, 1 pt
+2 4 8: SUM_MODULO 4, 1 pt
+2 4 9: SUM_MODULO 5, 1 pt
+2 4 10: SUM_MODULO 6, 1 pt
+2 4 J: SUM_MODULO 6, 1 pt
+2 4 Q: SUM_MODULO 6, 1 pt
+2 4 K: SUM_MODULO 6, 1 pt
+2 4 A: SUM_MODULO 7, 1 pt
+2 4 W suited: SUM_MODULO 9, 1 pt
+2 5 6 suited: SUM_MODULO 3, 3 pt
+2 5 7 suited: SUM_MODULO 4, 3 pt
+2 5 8 suited: SUM_MODULO 5, 3 pt
+2 5 9 suited: SUM_MODULO 6, 3 pt
+2 5 10 suited: SUM_MODULO 7, 3 pt
+2 5 J suited: SUM_MODULO 7, 3 pt
+2 5 Q suited: SUM_MODULO 7, 3 pt
+2 5 K suited: SUM_MODULO 7, 3 pt
+2 5 A suited: SUM_MODULO 8, 3 pt
+2 2 5: SUM_MODULO 9, 1 pt
+2 5 5: SUM_MODULO 2, 1 pt
+2 5 6: SUM_MODULO 3, 1 pt
+2 5 7: SUM_MODULO 4, 1 pt
+2 5 8: SUM_MODULO 5, 1 pt
+2 5 9: SUM_MODULO 6, 1 pt
+2 5 10: SUM_MODULO 7, 1 pt
+2 5 J: SUM_MODULO 7, 1 pt
+2 5 Q: SUM_MODULO 7, 1 pt
+2 5 K: SUM_MODULO 7, 1 pt
+2 5 A: SUM_MODULO 8, 1 pt
+2 5 W suited: SUM_MODULO 9, 1 pt
+2 6 7 suited: SUM_MODULO 5, 3 pt
+2 6 8 suited: SUM_MODULO 6, 3 pt
+2 6 9 suited: SUM_MODULO 7, 3 pt
+2 6 10 suited: SUM_MODULO 8, 3 pt
+2 6 J suited: SUM_MODULO 8, 3 pt
+2 6 Q suited: SUM_MODULO 8, 3 pt
+2 6 K suited: SUM_MODULO 8, 3 pt
+2 6 A suited: SUM_MODULO 9, 3 pt
+2 2 6: SUM_MODULO 0, 1 pt
+2 6 6: SUM_MODULO 4, 1 pt
+2 6 7: SUM_MODULO 5, 1 pt
+2 6 8: SUM_MODULO 6, 1 pt
+2 6 9: SUM_MODULO 7, 1 pt
+2 6 10: SUM_MODULO 8, 1 pt
+2 6 J: SUM_MODULO 8, 1 pt
+2 6 Q: SUM_MODULO 8, 1 pt
+2 6 K: SUM_MODULO 8, 1 pt
+2 6 A: SUM_MODULO 9, 1 pt
+2 6 W suited: SUM_MODULO 9, 1 pt
+2 7 8 suited: SUM_MODULO 7, 3 pt
+2 7 9 suited: SUM_MODULO 8, 3 pt
+2 7 10 suited: SUM_MODULO 9, 3 pt
+2 7 J suited: SUM_MODULO 9, 3 pt
+2 7 Q suited: SUM_MODULO 9, 3 pt
+2 7 K suited: SUM_MODULO 9, 3 pt
+2 7 A suited: SUM_MODULO 0, 3 pt
+2 2 7: SUM_MODULO 1, 1 pt
+2 7 7: SUM_MODULO 6, 1 pt
+2 7 8: SUM_MODULO 7, 1 pt
+2 7 9: SUM_MODULO 8, 1 pt
+2 7 10: SUM_MODULO 9, 1 pt
+2 7 J: SUM_MODULO 9, 1 pt
+2 7 Q: SUM_MODULO 9, 1 pt
+2 7 K: SUM_MODULO 9, 1 pt
+2 7 A: SUM_MODULO 0, 1 pt
+2 7 W suited: SUM_MODULO 9, 1 pt
+2 8 9 suited: SUM_MODULO 9, 3 pt
+2 8 10 suited: SUM_MODULO 0, 3 pt
+2 8 J suited: SUM_MODULO 0, 3 pt
+2 8 Q suited: SUM_MODULO 0, 3 pt
+2 8 K suited: SUM_MODULO 0, 3 pt
+2 8 A suited: SUM_MODULO 1, 3 pt
+2 2 8: SUM_MODULO 2, 1 pt
+2 8 8: SUM_MODULO 8, 1 pt
+2 8 9: SUM_MODULO 9, 1 pt
+2 8 10: SUM_MODULO 0, 1 pt
+2 8 J: SUM_MODULO 0, 1 pt
+2 8 Q: SUM_MODULO 0, 1 pt
+2 8 K: SUM_MODULO 0, 1 pt
+2 8 A: SUM_MODULO 1, 1 pt
+2 8 W suited: SUM_MODULO 9, 1 pt
+2 9 10 suited: SUM_MODULO 1, 3 pt
+2 9 J suited: SUM_MODULO 1, 3 pt
+2 9 Q suited: SUM_MODULO 1, 3 pt
+2 9 K suited: SUM_MODULO 1, 3 pt
+2 9 A suited: SUM_MODULO 2, 3 pt
+2 2 9: SUM_MODULO 3, 1 pt
+2 9 9: SUM_MODULO 0, 1 pt
+2 9 10: SUM_MODULO 1, 1 pt
+2 9 J: SUM_MODULO 1, 1 pt
+2 9 Q: SUM_MODULO 1, 1 pt
+2 9 K: SUM_MODULO 1, 1 pt
+2 9 A: SUM_MODULO 2, 1 pt
+2 9 W suited: SUM_MODULO 9, 1 pt
+2 10 J suited: SUM_MODULO 2, 3 pt
+2 10 Q suited: SUM_MODULO 2, 3 pt
+2 10 K suited: SUM_MODULO 2, 3 pt
+2 10 A suited: SUM_MODULO 3, 3 pt
+2 2 10: SUM_MODULO 4, 1 pt
+2 10 10: SUM_MODULO 2, 1 pt
+2 10 J: SUM_MODULO 2, 1 pt
+2 10 Q: SUM_MODULO 2, 1 pt
+2 10 K: SUM_MODULO 2, 1 pt
+2 10 A: SUM_MODULO 3, 1 pt
+2 10 W suited: SUM_MODULO 9, 1 pt
+2 J Q suited: SUM_MODULO 2, 3 pt
+2 J K suited: SUM_MODULO 2, 3 pt
+2 J A suited: SUM_MODULO 3, 3 pt
+2 2 J: SUM_MODULO 4, 1 pt
+2 J J: SUM_MODULO 2, 1 pt
+2 J Q: SUM_MODULO 2, 1 pt
+2 J K: SUM_MODULO 2, 1 pt
+2 J A: SUM_MODULO 3, 1 pt
+2 J W suited: SUM_MODULO 9, 1 pt
+2 Q K suited: SUM_MODULO 2, 3 pt
+2 Q A suited: SUM_MODULO 3, 3 pt
+2 2 Q: SUM_MODULO 4, 1 pt
+2 Q Q: SUM_MODULO 2, 1 pt
+2 Q K: SUM_MODULO 2, 1 pt
+2 Q A: SUM_MODULO 3, 1 pt
+2 Q W suited: SUM_MODULO 9, 1 pt
+2 K A suited: SUM_MODULO 3, 3 pt
+2 2 K: SUM_MODULO 4, 1 pt
+2 K K: SUM_MODULO 2, 1 pt
+2 K A: SUM_MODULO 3, 1 pt
+2 K W suited: SUM_MODULO 9, 1 pt
+2 2 A: SUM_MODULO 5, 1 pt
+2 A A: SUM_MODULO 4, 1 pt
+2 A W suited: SUM_MODULO 9, 1 pt
+2 2 2: THREE_OF_KIND_PURE 2, 5 pt
+2 2 W: THREE_OF_KIND_WILD 2, 5 pt
+2 3 W: SUM_MODULO 9, 1 pt
+2 4 W: SUM_MODULO 9, 1 pt
+2 5 W: SUM_MODULO 9, 1 pt
+2 6 W: SUM_MODULO 9, 1 pt
+2 7 W: SUM_MODULO 9, 1 pt
+2 8 W: SUM_MODULO 9, 1 pt
+2 9 W: SUM_MODULO 9, 1 pt
+2 10 W: SUM_MODULO 9, 1 pt
+2 J W: SUM_MODULO 9, 1 pt
+2 Q W: SUM_MODULO 9, 1 pt
+2 K W: SUM_MODULO 9, 1 pt
+2 A W: SUM_MODULO 9, 1 pt
+2 W W: THREE_OF_KIND_WILD 2, 5 pt
+3 4 5 suited: SUM_MODULO 2, 3 pt
+3 4 6 suited: SUM_MODULO 3, 3 pt
+3 4 7 suited: SUM_MODULO 4, 3 pt
+3 4 8 suited: SUM_MODULO 5, 3 pt
+3 4 9 suited: SUM_MODULO 6, 3 pt
+3 4 10 suited: SUM_MODULO 7, 3 pt
+3 4 J suited: SUM_MODULO 7, 3 pt
+3 4 Q suited: SUM_MODULO 7, 3 pt
+3 4 K suited: SUM_MODULO 7, 3 pt
+3 4 A suited: SUM_MODULO 8, 3 pt
+3 3 4: SUM_MODULO 0, 1 pt
+3 4 4: SUM_MODULO 1, 1 pt
+3 4 5: SUM_MODULO 2, 1 pt
+3 4 6: SUM_MODULO 3, 1 pt
+3 4 7: SUM_MODULO 4, 1 pt
+3 4 8: SUM_MODULO 5, 1 pt
+3 4 9: SUM_MODULO 6, 1 pt
+3 4 10: SUM_MODULO 7, 1 pt
+3 4 J: SUM_MODULO 7, 1 pt
+3 4 Q: SUM_MODULO 7, 1 pt
+3 4 K: SUM_MODULO 7, 1 pt
+3 4 A: SUM_MODULO 8, 1 pt
+3 4 W suited: SUM_MODULO 9, 1 pt
+3 5 6 suited: SUM_MODULO 4, 3 pt
+3 5 7 suited: SUM_MODULO 5, 3 pt
+3 5 8 suited: SUM_MODULO 6, 3 pt
+3 5 9 suited: SUM_MODULO 7, 3 pt
+3 5 10 suited: SUM_MODULO 8, 3 pt
+3 5 J suited: SUM_MODULO 8, 3 pt
+3 5 Q suited: SUM_MODULO 8, 3 pt
+3 5 K suited: SUM_MODULO 8, 3 pt
+3 5 A suited: SUM_MODULO 9, 3 pt
+3 3 5: SUM_MODULO 1, 1 pt
+3 5 5: SUM_MODULO 3, 1 pt
+3 5 6: SUM_MODULO 4, 1 pt
+3 5 7: SUM_MODULO 5, 1 pt
+3 5 8: SUM_MODULO 6, 1 pt
+3 5 9: SUM_MODULO 7, 1 pt
+3 5 10: SUM_MODULO 8, 1 pt
+3 5 J: SUM_MODULO 8, 1 pt
+3 5 Q: SUM_MODULO 8, 1 pt
+3 5 K: SUM_MODULO 8, 1 pt
+3 5 A: SUM_MODULO 9, 1 pt
+3 5 W suited: SUM_MODULO 9, 1 pt
+3 6 7 suited: SUM_MODULO 6, 3 pt
+3 6 8 suited: SUM_MODULO 7, 3 pt
+3 6 9 suited: SUM_MODULO 8, 3 pt
+3 6 10 suited: SUM_MODULO 9, 3 pt
+3 6 J suited: SUM_MODULO 9, 3 pt
+3 6 Q suited: SUM_MODULO 9, 3 pt
+3 6 K suited: SUM_MODULO 9, 3 pt
+3 6 A suited: SUM_MODULO 0, 3 pt
+3 3 6: SUM_MODULO 2, 1 pt
+3 6 6: SUM_MODULO 5, 1 pt
+3 6 7: SUM_MODULO 6, 1 pt
+3 6 8: SUM_MODULO 7, 1 pt
+3 6 9: SUM_MODULO 8, 1 pt
+3 6 10: SUM_MODULO 9, 1 pt
+3 6 J: SUM_MODULO 9, 1 pt
+3 6 Q: SUM_MODULO 9, 1 pt
+3 6 K: SUM_MODULO 9, 1 pt
+3 6 A: SUM_MODULO 0, 1 pt
+3 6 W suited: SUM_MODULO 9, 1 pt
+3 7 8 suited: SUM_MODULO 8, 3 pt
+3 7 9 suited: SUM_MODULO 9, 3 pt
+3 7 10 suited: SUM_MODULO 0, 3 pt
+3 7 J suited: SUM_MODULO 0, 3 pt
+3 7 Q suited: SUM_MODULO 0, 3 pt
+3 7 K suited: SUM_MODULO 0, 3 pt
+3 7 A suited: SUM_MODULO 1, 3 pt
+3 3 7: SUM_MODULO 3, 1 pt
+3 7 7: SUM_MODULO 7, 1 pt
+3 7 8: SUM_MODULO 8, 1 pt
+3 7 9: SUM_MODULO 9, 1 pt
+3 7 10: SUM_MODULO 0, 1 pt
+3 7 J: SUM_MODULO 0, 1 pt
+3 7 Q: SUM_MODULO 0, 1 pt
+3 7 K: SUM_MODULO 0, 1 pt
+3 7 A: SUM_MODULO 1, 1 pt
+3 7 W suited: SUM_MODULO 9, 1 pt
+3 8 9 suited: SUM_MODULO 0, 3 pt
+3 8 10 suited: SUM_MODULO 1, 3 pt
+3 8 J suited: SUM_MODULO 1, 3 pt
+3 8 Q suited: SUM_MODULO 1, 3 pt
+3 8 K suited: SUM_MODULO 1, 3 pt
+3 8 A suited: SUM_MODULO 2, 3 pt
+3 3 8: SUM_MODULO 4, 1 pt
+3 8 8: SUM_MODULO 9, 1 pt
+3 8 9: SUM_MODULO 0, 1 pt
+3 8 10: SUM_MODULO 1, 1 pt
+3 8 J: SUM_MODULO 1, 1 pt
+3 8 Q: SUM_MODULO 1, 1 pt
+3 8 K: SUM_MODULO 1, 1 pt
+3 8 A: SUM_MODULO 2, 1 pt
+3 8 W suited: SUM_MODULO 9, 1 pt
+3 9 10 suited: SUM_MODULO 2, 3 pt
+3 9 J suited: SUM_MODULO 2, 3 pt
+3 9 Q suited: SUM_MODULO 2, 3 pt
+3 9 K suited: SUM_MODULO 2, 3 pt
+3 9 A suited: SUM_MODULO 3, 3 pt
+3 3 9: SUM_MODULO 5, 1 pt
+3 9 9: SUM_MODULO 1, 1 pt
+3 9 10: SUM_MODULO 2, 1 pt
+3 9 J: SUM_MODULO 2, 1 pt
+3 9 Q: SUM_MODULO 2, 1 pt
+3 9 K: SUM_MODULO 2, 1 pt
+3 9 A: SUM_MODULO 3, 1 pt
+3 9 W suited: SUM_MODULO 9, 1 pt
+3 10 J suited: SUM_MODULO 3, 3 pt
+3 10 Q suited: SUM_MODULO 3, 3 pt
+3 10 K suited: SUM_MODULO 3, 3 pt
+3 10 A suited: SUM_MODULO 4, 3 pt
+3 3 10: SUM_MODULO 6, 1 pt
+3 10 10: SUM_MODULO 3, 1 pt
+3 10 J: SUM_MODULO 3, 1 pt
+3 10 Q: SUM_MODULO 3, 1 pt
+3 10 K: SUM_MODULO 3, 1 pt
+3 10 A: SUM_MODULO 4, 1 pt
+3 10 W suited: SUM_MODULO 9, 1 pt
+3 J Q suited: SUM_MODULO 3, 3 pt
+3 J K suited: SUM_MODULO 3, 3 pt
+3 J A suited: SUM_MODULO 4, 3 pt
+3 3 J: SUM_MODULO 6, 1 pt
+3 J J: SUM_MODULO 3, 1 pt
+3 J Q: SUM_MODULO 3, 1 pt
+3 J K: SUM_MODULO 3, 1 pt
+3 J A: SUM_MODULO 4, 1 pt
+3 J W suited: SUM_MODULO 9, 1 pt
+3 Q K suited: SUM_MODULO 3, 3 pt
+3 Q A suited: SUM_MODULO 4, 3 pt
+3 3 Q: SUM_MODULO 6, 1 pt
+3 Q Q: SUM_MODULO 3, 1 pt
+3 Q K: SUM_MODULO 3, 1 pt
+3 Q A: SUM_MODULO 4, 1 pt
+3 Q W suited: SUM_MODULO 9, 1 pt
+3 K A suited: SUM_MODULO 4, 3 pt
+3 3 K: SUM_MODULO 6, 1 pt
+3 K K: SUM_MODULO 3, 1 pt
+3 K A: SUM_MODULO 4, 1 pt
+3 K W suited: SUM_MODULO 9, 1 pt
+3 3 A: SUM_MODULO 7, 1 pt
+3 A A: SUM_MODULO 5, 1 pt
+3 A W suited: SUM_MODULO 9, 1 pt
+3 3 3: THREE_OF_KIND_PURE 3, 5 pt
+3 3 W: THREE_OF_KIND_WILD 3, 5 pt
+3 4 W: SUM_MODULO 9, 1 pt
+3 5 W: SUM_MODULO 9, 1 pt
+3 6 W: SUM_MODULO 9, 1 pt
+3 7 W: SUM_MODULO 9, 1 pt
+3 8 W: SUM_MODULO 9, 1 pt
+3 9 W: SUM_MODULO 9, 1 pt
+3 10 W: SUM_MODULO 9, 1 pt
+3 J W: SUM_MODULO 9, 1 pt
+3 Q W: SUM_MODULO 9, 1 pt
+3 K W: SUM_MODULO 9, 1 pt
+3 A W: SUM_MODULO 9, 1 pt
+3 W W: THREE_OF_KIND_WILD 3, 5 pt
+4 5 6 suited: SUM_MODULO 5, 3 pt
+4 5 7 suited: SUM_MODULO 6, 3 pt
+4 5 8 suited: SUM_MODULO 7, 3 pt
+4 5 9 suited: SUM_MODULO 8, 3 pt
+4 5 10 suited: SUM_MODULO 9, 3 pt
+4 5 J suited: SUM_MODULO 9, 3 pt
+4 5 Q suited: SUM_MODULO 9, 3 pt
+4 5 K suited: SUM_MODULO 9, 3 pt
+4 5 A suited: SUM_MODULO 0, 3 pt
+4 4 5: SUM_MODULO 3, 1 pt
+4 5 5: SUM_MODULO 4, 1 pt
+4 5 6: SUM_MODULO 5, 1 pt
+4 5 7: SUM_MODULO 6, 1 pt
+4 5 8: SUM_MODULO 7, 1 pt
+4 5 9: SUM_MODULO 8, 1 pt
+4 5 10: SUM_MODULO 9, 1 pt
+4 5 J: SUM_MODULO 9, 1 pt
+4 5 Q: SUM_MODULO 9, 1 pt
+4 5 K: SUM_MODULO 9, 1 pt
+4 5 A: SUM_MODULO 0, 1 pt
+4 5 W suited: SUM_MODULO 9, 1 pt
+4 6 7 suited: SUM_MODULO 7, 3 pt
+4 6 8 suited: SUM_MODULO 8, 3 pt
+4 6 9 suited: SUM_MODULO 9, 3 pt
+4 6 10 suited: SUM_MODULO 0, 3 pt
+4 6 J suited: SUM_MODULO 0, 3 pt
+4 6 Q suited: SUM_MODULO 0, 3 pt
+4 6 K suited: SUM_MODULO 0, 3 pt
+4 6 A suited: SUM_MODULO 1, 3 pt
+4 4 6: SUM_MODULO 4, 1 pt
+4 6 6: SUM_MODULO 6, 1 pt
+4 6 7: SUM_MODULO 7, 1 pt
+4 6 8: SUM_MODULO 8, 1 pt
+4 6 9: SUM_MODULO 9, 1 pt
+4 6 10: SUM_MODULO 0, 1 pt
+4 6 J: SUM_MODULO 0, 1 pt
+4 6 Q: SUM_MODULO 0, 1 pt
+4 6 K: SUM_MODULO 0, 1 pt
+4 6 A: SUM_MODULO 1, 1 pt
+4 6 W suited: SUM_MODULO 9, 1 pt
+4 7 8 suited: SUM_MODULO 9, 3 pt
+4 7 9 suited: SUM_MODULO 0, 3 pt
+4 7 10 suited: SUM_MODULO 1, 3 pt
+4 7 J suited: SUM_MODULO 1, 3 pt
+4 7 Q suited: SUM_MODULO 1, 3 pt
+4 7 K suited: SUM_MODULO 1, 3 pt
+4 7 A suited: SUM_MODULO 2, 3 pt
+4 4 7: SUM_MODULO 5, 1 pt
+4 7 7: SUM_MODULO 8, 1 pt
+4 7 8: SUM_MODULO 9, 1 pt
+4 7 9: SUM_MODULO 0, 1 pt
+4 7 10: SUM_MODULO 1, 1 pt
+4 7 J: SUM_MODULO 1, 1 pt
+4 7 Q: SUM_MODULO 1, 1 pt
+4 7 K: SUM_MODULO 1, 1 pt
+4 7 A: SUM_MODULO 2, 1 pt
+4 7 W suited: SUM_MODULO 9, 1 pt
+4 8 9 suited: SUM_MODULO 1, 3 pt
+4 8 10 suited: SUM_MODULO 2, 3 pt
+4 8 J suited: SUM_MODULO 2, 3 pt
+4 8 Q suited: SUM_MODULO 2, 3 pt
+4 8 K suited: SUM_MODULO 2, 3 pt
+4 8 A suited: SUM_MODULO 3, 3 pt
+4 4 8: SUM_MODULO 6, 1 pt
+4 8 8: SUM_MODULO 0, 1 pt
+4 8 9: SUM_MODULO 1, 1 pt
+4 8 10: SUM_MODULO 2, 1 pt
+4 8 J: SUM_MODULO 2, 1 pt
+4 8 Q: SUM_MODULO 2, 1 pt
+4 8 K: SUM_MODULO 2, 1 pt
+4 8 A: SUM_MODULO 3, 1 pt
+4 8 W suited: SUM_MODULO 9, 1 pt
+4 9 10 suited: SUM_MODULO 3, 3 pt
+4 9 J suited: SUM_MODULO 3, 3 pt
+4 9 Q suited: SUM_MODULO 3, 3 pt
+4 9 K suited: SUM_MODULO 3, 3 pt
+4 9 A suited: SUM_MODULO 4, 3 pt
+4 4 9: SUM_MODULO 7, 1 pt
+4 9 9: SUM_MODULO 2, 1 pt
+4 9 10: SUM_MODULO 3, 1 pt
+4 9 J: SUM_MODULO 3, 1 pt
+4 9 Q: SUM_MODULO 3, 1 pt
+4 9 K: SUM_MODULO 3, 1 pt
+4 9 A: SUM_MODULO 4, 1 pt
+4 9 W suited: SUM_MODULO 9, 1 pt
+4 10 J suited: SUM_MODULO 4, 3 pt
+4 10 Q suited: SUM_MODULO 4, 3 pt
+4 10 K suited: SUM_MODULO 4, 3 pt
+4 10 A suited: SUM_MODULO 5, 3 pt
+4 4 10: SUM_MODULO 8, 1 pt
+4 10 10: SUM_MODULO 4, 1 pt
+4 10 J: SUM_MODULO 4, 1 pt
+4 10 Q: SUM_MODULO 4, 1 pt
+4 10 K: SUM_MODULO 4, 1 pt
+4 10 A: SUM_MODULO 5, 1 pt
+4 10 W suited: SUM_MODULO 9, 1 pt
+4 J Q suited: SUM_MODULO 4, 3 pt
+4 J K suited: SUM_MODULO 4, 3 pt
+4 J A suited: SUM_MODULO 5, 3 pt
+4 4 J: SUM_MODULO 8, 1 pt
+4 J J: SUM_MODULO 4, 1 pt
+4 J Q: SUM_MODULO 4, 1 pt
+4 J K: SUM_MODULO 4, 1 pt
+4 J A: SUM_MODULO 5, 1 pt
+4 J W suited: SUM_MODULO 9, 1 pt
+4 Q K suited: SUM_MODULO 4, 3 pt
+4 Q A suited: SUM_MODULO 5, 3 pt
+4 4 Q: SUM_MODULO 8, 1 pt
+4 Q Q: SUM_MODULO 4, 1 pt
+4 Q K: SUM_MODULO 4, 1 pt
+4 Q A: SUM_MODULO 5, 1 pt
+4 Q W suited: SUM_MODULO 9, 1 pt
+4 K A suited: SUM_MODULO 5, 3 pt
+4 4 K: SUM_MODULO 8, 1 pt
+4 K K: SUM_MODULO 4, 1 pt
+4 K A: SUM_MODULO 5, 1 pt
+4 K W suited: SUM_MODULO 9, 1 pt
+4 4 A: SUM_MODULO 9, 1 pt
+4 A A: SUM_MODULO 6, 1 pt
+4 A W suited: SUM_MODULO 9, 1 pt
+4 4 4: THREE_OF_KIND_PURE 4, 5 pt
+4 4 W: THREE_OF_KIND_WILD 4, 5 pt
+4 5 W: SUM_MODULO 9, 1 pt
+4 6 W: SUM_MODULO 9, 1 pt
+4 7 W: SUM_MODULO 9, 1 pt
+4 8 W: SUM_MODULO 9, 1 pt
+4 9 W: SUM_MODULO 9, 1 pt
+4 10 W: SUM_MODULO 9, 1 pt
+4 J W: SUM_MODULO 9, 1 pt
+4 Q W: SUM_MODULO 9, 1 pt
+4 K W: SUM_MODULO 9, 1 pt
+4 A W: SUM_MODULO 9, 1 pt
+4 W W: THREE_OF_KIND_WILD 4, 5 pt
+5 6 7 suited: SUM_MODULO 8, 3 pt
+5 6 8 suited: SUM_MODULO 9, 3 pt
+5 6 9 suited: SUM_MODULO 0, 3 pt
+5 6 10 suited: SUM_MODULO 1, 3 pt
+5 6 J suited: SUM_MODULO 1, 3 pt
+5 6 Q suited: SUM_MODULO 1, 3 pt
+5 6 K suited: SUM_MODULO 1, 3 pt
+5 6 A suited: SUM_MODULO 2, 3 pt
+5 5 6: SUM_MODULO 6, 1 pt
+5 6 6: SUM_MODULO 7, 1 pt
+5 6 7: SUM_MODULO 8, 1 pt
+5 6 8: SUM_MODULO 9, 1 pt
+5 6 9: SUM_MODULO 0, 1 pt
+5 6 10: SUM_MODULO 1, 1 pt
+5 6 J: SUM_MODULO 1, 1 pt
+5 6 Q: SUM_MODULO 1, 1 pt
+5 6 K: SUM_MODULO 1, 1 pt
+5 6 A: SUM_MODULO 2, 1 pt
+5 6 W suited: SUM_MODULO 9, 1 pt
+5 7 8 suited: SUM_MODULO 0, 3 pt
+5 7 9 suited: SUM_MODULO 1, 3 pt
+5 7 10 suited: SUM_MODULO 2, 3 pt
+5 7 J suited: SUM_MODULO 2, 3 pt
+5 7 Q suited: SUM_MODULO 2, 3 pt
+5 7 K suited: SUM_MODULO 2, 3 pt
+5 7 A suited: SUM_MODULO 3, 3 pt
+5 5 7: SUM_MODULO 7, 1 pt
+5 7 7: SUM_MODULO 9, 1 pt
+5 7 8: SUM_MODULO 0, 1 pt
+5 7 9: SUM_MODULO 1, 1 pt
+5 7 10: SUM_MODULO 2, 1 pt
+5 7 J: SUM_MODULO 2, 1 pt
+5 7 Q: SUM_MODULO 2, 1 pt
+5 7 K: SUM_MODULO 2, 1 pt
+5 7 A: SUM_MODULO 3, 1 pt
+5 7 W suited: SUM_MODULO 9, 1 pt
+5 8 9 suited: SUM_MODULO 2, 3 pt
+5 8 10 suited: SUM_MODULO 3, 3 pt
+5 8 J suited: SUM_MODULO 3, 3 pt
+5 8 Q suited: SUM_MODULO 3, 3 pt
+5 8 K suited: SUM_MODULO 3, 3 pt
+5 8 A suited: SUM_MODULO 4, 3 pt
+5 5 8: SUM_MODULO 8, 1 pt
+5 8 8: SUM_MODULO 1, 1 pt
+5 8 9: SUM_MODULO 2, 1 pt
+5 8 10: SUM_MODULO 3, 1 pt
+5 8 J: SUM_MODULO 3, 1 pt
+5 8 Q: SUM_MODULO 3, 1 pt
+5 8 K: SUM_MODULO 3, 1 pt
+5 8 A: SUM_MODULO 4, 1 pt
+5 8 W suited: SUM_MODULO 9, 1 pt
+5 9 10 suited: SUM_MODULO 4, 3 pt
+5 9 J suited: SUM_MODULO 4, 3 pt
+5 9 Q suited: SUM_MODULO 4, 3 pt
+5 9 K suited: SUM_MODULO 4, 3 pt
+5 9 A suited: SUM_MODULO 5, 3 pt
+5 5 9: SUM_MODULO 9, 1 pt
+5 9 9: SUM_MODULO 3, 1 pt
+5 9 10: SUM_MODULO 4, 1 pt
+5 9 J: SUM_MODULO 4, 1 pt
+5 9 Q: SUM_MODULO 4, 1 pt
+5 9 K: SUM_MODULO 4, 1 pt
+5 9 A: SUM_MODULO 5, 1 pt
+5 9 W suited: SUM_MODULO 9, 1 pt
+5 10 J suited: SUM_MODULO 5, 3 pt
+5 10 Q suited: SUM_MODULO 5, 3 pt
+5 10 K suited: SUM_MODULO 5, 3 pt
+5 10 A suited: SUM_MODULO 6, 3 pt
+5 5 10: SUM_MODULO 0, 1 pt
+5 10 10: SUM_MODULO 5, 1 pt
+5 10 J: SUM_MODULO 5, 1 pt
+5 10 Q: SUM_MODULO 5, 1 pt
+5 10 K: SUM_MODULO 5, 1 pt
+5 10 A: SUM_MODULO 6, 1 pt
+5 10 W suited: SUM_MODULO 9, 1 pt
+5 J Q suited: SUM_MODULO 5, 3 pt
+5 J K suited: SUM_MODULO 5, 3 pt
+5 J A suited: SUM_MODULO 6, 3 pt
+5 5 J: SUM_MODULO 0, 1 pt
+5 J J: SUM_MODULO 5, 1 pt
+5 J Q: SUM_MODULO 5, 1 pt
+5 J K: SUM_MODULO 5, 1 pt
+5 J A: SUM_MODULO 6, 1 pt
+5 J W suited: SUM_MODULO 9, 1 pt
+5 Q K suited: SUM_MODULO 5, 3 pt
+5 Q A suited: SUM_MODULO 6, 3 pt
+5 5 Q: SUM_MODULO 0, 1 pt
+5 Q Q: SUM_MODULO 5, 1 pt
+5 Q K: SUM_MODULO 5, 1 pt
+5 Q A: SUM_MODULO 6, 1 pt
+5 Q W suited: SUM_MODULO 9, 1 pt
+5 K A suited: SUM_MODULO 6, 3 pt
+5 5 K: SUM_MODULO 0, 1 pt
+5 K K: SUM_MODULO 5, 1 pt
+5 K A: SUM_MODULO 6, 1 pt
+5 K W suited: SUM_MODULO 9, 1 pt
+5 5 A: SUM_MODULO 1, 1 pt
+5 A A: SUM_MODULO 7, 1 pt
+5 A W suited: SUM_MODULO 9, 1 pt
+5 5 5: THREE_OF_KIND_PURE 5, 5 pt
+5 5 W: THREE_OF_KIND_WILD 5, 5 pt
+5 6 W: SUM_MODULO 9, 1 pt
+5 7 W: SUM_MODULO 9, 1 pt
+5 8 W: SUM_MODULO 9, 1 pt
+5 9 W: SUM_MODULO 9, 1 pt
+5 10 W: SUM_MODULO 9, 1 pt
+5 J W: SUM_MODULO 9, 1 pt
+5 Q W: SUM_MODULO 9, 1 pt
+5 K W: SUM_MODULO 9, 1 pt
+5 A W: SUM_MODULO 9, 1 pt
+5 W W: THREE_OF_KIND_WILD 5, 5 pt
+6 7 8 suited: SUM_MODULO 1, 3 pt
+6 7 9 suited: SUM_MODULO 2, 3 pt
+6 7 10 suited: SUM_MODULO 3, 3 pt
+6 7 J suited: SUM_MODULO 3, 3 pt
+6 7 Q suited: SUM_MODULO 3, 3 pt
+6 7 K suited: SUM_MODULO 3, 3 pt
+6 7 A suited: SUM_MODULO 4, 3 pt
+6 6 7: SUM_MODULO 9, 1 pt
+6 7 7: SUM_MODULO 0, 1 pt
+6 7 8: SUM_MODULO 1, 1 pt
+6 7 9: SUM_MODULO 2, 1 pt
+6 7 10: SUM_MODULO 3, 1 pt
+6 7 J: SUM_MODULO 3, 1 pt
+6 7 Q: SUM_MODULO 3, 1 pt
+6 7 K: SUM_MODULO 3, 1 pt
+6 7 A: SUM_MODULO 4, 1 pt
+6 7 W suited: SUM_MODULO 9, 1 pt
+6 8 9 suited: SUM_MODULO 3, 3 pt
+6 8 10 suited: SUM_MODULO 4, 3 pt
+6 8 J suited: SUM_MODULO 4, 3 pt
+6 8 Q suited: SUM_MODULO 4, 3 pt
+6 8 K suited: SUM_MODULO 4, 3 pt
+6 8 A suited: SUM_MODULO 5, 3 pt
+6 6 8: SUM_MODULO 0, 1 pt
+6 8 8: SUM_MODULO 2, 1 pt
+6 8 9: SUM_MODULO 3, 1 pt
+6 8 10: SUM_MODULO 4, 1 pt
+6 8 J: SUM_MODULO 4, 1 pt
+6 8 Q: SUM_MODULO 4, 1 pt
+6 8 K: SUM_MODULO 4, 1 pt
+6 8 A: SUM_MODULO 5, 1 pt
+6 8 W suited: SUM_MODULO 9, 1 pt
+6 9 10 suited: SUM_MODULO 5, 3 pt
+6 9 J suited: SUM_MODULO 5, 3 pt
+6 9 Q suited: SUM_MODULO 5, 3 pt
+6 9 K suited: SUM_MODULO 5, 3 pt
+6 9 A suited: SUM_MODULO 6, 3 pt
+6 6 9: SUM_MODULO 1, 1 pt
+6 9 9: SUM_MODULO 4, 1 pt
+6 9 10: SUM_MODULO 5, 1 pt
+6 9 J: SUM_MODULO 5, 1 pt
+6 9 Q: SUM_MODULO 5, 1 pt
+6 9 K: SUM_MODULO 5, 1 pt
+6 9 A: SUM_MODULO 6, 1 pt
+6 9 W suited: SUM_MODULO 9, 1 pt
+6 10 J suited: SUM_MODULO 6, 3 pt
+6 10 Q suited: SUM_MODULO 6, 3 pt
+6 10 K suited: SUM_MODULO 6, 3 pt
+6 10 A suited: SUM_MODULO 7, 3 pt
+6 6 10: SUM_MODULO 2, 1 pt
+6 10 10: SUM_MODULO 6, 1 pt
+6 10 J: SUM_MODULO 6, 1 pt
+6 10 Q: SUM_MODULO 6, 1 pt
+6 10 K: SUM_MODULO 6, 1 pt
+6 10 A: SUM_MODULO 7, 1 pt
+6 10 W suited: SUM_MODULO 9, 1 pt
+6 J Q suited: SUM_MODULO 6, 3 pt
+6 J K suited: SUM_MODULO 6, 3 pt
+6 J A suited: SUM_MODULO 7, 3 pt
+6 6 J: SUM_MODULO 2, 1 pt
+6 J J: SUM_MODULO 6, 1 pt
+6 J Q: SUM_MODULO 6, 1 pt
+6 J K: SUM_MODULO 6, 1 pt
+6 J A: SUM_MODULO 7, 1 pt
+6 J W suited: SUM_MODULO 9, 1 pt
+6 Q K suited: SUM_MODULO 6, 3 pt
+6 Q A suited: SUM_MODULO 7, 3 pt
+6 6 Q: SUM_MODULO 2, 1 pt
+6 Q Q: SUM_MODULO 6, 1 pt
+6 Q K: SUM_MODULO 6, 1 pt
+6 Q A: SUM_MODULO 7, 1 pt
+6 Q W suited: SUM_MODULO 9, 1 pt
+6 K A suited: SUM_MODULO 7, 3 pt
+6 6 K: SUM_MODULO 2, 1 pt
+6 K K: SUM_MODULO 6, 1 pt
+6 K A: SUM_MODULO 7, 1 pt
+6 K W suited: SUM_MODULO 9, 1 pt
+6 6 A: SUM_MODULO 3, 1 pt
+6 A A: SUM_MODULO 8, 1 pt
+6 A W suited: SUM_MODULO 9, 1 pt
+6 6 6: THREE_OF_KIND_PURE 6, 5 pt
+6 6 W: THREE_OF_KIND_WILD 6, 5 pt
+6 7 W: SUM_MODULO 9, 1 pt
+6 8 W: SUM_MODULO 9, 1 pt
+6 9 W: SUM_MODULO 9, 1 pt
+6 10 W: SUM_MODULO 9, 1 pt
+6 J W: SUM_MODULO 9, 1 pt
+6 Q W: SUM_MODULO 9, 1 pt
+6 K W: SUM_MODULO 9, 1 pt
+6 A W: SUM_MODULO 9, 1 pt
+6 W W: THREE_OF_KIND_WILD 6, 5 pt
+7 8 9 suited: SUM_MODULO 4, 3 pt
+7 8 10 suited: SUM_MODULO 5, 3 pt
+7 8 J suited: SUM_MODULO 5, 3 pt
+7 8 Q suited: SUM_MODULO 5, 3 pt
+7 8 K suited: SUM_MODULO 5, 3 pt
+7 8 A suited: SUM_MODULO 6, 3 pt
+7 7 8: SUM_MODULO 2, 1 pt
+7 8 8: SUM_MODULO 3, 1 pt
+7 8 9: SUM_MODULO 4, 1 pt
+7 8 10: SUM_MODULO 5, 1 pt
+7 8 J: SUM_MODULO 5, 1 pt
+7 8 Q: SUM_MODULO 5, 1 pt
+7 8 K: SUM_MODULO 5, 1 pt
+7 8 A: SUM_MODULO 6, 1 pt
+7 8 W suited: SUM_MODULO 9, 1 pt
+7 9 10 suited: SUM_MODULO 6, 3 pt
+7 9 J suited: SUM_MODULO 6, 3 pt
+7 9 Q suited: SUM_MODULO 6, 3 pt
+7 9 K suited: SUM_MODULO 6, 3 pt
+7 9 A suited: SUM_MODULO 7, 3 pt
+7 7 9: SUM_MODULO 3, 1 pt
+7 9 9: SUM_MODULO 5, 1 pt
+7 9 10: SUM_MODULO 6, 1 pt
+7 9 J: SUM_MODULO 6, 1 pt
+7 9 Q: SUM_MODULO 6, 1 pt
+7 9 K: SUM_MODULO 6, 1 pt
+7 9 A: SUM_MODULO 7, 1 pt
+7 9 W suited: SUM_MODULO 9, 1 pt
+7 10 J suited: SUM_MODULO 7, 3 pt
+7 10 Q suited: SUM_MODULO 7, 3 pt
+7 10 K suited: SUM_MODULO 7, 3 pt
+7 10 A suited: SUM_MODULO 8, 3 pt
+7 7 10: SUM_MODULO 4, 1 pt
+7 10 10: SUM_MODULO 7, 1 pt
+7 10 J: SUM_MODULO 7, 1 pt
+7 10 Q: SUM_MODULO 7, 1 pt
+7 10 K: SUM_MODULO 7, 1 pt
+7 10 A: SUM_MODULO 8, 1 pt
+7 10 W suited: SUM_MODULO 9, 1 pt
+7 J Q suited: SUM_MODULO 7, 3 pt
+7 J K suited: SUM_MODULO 7, 3 pt
+7 J A suited: SUM_MODULO 8, 3 pt
+7 7 J: SUM_MODULO 4, 1 pt
+7 J J: SUM_MODULO 7, 1 pt
+7 J Q: SUM_MODULO 7, 1 pt
+7 J K: SUM_MODULO 7, 1 pt
+7 J A: SUM_MODULO 8, 1 pt
+7 J W suited: SUM_MODULO 9, 1 pt
+7 Q K suited: SUM_MODULO 7, 3 pt
+7 Q A suited: SUM_MODULO 8, 3 pt
+7 7 Q: SUM_MODULO 4, 1 pt
+7 Q Q: SUM_MODULO 7, 1 pt
+7 Q K: SUM_MODULO 7, 1 pt
+7 Q A: SUM_MODULO 8, 1 pt
+7 Q W suited: SUM_MODULO 9, 1 pt
+7 K A suited: SUM_MODULO 8, 3 pt
+7 7 K: SUM_MODULO 4, 1 pt
+7 K K: SUM_MODULO 7, 1 pt
+7 K A: SUM_MODULO 8, 1 pt
+7 K W suited: SUM_MODULO 9, 1 pt
+7 7 A: SUM_MODULO 5, 1 pt
+7 A A: SUM_MODULO 9, 1 pt
+7 A W suited: SUM_MODULO 9, 1 pt
+7 7 7: THREE_OF_KIND_PURE 7, 5 pt
+7 7 W: THREE_OF_KIND_WILD 7, 5 pt
+7 8 W: SUM_MODULO 9, 1 pt
+7 9 W: SUM_MODULO 9, 1 pt
+7 10 W: SUM_MODULO 9, 1 pt
+7 J W: SUM_MODULO 9, 1 pt
+7 Q W: SUM_MODULO 9, 1 pt
+7 K W: SUM_MODULO 9, 1 pt
+7 A W: SUM_MODULO 9, 1 pt
+7 W W: THREE_OF_KIND_WILD 7, 5 pt
+8 9 10 suited: SUM_MODULO 7, 3 pt
+8 9 J suited: SUM_MODULO 7, 3 pt
+8 9 Q suited: SUM_MODULO 7, 3 pt
+8 9 K suited: SUM_MODULO 7, 3 pt
+8 9 A suited: SUM_MODULO 8, 3 pt
+8 8 9: SUM_MODULO 5, 1 pt
+8 9 9: SUM_MODULO 6, 1 pt
+8 9 10: SUM_MODULO 7, 1 pt
+8 9 J: SUM_MODULO 7, 1 pt
+8 9 Q: SUM_MODULO 7, 1 pt
+8 9 K: SUM_MODULO 7, 1 pt
+8 9 A: SUM_MODULO 8, 1 pt
+8 9 W suited: SUM_MODULO 9, 1 pt
+8 10 J suited: SUM_MODULO 8, 3 pt
+8 10 Q suited: SUM_MODULO 8, 3 pt
+8 10 K suited: SUM_MODULO 8, 3 pt
+8 10 A suited: SUM_MODULO 9, 3 pt
+8 8 10: SUM_MODULO 6, 1 pt
+8 10 10: SUM_MODULO 8, 1 pt
+8 10 J: SUM_MODULO 8, 1 pt
+8 10 Q: SUM_MODULO 8, 1 pt
+8 10 K: SUM_MODULO 8, 1 pt
+8 10 A: SUM_MODULO 9, 1 pt
+8 10 W suited: SUM_MODULO 9, 1 pt
+8 J Q suited: SUM_MODULO 8, 3 pt
+8 J K suited: SUM_MODULO 8, 3 pt
+8 J A suited: SUM_MODULO 9, 3 pt
+8 8 J: SUM_MODULO 6, 1 pt
+8 J J: SUM_MODULO 8, 1 pt
+8 J Q: SUM_MODULO 8, 1 pt
+8 J K: SUM_MODULO 8, 1 pt
+8 J A: SUM_MODULO 9, 1 pt
+8 J W suited: SUM_MODULO 9, 1 pt
+8 Q K suited: SUM_MODULO 8, 3 pt
+8 Q A suited: SUM_MODULO 9, 3 pt
+8 8 Q: SUM_MODULO 6, 1 pt
+8 Q Q: SUM_MODULO 8, 1 pt
+8 Q K: SUM_MODULO 8, 1 pt
+8 Q A: SUM_MODULO 9, 1 pt
+8 Q W suited: SUM_MODULO 9, 1 pt
+8 K A suited: SUM_MODULO 9, 3 pt
+8 8 K: SUM_MODULO 6, 1 pt
+8 K K: SUM_MODULO 8, 1 pt
+8 K A: SUM_MODULO 9, 1 pt
+8 K W suited: SUM_MODULO 9, 1 pt
+8 8 A: SUM_MODULO 7, 1 pt
+8 A A: SUM_MODULO 0, 1 pt
+8 A W suited: SUM_MODULO 9, 1 pt
+8 8 8: THREE_OF_KIND_PURE 8, 5 pt
+8 8 W: THREE_OF_KIND_WILD 8, 5 pt
+8 9 W: SUM_MODULO 9, 1 pt
+8 10 W: SUM_MODULO 9, 1 pt
+8 J W: SUM_MODULO 9, 1 pt
+8 Q W: SUM_MODULO 9, 1 pt
+8 K W: SUM_MODULO 9, 1 pt
+8 A W: SUM_MODULO 9, 1 pt
+8 W W: THREE_OF_KIND_WILD 8, 5 pt
+9 10 J suited: SUM_MODULO 9, 3 pt
+9 10 Q suited: SUM_MODULO 9, 3 pt
+9 10 K suited: SUM_MODULO 9, 3 pt
+9 10 A suited: SUM_MODULO 0, 3 pt
+9 9 10: SUM_MODULO 8, 1 pt
+9 10 10: SUM_MODULO 9, 1 pt
+9 10 J: SUM_MODULO 9, 1 pt
+9 10 Q: SUM_MODULO 9, 1 pt
+9 10 K: SUM_MODULO 9, 1 pt
+9 10 A: SUM_MODULO 0, 1 pt
+9 10 W suited: SUM_MODULO 9, 1 pt
+9 J Q suited: SUM_MODULO 9, 3 pt
+9 J K suited: SUM_MODULO 9, 3 pt
+9 J A suited: SUM_MODULO 0, 3 pt
+9 9 J: SUM_MODULO 8, 1 pt
+9 J J: SUM_MODULO 9, 1 pt
+9 J Q: SUM_MODULO 9, 1 pt
+9 J K: SUM_MODULO 9, 1 pt
+9 J A: SUM_MODULO 0, 1 pt
+9 J W suited: SUM_MODULO 9, 1 pt
+9 Q K suited: SUM_MODULO 9, 3 pt
+9 Q A suited: SUM_MODULO 0, 3 pt
+9 9 Q: SUM_MODULO 8, 1 pt
+9 Q Q: SUM_MODULO 9, 1 pt
+9 Q K: SUM_MODULO 9, 1 pt
+9 Q A: SUM_MODULO 0, 1 pt
+9 Q W suited: SUM_MODULO 9, 1 pt
+9 K A suited: SUM_MODULO 0, 3 pt
+9 9 K: SUM_MODULO 8, 1 pt
+9 K K: SUM_MODULO 9, 1 pt
+9 K A: SUM_MODULO 0, 1 pt
+9 K W suited: SUM_MODULO 9, 1 pt
+9 9 A: SUM_MODULO 9, 1 pt
+9 A A: SUM_MODULO 1, 1 pt
+9 A W suited: SUM_MODULO 9, 1 pt
+9 9 9: THREE_OF_KIND_PURE 9, 5 pt
+9 9 W: THREE_OF_KIND_WILD 9, 5 pt
+9 10 W: SUM_MODULO 9, 1 pt
+9 J W: SUM_MODULO 9, 1 pt
+9 Q W: SUM_MODULO 9, 1 pt
+9 K W: SUM_MODULO 9, 1 pt
+9 A W: SUM_MODULO 9, 1 pt
+9 W W: THREE_OF_KIND_WILD 9, 5 pt
+10 J Q suited: SUM_MODULO 0, 3 pt
+10 J K suited: SUM_MODULO 0, 3 pt
+10 J A suited: SUM_MODULO 1, 3 pt
+10 10 J: SUM_MODULO 0, 1 pt
+10 J J: SUM_MODULO 0, 1 pt
+10 J Q: SUM_MODULO 0, 1 pt
+10 J K: SUM_MODULO 0, 1 pt
+10 J A: SUM_MODULO 1, 1 pt
+10 J W suited: SUM_MODULO 9, 1 pt
+10 Q K suited: SUM_MODULO 0, 3 pt
+10 Q A suited: SUM_MODULO 1, 3 pt
+10 10 Q: SUM_MODULO 0, 1 pt
+10 Q Q: SUM_MODULO 0, 1 pt
+10 Q K: SUM_MODULO 0, 1 pt
+10 Q A: SUM_MODULO 1, 1 pt
+10 Q W suited: SUM_MODULO 9, 1 pt
+10 K A suited: SUM_MODULO 1, 3 pt
+10 10 K: SUM_MODULO 0, 1 pt
+10 K K: SUM_MODULO 0, 1 pt
+10 K A: SUM_MODULO 1, 1 pt
+10 K W suited: SUM_MODULO 9, 1 pt
+10 10 A: SUM_MODULO 1, 1 pt
+10 A A: SUM_MODULO 2, 1 pt
+10 A W suited: SUM_MODULO 9, 1 pt
+10 10 10: THREE_OF_KIND_PURE 10, 5 pt
+10 10 W: THREE_OF_KIND_WILD 10, 5 pt
+10 J W: SUM_MODULO 9, 1 pt
+10 Q W: SUM_MODULO 9, 1 pt
+10 K W: SUM_MODULO 9, 1 pt
+10 A W: SUM_MODULO 9, 1 pt
+10 W W: THREE_OF_KIND_WILD 10, 5 pt
+J Q K suited: STRAIGHT_FLUSH_JQK 100, 3 pt
+J Q A suited: SUM_MODULO 1, 3 pt
+J J Q: THREE_FACE_CARDS 34, 3 pt
+J Q Q: THREE_FACE_CARDS 35, 3 pt
+J Q K: STRAIGHT_JQK 100, 3 pt
+J Q A: SUM_MODULO 1, 1 pt
+J Q W suited: THREE_FACE_CARDS 23, 3 pt
+J K A suited: SUM_MODULO 1, 3 pt
+J J K: THREE_FACE_CARDS 35, 3 pt
+J K K: THREE_FACE_CARDS 37, 3 pt
+J K A: SUM_MODULO 1, 1 pt
+J K W suited: THREE_FACE_CARDS 24, 3 pt
+J J A: SUM_MODULO 1, 1 pt
+J A A: SUM_MODULO 2, 1 pt
+J A W suited: SUM_MODULO 9, 1 pt
+J J J: THREE_OF_KIND_PURE 11, 5 pt
+J J W: THREE_OF_KIND_WILD 11, 5 pt
+J Q W: THREE_FACE_CARDS 23, 3 pt
+J K W: THREE_FACE_CARDS 24, 3 pt
+J A W: SUM_MODULO 9, 1 pt
+J W W: THREE_OF_KIND_WILD 11, 5 pt
+Q K A suited: SUM_MODULO 1, 3 pt
+Q Q K: THREE_FACE_CARDS 37, 3 pt
+Q K K: THREE_FACE_CARDS 38, 3 pt
+Q K A: SUM_MODULO 1, 1 pt
+Q K W suited: THREE_FACE_CARDS 25, 3 pt
+Q Q A: SUM_MODULO 1, 1 pt
+Q A A: SUM_MODULO 2, 1 pt
+Q A W suited: SUM_MODULO 9, 1 pt
+Q Q Q: THREE_OF_KIND_PURE 12, 5 pt
+Q Q W: THREE_OF_KIND_WILD 12, 5 pt
+Q K W: THREE_FACE_CARDS 25, 3 pt
+Q A W: SUM_MODULO 9, 1 pt
+Q W W: THREE_OF_KIND_WILD 12, 5 pt
+K K A: SUM_MODULO 1, 1 pt
+K A A: SUM_MODULO 2, 1 pt
+K A W suited: SUM_MODULO 9, 1 pt
+K K K: THREE_OF_KIND_PURE 13, 5 pt
+K K W: THREE_OF_KIND_WILD 13, 5 pt
+K A W: SUM_MODULO 9, 1 pt
+K W W: THREE_OF_KIND_WILD 13, 5 pt
+A A A: THREE_OF_KIND_PURE 14, 5 pt
+A A W: THREE_OF_KIND_WILD 14, 5 pt
+A W W: THREE_OF_KIND_WILD 14, 5 pt
+W W W: THREE_OF_KIND_WILD 0, 5 pt

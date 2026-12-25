@@ -1,30 +1,20 @@
 import assert from 'node:assert/strict';
-import test, { after } from 'node:test';
-import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import test from 'node:test';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { createRequire } from 'node:module';
 import { Worker } from 'node:worker_threads';
-import ts from 'typescript';
+import { loadTypeScript } from './support/load-typescript.mjs';
 
 // Exercise the real browser worker handler in a Node worker, with only the
-// transport adapted. Transpile into temp so existing library imports stay intact.
-const directory = await mkdtemp(join(tmpdir(), 'ongdu-helper-worker-'));
-for (const name of ['types', 'game-logic', 'expected-value', 'helper-analysis.worker']) {
-  const source = await readFile(new URL(`../lib/${name}.ts`, import.meta.url), 'utf8');
-  let { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } });
-  outputText = outputText.replace(/require\("\.\/([^".]+(?:\.worker)?)"\)/g, 'require("./$1.cjs")');
-  await writeFile(join(directory, `${name}.cjs`), outputText);
-}
+// transport adapted.
+const { directory, load } = loadTypeScript('lib/helper-analysis.worker.ts', 'lib/game-logic.ts');
 await writeFile(join(directory, 'transport.cjs'), `
 const { parentPort } = require('node:worker_threads');
 global.self = { postMessage: response => parentPort.postMessage(response) };
-require('./helper-analysis.worker.cjs');
+require('./lib/helper-analysis.worker.js');
 parentPort.on('message', data => self.onmessage({ data }));
 `);
-const require = createRequire(import.meta.url);
-const { validateArrangement } = require(join(directory, 'game-logic.cjs'));
-after(() => rm(directory, { recursive: true, force: true }));
+const { validateArrangement } = load('lib/game-logic.ts');
 
 function hand(count) {
   return ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J'].slice(0, count).map((rank, i) => ({
