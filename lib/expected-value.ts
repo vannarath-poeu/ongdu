@@ -99,7 +99,7 @@ function getCardValue(card: Card): number {
 
 // Fast greedy arrangement for opponent simulation
 // Instead of checking all 1680 combinations, use a heuristic O(n log n) approach
-function findBestArrangementFast(hand: Card[]): PlayerArrangement | null {
+function findBestArrangementForHand(hand: Card[]): PlayerArrangement | null {
   if (hand.length !== 9) return null;
 
   // Sort cards by value (descending)
@@ -168,82 +168,6 @@ function findBestArrangementFast(hand: Card[]): PlayerArrangement | null {
   return null;
 }
 
-// Find the best arrangement for a hand (used for opponent simulation)
-// Uses fast heuristic by default, with optional full search for accuracy
-function findBestArrangementForHand(hand: Card[], useFastMode: boolean = true): PlayerArrangement | null {
-  if (useFastMode) {
-    return findBestArrangementFast(hand);
-  }
-
-  // Full brute-force search (slow but accurate)
-  if (hand.length !== 9) return null;
-
-  let bestArrangement: PlayerArrangement | null = null;
-  let bestScore = -Infinity;
-
-  const firstGroupCombos = combinations(hand, 3);
-
-  for (const group1 of firstGroupCombos) {
-    const remaining1 = hand.filter(c => !group1.includes(c));
-    const secondGroupCombos = combinations(remaining1, 3);
-
-    for (const group2 of secondGroupCombos) {
-      const group3 = remaining1.filter(c => !group2.includes(c));
-
-      const groups = [group1, group2, group3];
-      const permutations = [
-        [0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]
-      ];
-
-      for (const perm of permutations) {
-        const arrangement: PlayerArrangement = {
-          top: { cards: [...groups[perm[0]]] },
-          middle: { cards: [...groups[perm[1]]] },
-          bottom: { cards: [...groups[perm[2]]] },
-        };
-
-        if (validateArrangement(arrangement)) {
-          const score = scoreArrangementSimple(arrangement);
-          if (score > bestScore) {
-            bestScore = score;
-            bestArrangement = arrangement;
-          }
-        }
-      }
-    }
-  }
-
-  return bestArrangement;
-}
-
-// Simple scoring for arrangement comparison (used in opponent simulation)
-function scoreArrangementSimple(arrangement: PlayerArrangement): number {
-  const topCards = arrangement.top.cards.filter(c => c !== null) as Card[];
-  const middleCards = arrangement.middle.cards.filter(c => c !== null) as Card[];
-  const bottomCards = arrangement.bottom.cards.filter(c => c !== null) as Card[];
-
-  const topEval = evaluateHand(topCards);
-  const middleEval = evaluateHand(middleCards);
-  const bottomEval = evaluateHand(bottomCards);
-
-  // Use point-weighted scoring: points × strength factor
-  const getLayerScore = (eval_: HandEvaluation): number => {
-    const points = getHandPoints(eval_);
-    // Normalize value to 0-1 range based on hand type
-    let strengthFactor = 0.5;
-    if (eval_.type <= 4) {
-      // For ranked hands, use the rank value (2-14 for cards)
-      strengthFactor = eval_.value / 15;
-    } else {
-      // For sum modulo, value is 0-9
-      strengthFactor = eval_.value / 10;
-    }
-    return points * (1 + strengthFactor);
-  };
-
-  return getLayerScore(topEval) + getLayerScore(middleEval) + getLayerScore(bottomEval);
-}
-
 // Calculate win rate for a single layer against opponent samples
 export function calculateLayerWinRate(
   myLayerCards: Card[],
@@ -267,77 +191,6 @@ export function calculateLayerWinRate(
 
   // Ties count as 0.5 wins
   return (wins + ties * 0.5) / opponentArrangements.length;
-}
-
-// Calculate expected value for an arrangement against simulated opponents
-export function calculateExpectedValue(
-  arrangement: PlayerArrangement,
-  playerCards: Card[],
-  numOpponents: number = 1,
-  sampleSize: number = 150
-): ExpectedValueResult {
-  // Get remaining deck
-  const remainingDeck = getRemainingDeck(playerCards);
-
-  // Sample opponent hands
-  const opponentHands = sampleOpponentHands(remainingDeck, sampleSize);
-
-  // Find best arrangement for each opponent sample
-  const opponentArrangements: PlayerArrangement[] = [];
-  for (const hand of opponentHands) {
-    const bestArrangement = findBestArrangementForHand(hand);
-    if (bestArrangement) {
-      opponentArrangements.push(bestArrangement);
-    }
-  }
-
-  if (opponentArrangements.length === 0) {
-    return {
-      topEV: 0,
-      middleEV: 0,
-      bottomEV: 0,
-      totalEV: 0,
-      winRates: { top: 0.5, middle: 0.5, bottom: 0.5 },
-    };
-  }
-
-  // Get my layer cards and evaluations
-  const topCards = arrangement.top.cards.filter(c => c !== null) as Card[];
-  const middleCards = arrangement.middle.cards.filter(c => c !== null) as Card[];
-  const bottomCards = arrangement.bottom.cards.filter(c => c !== null) as Card[];
-
-  const topEval = evaluateHand(topCards);
-  const middleEval = evaluateHand(middleCards);
-  const bottomEval = evaluateHand(bottomCards);
-
-  // Calculate win rates for each layer
-  const topWinRate = calculateLayerWinRate(topCards, opponentArrangements, 'top');
-  const middleWinRate = calculateLayerWinRate(middleCards, opponentArrangements, 'middle');
-  const bottomWinRate = calculateLayerWinRate(bottomCards, opponentArrangements, 'bottom');
-
-  // Get point values for winning hands
-  const topPoints = getHandPoints(topEval);
-  const middlePoints = getHandPoints(middleEval);
-  const bottomPoints = getHandPoints(bottomEval);
-
-  // Calculate EV for each layer
-  // EV = Points × WinRate × NumOpponents
-  // (assuming each opponent matchup is independent)
-  const topEV = topPoints * topWinRate * numOpponents;
-  const middleEV = middlePoints * middleWinRate * numOpponents;
-  const bottomEV = bottomPoints * bottomWinRate * numOpponents;
-
-  return {
-    topEV,
-    middleEV,
-    bottomEV,
-    totalEV: topEV + middleEV + bottomEV,
-    winRates: {
-      top: topWinRate,
-      middle: middleWinRate,
-      bottom: bottomWinRate,
-    },
-  };
 }
 
 // Find top N arrangements ranked by expected value

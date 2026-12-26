@@ -11,18 +11,18 @@ Ongdu is a 2-6 player card game where you arrange 9 cards into 3 layers of 3 car
 ### Key Rules
 
 - **55 Card Deck**: Standard 52 cards + 3 Wildcards (Jokers)
-- **Layer Requirement**: Bottom must be strongest, top must be weakest
-- **Scoring**: 1 point per layer won, $1 per point
+- **Layer Requirement**: No layer may be stronger than the one below it
+- **Scoring**: Each layer you win pays 1, 3 or 5 points, depending on your winning hand; $1 per point
 - **Game End**: When any player goes bankrupt
 
 ## 🃏 Hand Rankings (Strongest to Weakest)
 
-1. **Three of a Kind (Pure)** - No wildcards
-2. **Straight Flush J-Q-K** - Same suit
-3. **Straight J-Q-K** - Any suits
-4. **Three of a Kind (Wild)** - With wildcards
-5. **Three Face Cards** - Any J, Q, K combination
-6. **Sum Modulo 10** - Best is 0 (counts as 10)
+1. **Three of a Kind (Pure)** - No wildcards; 5 points
+2. **Straight Flush J-Q-K** - Same suit; 3 points
+3. **Straight J-Q-K** - Any suits; 3 points
+4. **Three of a Kind (Wild)** - With wildcards; 5 points
+5. **Three Face Cards** - Any J, Q, K combination; 3 points
+6. **Sum Modulo 10** - Last digit of the total: 9 is best, 0 is worst; 1 point, or 3 if all one suit
 
 ## 🚀 Getting Started
 
@@ -96,14 +96,16 @@ ongdu/
 
 ## 🤖 AI Opponents
 
-The AI uses a brute-force algorithm to find the optimal card arrangement:
-- Evaluates all possible 3-card groupings (1680 combinations)
-- Validates layer ordering constraints
-- Selects arrangement with highest combined score
+Every level checks all 1,680 ways to split nine cards into three layers and drops the ones that break the layer order. They differ in how they choose among the rest:
+- **Easy** takes the arrangement with the highest combined hand strength
+- **Medium** estimates the points each arrangement would win against 300 randomly sampled opponent hands, and takes the highest
+- **Hard** does the same with 500 samples, then allows for risk: more cautious when ahead on cash, bolder when behind
+
+Medium and Hard work from estimates, so the same hand can be played differently from one time to the next.
 
 ## ⚡ Features
 
-- ✅ Full game implementation per specification
+- ✅ Full game from dealing to final standings
 - ✅ 2-6 player support (1 human vs AI opponents)
 - ✅ Beautiful dark theme with glassmorphism effects
 - ✅ Smooth animations and transitions
@@ -167,10 +169,10 @@ not included in the repository.
 MIT
 
 
-### YOLO migration preparation
+### YOLO model preparation
 
-The live photo scanner remains on its existing engine pending the acceptance gates in
-`spec/yolo-card-recognition-plan.md`. Source pinning, static checkpoint inspection,
+The photo scanner already uses the YOLO26n model described above, but as an experiment:
+the acceptance gates in `spec/yolo-card-recognition-plan.md` are still open. Source pinning, static checkpoint inspection,
 the fixed class mapping, and independent model-contract tests are available. See
 [model preparation status](models/card-recognition/README.md) for commands and missing
 release evidence. `npm run test:card-contract` runs the independent contract tests;
@@ -197,11 +199,11 @@ AI and human play still need calibration. The preset values live in `lib/game-se
 
 ## YOLO26 photo scanner setup
 
-Open `/helper` to use the frozen epoch-30 YOLO26 model by default selected after stopping at 31 completed epochs. No scanner query parameter is required. Use `/helper?provider=wasm` to test the portable CPU path. Photos are processed locally in a dedicated browser worker; only same-origin model/runtime assets are fetched.
+Open `/helper` to use the default scanner, the frozen epoch-30 YOLO26 model. Training stopped after 31 completed epochs. No scanner query parameter is required. Use `/helper?provider=wasm` to test the portable CPU path. Photos are processed locally in a dedicated browser worker; only same-origin model/runtime assets are fetched.
 
 The epoch-30 FP32 model is checked in under `public/models/card-recognition/yolo26n-epoch30-2c3a1772-single-deck-v1/`, with its manifest, checkpoint hash, export parity evidence, source notices and license. `npm run model:prepare-runtime` copies ONNX Runtime Web 1.23.2 modules/WASM from installed npm dependencies and checks model bytes; `npm run dev` and `npm run build` run this local step automatically. No model download, export or training runs during builds.
 
-This is an experimental integration, not an accepted scanner replacement. The model detects card corners. Because Ongdu uses one ordinary deck, repeated rank-and-suit detections are merged into one review card, keeping the strongest corner and its preview/overlay. Different ranks or suits remain separate; conflicting overlapping identities stay uncertain. Manual wildcards remain independently editable. Review every card and add jokers manually. Independent 9/10-card accuracy and named mobile-device/browser benchmarks remain pending. A new trained checkpoint needs a separate immutable export and manifest update; future training does not automatically replace the loaded epoch-30 model.
+This is an experimental integration: it is the default scanner, but it has not passed its acceptance checks. The model detects card corners. Because Ongdu uses one ordinary deck, repeated rank-and-suit detections are merged into one review card, keeping the strongest corner and its preview/overlay. Different ranks or suits remain separate; conflicting overlapping identities stay uncertain. Manual wildcards remain independently editable. Review every card and add jokers manually. Independent 9/10-card accuracy and named mobile-device/browser benchmarks remain pending. A new trained checkpoint needs a separate immutable export and manifest update; future training does not automatically replace the loaded epoch-30 model.
 
 Run `npm run test:yolo26` for decoder/worker lifecycle checks, plus the existing card-contract, recognition, helper-worker and localization tests.
 

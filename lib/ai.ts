@@ -343,12 +343,6 @@ export function chooseCardToDiscardByDifficulty(
   }
 }
 
-// All AI players currently use the optimal strategy.
-export function getAIStrategy(): 'optimal' | 'random' | 'simple' {
-  // For now, all AI players use optimal strategy
-  return 'optimal';
-}
-
 // Delay for AI actions to make game feel more natural
 export function getAIDelay(): number {
   // Random delay between 200ms and 500ms
