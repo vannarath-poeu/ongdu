@@ -94,7 +94,8 @@ export default function ScoreDisplay({ players, roundScores, onContinue, isGameO
         <div className="flex justify-end"><LanguageSwitch /></div>
         {/* Header */}
         <div className="text-center space-y-2">
-          <h2 className="text-3xl font-bold bg-gradient-to-r from-amber-400 to-orange-400 bg-clip-text text-transparent">
+          {/* The gradient only paints inside the box, so it needs the gap below for Khmer subscripts. */}
+          <h2 className="mb-0 pb-2 text-3xl font-bold bg-gradient-to-r from-amber-400 to-orange-400 bg-clip-text text-transparent">
             {isGameOver ? t("Game Over!") : t("Round Complete")}
           </h2>
           <p className="text-slate-400">

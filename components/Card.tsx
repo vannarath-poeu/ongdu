@@ -135,11 +135,13 @@ export default function Card({
         <span className="text-4xl">{suitSymbol}</span>
       </div>
       
-      {/* Bottom right rank/suit (inverted) */}
-      <div className={`flex flex-col items-end leading-none rotate-180 ${colorClass}`}>
-        <span className="font-bold">{displayRank}</span>
-        <span className="text-lg -mt-1">{suitSymbol}</span>
-      </div>
+      {/* Bottom right rank/suit (inverted). The two small sizes have no room for it. */}
+      {(size === 'md' || size === 'lg') && (
+        <div className={`flex flex-col items-end leading-none rotate-180 ${colorClass}`}>
+          <span className="font-bold">{displayRank}</span>
+          <span className="text-lg -mt-1">{suitSymbol}</span>
+        </div>
+      )}
 
       {/* Wild card glow effect */}
       {card.isWild && (
