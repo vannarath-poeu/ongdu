@@ -12,6 +12,8 @@ import {
   compareHands,
   getHandPoints,
   validateArrangement,
+  hasFourOfAKind,
+  hasSpecialHand,
 } from './game-logic';
 
 // Expected value result for an arrangement
@@ -193,6 +195,22 @@ export function calculateLayerWinRate(
   return (wins + ties * 0.5) / opponentArrangements.length;
 }
 
+// Four of a kind wins 10 points from every opponent without a special hand,
+// however it is arranged. The layers are not compared, so each one carries the
+// chance of winning the whole matchup and a third of the points.
+function getFourOfAKindEV(opponentArrangements: PlayerArrangement[], numOpponents: number): ExpectedValueResult {
+  const draws = opponentArrangements.filter(arrangement => hasSpecialHand({ arrangement })).length;
+  const winRate = 1 - draws / Math.max(1, opponentArrangements.length);
+  const totalEV = 10 * winRate * numOpponents;
+  return {
+    topEV: totalEV / 3,
+    middleEV: totalEV / 3,
+    bottomEV: totalEV / 3,
+    totalEV,
+    winRates: { top: winRate, middle: winRate, bottom: winRate },
+  };
+}
+
 // Find top N arrangements ranked by expected value
 export function findBestArrangementsByEV(
   cards: Card[],
@@ -315,7 +333,13 @@ export function findBestArrangementsByEV(
   // Sort by total EV descending
   rankedArrangements.sort((a, b) => b.ev.totalEV - a.ev.totalEV);
 
-  return rankedArrangements.slice(0, topN);
+  const best = rankedArrangements.slice(0, topN);
+  if (!hasFourOfAKind(cards)) return best;
+
+  // Every arrangement of four of a kind is worth the same. Keep the order above,
+  // so the suggestion still looks like a sensible layout.
+  const ev = getFourOfAKindEV(opponentArrangements, numOpponents);
+  return best.map(ranked => ({ ...ranked, ev }));
 }
 
 // Find best arrangements for 10 cards (try removing each card)

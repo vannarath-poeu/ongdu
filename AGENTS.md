@@ -2,7 +2,7 @@
 
 ## Project purpose
 
-Ongdu is a browser-based, single-human-vs-AI implementation of a 2–6 player, three-layer card game inspired by Chinese poker. Players arrange nine cards into top, middle, and bottom three-card layers; the layers must be ordered from weakest to strongest. The canonical product rules are in `spec/ongdu.md`. When behavior, UI copy, and the spec disagree, inspect the current implementation and clarify the intended rule before changing scoring.
+Ongdu is a browser-based, single-human-vs-AI implementation of a 2–6 player, three-layer card game inspired by Chinese poker. Players arrange nine cards into top, middle, and bottom three-card layers; the layers must be ordered from weakest to strongest, except that four of a kind needs no arranging. The canonical product rules are in `spec/ongdu.md`. When behavior, UI copy, and the spec disagree, inspect the current implementation and clarify the intended rule before changing scoring.
 
 The application is a Next.js 16 App Router project using React 19, TypeScript in strict mode, and Tailwind CSS 4. Game state and gameplay run client-side. There is no application server or game-state persistence. Supabase is used only for optional AI-feedback submission and reporting.
 
@@ -89,7 +89,7 @@ Treat changes to rules as cross-cutting. A hand-ranking or wildcard change may n
 
 `findBestArrangementByDifficulty` in `lib/ai.ts` picks the search: Easy uses the exhaustive `findBestArrangement` in the same file, while Medium and Hard use the EV logic in `lib/expected-value.ts`. There is duplicated scoring/special-hand logic across `lib/game-logic.ts` and `lib/ai.ts`; update all relevant copies or consolidate carefully.
 
-Important current invariants include a 55-card deck, exactly three cards per layer, `top <= middle <= bottom`, a 10-point foul/special-hand outcome, pairwise zero-sum cash changes, and game end when any player reaches zero or less. Wildcards cannot form J-Q-K straights, straight flushes, or same-suit bonuses in the current implementation. Use the implementation and spec together when resolving edge cases.
+Important current invariants include a 55-card deck, exactly three cards per layer, `top <= middle <= bottom`, a 10-point foul/special-hand outcome, four of a kind never fouling whatever its layer order (`isFoul`, not `validateArrangement`, decides fouls), pairwise zero-sum cash changes, and game end when any player reaches zero or less. Wildcards cannot form J-Q-K straights, straight flushes, or same-suit bonuses in the current implementation. Use the implementation and spec together when resolving edge cases.
 
 Worker requests are correlated by generated IDs and return promises. If adding a worker operation, update the request/response unions and handler in `lib/ai.worker.ts` together with `lib/ai-worker-client.ts`, which sends requests and rejects or cleans up outstanding work on errors, timeout, cancel and unmount. The hook only creates and disposes the client.
 

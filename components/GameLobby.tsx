@@ -275,7 +275,7 @@ export default function GameLobby({ onStartGame }: GameLobbyProps) {
                 <ul className="text-slate-300 text-sm space-y-1.5">
                   <li className="flex gap-2">
                     <span className="text-amber-400">•</span>
-                    <span><strong>{t("Four of a Kind")}</strong>{' '}{t("across all cards = 10 pts/opponent")}</span>
+                    <span><strong>{t("Four of a Kind")}</strong>{' '}{t("across all cards = 10 pts/opponent")}<span className="block text-slate-400">{t("No need to arrange it, and it is never a foul.")}</span></span>
                   </li>
                   <li className="flex gap-2">
                     <span className="text-amber-400">•</span>

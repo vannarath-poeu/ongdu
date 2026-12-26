@@ -71,7 +71,8 @@ function scoreArrangement(arrangement: PlayerArrangement): number {
     return -Infinity;
   }
   
-  // Validate layer ordering
+  // Validate layer ordering. Four of a kind wins in any order, but it always has
+  // a legal layout too, so the search only considers those.
   if (!validateArrangement(arrangement)) {
     return -Infinity;
   }

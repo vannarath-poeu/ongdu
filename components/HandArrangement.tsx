@@ -4,7 +4,7 @@ import { useLocale } from '@/lib/i18n/context';
 
 import { useState, useEffect, useCallback } from 'react';
 import { Card as CardType, PlayerArrangement, Layer } from '@/lib/types';
-import { createEmptyArrangement, isArrangementComplete, validateArrangement, evaluateHand } from '@/lib/game-logic';
+import { createEmptyArrangement, fillArrangement, hasFourOfAKind, isArrangementComplete, validateArrangement, evaluateHand } from '@/lib/game-logic';
 import { useAIWorker } from '@/lib/use-ai-worker';
 import Card from './Card';
 
@@ -42,7 +42,9 @@ export default function HandArrangement({ hand, onConfirm, onArrangementChange, 
   }, [arrangement, onArrangementChange]);
 
   const isComplete = isArrangementComplete(arrangement);
-  const isValid = isComplete && validateArrangement(arrangement);
+  // Four of a kind wins as dealt, so it can be confirmed without placing any cards.
+  const needsNoArranging = hand.length === 9 && hasFourOfAKind(hand);
+  const canConfirm = needsNoArranging || (isComplete && validateArrangement(arrangement));
 
   const handleCardClick = (card: CardType) => {
     if (selectedSlot) {
@@ -249,6 +251,10 @@ export default function HandArrangement({ hand, onConfirm, onArrangementChange, 
           </div>
         </div>
 
+        {needsNoArranging && (
+          <div role="status" className="bg-emerald-900/30 border border-emerald-700/50 rounded-lg p-3 text-emerald-300 text-sm">{t("Four of a kind! This special hand needs no arranging. You can confirm now.")}</div>
+        )}
+
         <div className="space-y-4">
           {renderLayer('top', t("Top Layer"), t("weakest"))}
           {renderLayer('middle', t("Middle Layer"), t('Medium'))}
@@ -257,7 +263,7 @@ export default function HandArrangement({ hand, onConfirm, onArrangementChange, 
 
         {analysisFailed && <p role="alert" className="text-sm text-rose-300">{t("error.analysis")}</p>}
         {/* Validation Warning */}
-        {isComplete && !isValid && (
+        {isComplete && !canConfirm && (
           <div className="bg-rose-900/30 border border-rose-700/50 rounded-lg p-3 text-rose-300 text-sm">{t("⚠️ Invalid arrangement! Top layer cannot be stronger than middle, and middle cannot be stronger than bottom.")}</div>
         )}
       </div>
@@ -292,18 +298,18 @@ export default function HandArrangement({ hand, onConfirm, onArrangementChange, 
 
       {/* Confirm Button */}
       <button
-        onClick={() => onConfirm(arrangement)}
-        disabled={!isValid}
+        onClick={() => onConfirm(needsNoArranging ? fillArrangement(arrangement, hand) : arrangement)}
+        disabled={!canConfirm}
         className={`
           w-full py-4 rounded-xl font-bold text-lg
           transition-all duration-200
-          ${isValid
+          ${canConfirm
             ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/30 hover:from-emerald-400 hover:to-teal-400 hover:-translate-y-0.5'
             : 'bg-slate-700 text-slate-500 cursor-not-allowed'
           }
         `}
       >
-        {!isComplete ? t("Place All Cards to Continue") : !isValid ? t("Fix Invalid Arrangement") : t("confirmArrangement")}
+        {canConfirm ? t("confirmArrangement") : isComplete ? t("Fix Invalid Arrangement") : t("Place All Cards to Continue")}
       </button>
     </div>
   );

@@ -55,6 +55,7 @@ Each player needs to stack up 3 layers of 3 cards. Once done, they take turn to 
 - Top layer cannot be better than middle or bottom layers.
 - Middle layer cannot be better than bottom layer. 
 - What happens if player violates layer ordering? Invalid hand and automatic 10 points against another player.
+- Exception: 4 of a kind (see 6.2) needs no arranging. It is never an invalid hand, whatever the order of the layers.
 
 ## 5. Gameplay Flow
 
@@ -106,9 +107,11 @@ For each pair of players (Player A vs Player B):
 ### 6.2 Bonuses
 - Special hands: 4 of a kind, or no layer with less than 9 score for all 3 layers without wildcard
 - These special hands score 10 points per opponent who do not have special hands. If 2 players have special hands, they are considered a draw.
+- 4 of a kind means four cards of one rank among the player's 9 cards, not counting wildcards. The player does not have to arrange the cards: the hand can be confirmed as dealt, and cards that are not placed fill the empty slots automatically.
+- The other special hand (all 3 layers at 9 or better) depends on the layers, so it must still follow the layer order in 4.2.
 
 ### 6.3 Invalid Hand (Foul)
-Fixed penalty amount of 10 points per opponent
+Fixed penalty amount of 10 points per opponent. 4 of a kind is never a foul.
 
 ### 6.4 Cash Conversion
 - 1 point = $1$
