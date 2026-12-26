@@ -15,6 +15,7 @@ The application is a Next.js 16 App Router project using React 19, TypeScript in
 - `components/`: game UI. `GameLobby` collects setup, `GameTable` renders active play, `HandArrangement` manages placement and suggestions, `ScoreDisplay` renders results, `FeedbackModal` captures corrections, and `Card` is the shared card renderer.
 - `lib/types.ts`: shared cards, players, arrangements, phases, scores, and hand-ranking types.
 - `lib/game-logic.ts`: deck creation/shuffling, hand evaluation, layer validation, pairwise scoring, special hands, and cash updates. This is the central rules module.
+- `lib/discard.ts`: which 6-player discard is shown face-up while hands are arranged. The AI does not use it.
 - `lib/ai.ts`: difficulty selection and AI arrangement/discard entry points.
 - `lib/expected-value.ts`: sampling, EV ranking, and risk-adjusted decisions used by medium/hard AI and the helper page.
 - `lib/ai.worker.ts`, `lib/ai-worker-client.ts`, `lib/use-ai-worker.ts`: Web Worker protocol, request handling (timeout, restart, cancel) and React hook that keep expensive AI searches off the browser main thread.
