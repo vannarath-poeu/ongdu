@@ -19,6 +19,7 @@ import { getAIDelay, AIContext } from '@/lib/ai';
 import { getFallbackArrangement, getFallbackDiscard } from '@/lib/ai-fallback';
 import { useAIWorker } from '@/lib/use-ai-worker';
 import { getStartingCash } from '@/lib/game-setup';
+import { getFaceUpDiscard } from '@/lib/discard';
 import GameLobby from '@/components/GameLobby';
 import GameTable from '@/components/GameTable';
 import ScoreDisplay from '@/components/ScoreDisplay';
@@ -390,6 +391,7 @@ export default function Home() {
       phase={gameState.phase}
       currentRound={gameState.currentRound}
       startingPlayerIndex={gameState.startingPlayerIndex}
+      faceUpDiscard={getFaceUpDiscard(gameState)}
       onArrangementConfirm={handleArrangementConfirm}
       onDiscard={handleDiscard}
       onQuit={handleGameOver}
