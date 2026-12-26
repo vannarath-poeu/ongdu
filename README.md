@@ -67,7 +67,7 @@ Khmer terminology is a draft and should receive fluent-speaker review before rel
 
 ## 🏗️ Tech Stack
 
-- **Framework**: Next.js 16.1.1
+- **Framework**: Next.js 16.5.3
 - **UI**: React 19 + Tailwind CSS 4
 - **Language**: TypeScript
 - **Fonts**: Noto Sans Khmer, Outfit, JetBrains Mono
