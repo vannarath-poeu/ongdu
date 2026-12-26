@@ -78,6 +78,7 @@ export default function FeedbackModal({
   // Initialize user correction with all cards unplaced
   useEffect(() => {
     if (isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- opening the dialog starts a fresh correction
       setUnplacedCards(cards);
       setUserCorrection(createEmptyArrangement());
       setSelectedCard(null);

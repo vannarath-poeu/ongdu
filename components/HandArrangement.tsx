@@ -30,6 +30,7 @@ export default function HandArrangement({ hand, onConfirm, onArrangementChange, 
   const { getArrangement } = useAIWorker();
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- a newly dealt hand resets the board
     setUnplacedCards(hand);
     setArrangement(createEmptyArrangement());
     setSelectedCard(null);
