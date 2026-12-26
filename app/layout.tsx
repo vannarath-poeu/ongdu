@@ -1,25 +1,29 @@
 import type { Metadata } from "next";
-import { Outfit, JetBrains_Mono, Noto_Sans_Khmer } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { LocaleProvider } from "@/lib/i18n/context";
 
-const khmer = Noto_Sans_Khmer({
+// Font files live in the repo so builds never depend on a remote font service.
+// Sources, versions and licenses: app/fonts/README.md
+const khmer = localFont({
+  src: "./fonts/NotoSansKhmer.woff2",
   variable: "--font-khmer",
-  subsets: ["khmer", "latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
   display: "swap",
 });
 
-const outfit = Outfit({
+const outfit = localFont({
+  src: "./fonts/Outfit.woff2",
   variable: "--font-outfit",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
+  weight: "300 900",
+  display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const jetbrainsMono = localFont({
+  src: "./fonts/JetBrainsMono.woff2",
   variable: "--font-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
