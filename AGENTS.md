@@ -14,7 +14,7 @@ The application is a Next.js 16 App Router project using React 19, TypeScript in
 - `app/feedback/page.tsx`: client-side `/feedback` dashboard backed by Supabase.
 - `components/`: game UI. `GameLobby` collects setup, `GameTable` renders active play, `HandArrangement` manages placement and suggestions, `ScoreDisplay` renders results, `FeedbackModal` captures corrections, and `Card` is the shared card renderer.
 - `lib/types.ts`: shared cards, players, arrangements, phases, scores, and hand-ranking types.
-- `lib/game-logic.ts`: deck creation/shuffling, hand evaluation, layer validation, pairwise scoring, special hands, cash updates, and a basic arrangement search. This is the central rules module.
+- `lib/game-logic.ts`: deck creation/shuffling, hand evaluation, layer validation, pairwise scoring, special hands, and cash updates. This is the central rules module.
 - `lib/ai.ts`: difficulty selection and AI arrangement/discard entry points.
 - `lib/expected-value.ts`: sampling, EV ranking, and risk-adjusted decisions used by medium/hard AI and the helper page.
 - `lib/ai.worker.ts`, `lib/ai-worker-client.ts`, `lib/use-ai-worker.ts`: Web Worker protocol, request handling (timeout, restart, cancel) and React hook that keep expensive AI searches off the browser main thread.
@@ -86,7 +86,7 @@ Treat changes to rules as cross-cutting. A hand-ranking or wildcard change may n
 4. EV simulation and risk logic in `lib/expected-value.ts`;
 5. helper/score/feedback UI text and rendering.
 
-Do not assume the two exported `findBestArrangement` implementations are interchangeable: `lib/game-logic.ts` contains a rules-level exhaustive optimizer, while `lib/ai.ts` supplies the difficulty-aware AI path and delegates medium/hard modes to EV logic. There is also duplicated scoring/special-hand logic across these modules; update all relevant copies or consolidate carefully.
+`findBestArrangementByDifficulty` in `lib/ai.ts` picks the search: Easy uses the exhaustive `findBestArrangement` in the same file, while Medium and Hard use the EV logic in `lib/expected-value.ts`. There is duplicated scoring/special-hand logic across `lib/game-logic.ts` and `lib/ai.ts`; update all relevant copies or consolidate carefully.
 
 Important current invariants include a 55-card deck, exactly three cards per layer, `top <= middle <= bottom`, a 10-point foul/special-hand outcome, pairwise zero-sum cash changes, and game end when any player reaches zero or less. Wildcards cannot form J-Q-K straights, straight flushes, or same-suit bonuses in the current implementation. Use the implementation and spec together when resolving edge cases.
 
