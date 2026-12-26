@@ -9,7 +9,7 @@ The application is a Next.js 16 App Router project using React 19, TypeScript in
 ## Architecture and directory map
 
 - `app/page.tsx`: top-level game state machine. It creates players and hands, coordinates the discard/arrangement/scoring phases, dispatches AI work, rotates the starting player, and starts the next round.
-- `app/layout.tsx`, `app/globals.css`: root metadata, Google fonts, Tailwind import, global theme, and shared animations/styles.
+- `app/layout.tsx`, `app/globals.css`: root metadata, local fonts (files, sources and licenses in `app/fonts/`), Tailwind import, global theme, and shared animations/styles.
 - `app/helper/page.tsx`: standalone `/helper` tool for entering 9 or 10 cards and comparing expected-value arrangements.
 - `app/feedback/page.tsx`: client-side `/feedback` dashboard backed by Supabase.
 - `components/`: game UI. `GameLobby` collects setup, `GameTable` renders active play, `HandArrangement` manages placement and suggestions, `ScoreDisplay` renders results, `FeedbackModal` captures corrections, and `Card` is the shared card renderer.
