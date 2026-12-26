@@ -5,7 +5,7 @@ import { useLocale } from '@/lib/i18n/context';
 
 import { useState } from 'react';
 import { Player, RoundScore, PlayerArrangement, AIDifficulty } from '@/lib/types';
-import { evaluateHand, checkBonuses, validateArrangement, rankResults } from '@/lib/game-logic';
+import { evaluateHand, checkBonuses, isFoul, rankResults } from '@/lib/game-logic';
 import Card from './Card';
 import FeedbackModal from './FeedbackModal';
 
@@ -27,9 +27,7 @@ export default function ScoreDisplay({ players, roundScores, onContinue, isGameO
 
   // Check if a player has special hand or foul
   const getPlayerStatus = (player: Player): { isSpecialHand: boolean; specialHandType: string | null; isFoul: boolean } => {
-    if (!player.arrangement) return { isSpecialHand: false, specialHandType: null, isFoul: true };
-    const isFoul = !validateArrangement(player.arrangement);
-    if (isFoul) return { isSpecialHand: false, specialHandType: null, isFoul: true };
+    if (isFoul(player)) return { isSpecialHand: false, specialHandType: null, isFoul: true };
     
     const { specialHandId } = checkBonuses(player);
     

@@ -65,8 +65,7 @@ test('points between every two players, and over the whole table, sum to zero', 
       return player(`p${i}`, i % 3 === 2 ? arrange(nine) : sortIntoLayers(nine));
     });
     for (const p of players) {
-      const legal = rules.validateArrangement(p.arrangement);
-      seen[!legal ? 'foul' : rules.hasSpecialHand(p) ? 'special' : 'ordinary']++;
+      seen[rules.isFoul(p) ? 'foul' : rules.hasSpecialHand(p) ? 'special' : 'ordinary']++;
     }
 
     const scores = rules.calculateRoundScores(players);

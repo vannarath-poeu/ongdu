@@ -105,6 +105,7 @@ const TRIPLE_BOTTOM   = '2h 2d 9c / Jh Jd Qc / 7h 7d 7c';    // 3, faces, triple
 const STRAIGHT_BOTTOM = '3h 4d Ac / 5h 6d 8c / Js Qs Ks';    // 8, 9, straight flush
 const ALL_NINES       = '2h 3c 4d / 9s 10h Jc / 8d Ah Kc';
 const FOUR_NINES      = '9h 2d 3c / 9d 4h 2s / 9c 9s Kd';    // 4, 5, 8
+const ILLEGAL_FOUR_NINES = '9h 9d 9c / 9s 2d 3c / 4h 5c 6d'; // triple on top
 const FOUL            = 'Kh Kd Kc / 2c 3s 5c / 4h 4s 6h';    // triple on top
 const OTHER_FOUL      = '3d 5d 6c / 8h 8s 8d / 10c 10d 4c';  // triple in the middle
 
@@ -189,8 +190,53 @@ test('a special hand wins exactly 10 points, and two special hands cancel out', 
   checkMatchup(ALL_NINES, FOUL, [10, 0]);
 });
 
-test('a special hand arranged illegally is a foul', () => {
-  checkMatchup('9h 9d 9c / 9s 2d 3c / 4h 5c 6d', STRAIGHT_BOTTOM, [0, 10]);
+test('four of a kind wins in any layer order and is never a foul', () => {
+  assert.equal(rules.validateArrangement(layers(ILLEGAL_FOUR_NINES)), false);
+  assert.equal(rules.isFoul(player('a', layers(ILLEGAL_FOUR_NINES))), false);
+  assert.equal(specialHand(ILLEGAL_FOUR_NINES), 'four-of-a-kind');
+  checkMatchup(ILLEGAL_FOUR_NINES, STRAIGHT_BOTTOM, [10, 0]);
+  checkMatchup(ILLEGAL_FOUR_NINES, FOUL, [10, 0]);
+  checkMatchup(ILLEGAL_FOUR_NINES, null, [10, 0]);
+  checkMatchup(ILLEGAL_FOUR_NINES, ALL_NINES, [0, 0]);
+  checkMatchup(ILLEGAL_FOUR_NINES, '5h 5d 5c / 5s 2h 3h / 4d 6c 7s', [0, 0]);
+});
+
+test('four of a kind keeps its name when every layer is also nine or better', () => {
+  assert.equal(specialHand('9h 9d 9c / Jh Qh Kh / 9s 2d 8c'), 'four-of-a-kind');
+});
+
+test('all nines arranged illegally is still a foul', () => {
+  const illegalAllNines = '5h 5d 5c / 9s 10h Jc / 8d Ah Kc';
+  assert.equal(specialHand(illegalAllNines), 'all-nines');
+  checkMatchup(illegalAllNines, STRAIGHT_BOTTOM, [0, 10]);
+});
+
+test('a round pays an illegally arranged four of a kind from every opponent', () => {
+  const players = [
+    player('a', layers(ILLEGAL_FOUR_NINES)), player('b', layers(STRAIGHT_BOTTOM)), player('c', layers(FOUL))];
+  const scores = rules.calculateRoundScores(players);
+  assert.deepEqual(scores.map(score => score.cashChange), [20, 0, -20]);
+  assert.deepEqual(rules.applyRoundScores(players, scores).map(p => p.cash), [120, 100, 80]);
+});
+
+test('cards that are not placed fill the empty slots, each exactly once', () => {
+  const hand = cards('9h 2d W 9d 4h 2s 9c 9s Kd');
+  const placedAs = {
+    none: rules.createEmptyArrangement(),
+    some: { top: { cards: [null, hand[8], null] }, middle: { cards: [null, null, null] }, bottom: { cards: [hand[0], null, hand[2]] } },
+    all: layers('9c 9s Kd / 9d 4h 2s / 9h 2d W'),
+  };
+  for (const [label, placed] of Object.entries(placedAs)) {
+    const before = structuredClone(placed);
+    const filled = rules.fillArrangement(placed, hand);
+    const ids = rules.getCardsFromArrangement(filled).map(card => card.id);
+    assert.deepEqual([...ids].sort(), hand.map(card => card.id).sort(), label);
+    for (const layer of ['top', 'middle', 'bottom']) {
+      assert.equal(filled[layer].cards.length, 3, label);
+      placed[layer].cards.forEach((card, i) => card && assert.equal(filled[layer].cards[i], card, `${label}: a placed card moved`));
+    }
+    assert.deepEqual(placed, before, 'filling must not change the arrangement it was given');
+  }
 });
 
 const table = () => [

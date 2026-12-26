@@ -6,6 +6,7 @@ import {
   Rank,
   Player,
   PlayerArrangement,
+  Layer,
   HandType,
   HandEvaluation,
   MatchupResult,
@@ -383,6 +384,13 @@ export function validateArrangement(arrangement: PlayerArrangement): boolean {
   return true;
 }
 
+// A player fouls by breaking the layer order, or by having no arrangement.
+// Four of a kind wins as dealt, so the order of its layers does not matter.
+export function isFoul(player: Pick<Player, 'arrangement'>): boolean {
+  if (!player.arrangement) return true;
+  return !validateArrangement(player.arrangement) && !checkFourOfAKind(player);
+}
+
 // Compare two players' arrangements
 export function compareArrangements(
   player1: Player,
@@ -394,22 +402,9 @@ export function compareArrangements(
     layerComparisons: [],
     player1TotalPoints: 0,
     player2TotalPoints: 0,
-    player1Foul: false,
-    player2Foul: false,
+    player1Foul: isFoul(player1),
+    player2Foul: isFoul(player2),
   };
-  
-  // Check for fouls (invalid arrangements)
-  if (player1.arrangement) {
-    result.player1Foul = !validateArrangement(player1.arrangement);
-  } else {
-    result.player1Foul = true;
-  }
-  
-  if (player2.arrangement) {
-    result.player2Foul = !validateArrangement(player2.arrangement);
-  } else {
-    result.player2Foul = true;
-  }
   
   // Check for special hands (4 of a kind OR all nines without wildcards)
   const p1SpecialHand = !result.player1Foul && hasSpecialHand(player1);
@@ -565,8 +560,20 @@ export function getCardsFromArrangement(arrangement: PlayerArrangement): Card[] 
   return allCards.filter(c => c !== null) as Card[];
 }
 
+// Put the cards of the hand that are not placed yet into the empty slots
+export function fillArrangement(arrangement: PlayerArrangement, hand: Card[]): PlayerArrangement {
+  const placedIds = new Set(getCardsFromArrangement(arrangement).map(c => c.id));
+  const unplaced = hand.filter(c => !placedIds.has(c.id));
+  const fillLayer = (layer: Layer): Layer => ({ cards: layer.cards.map(c => c ?? unplaced.shift() ?? null) });
+  return {
+    top: fillLayer(arrangement.top),
+    middle: fillLayer(arrangement.middle),
+    bottom: fillLayer(arrangement.bottom),
+  };
+}
+
 // Check for all nines: all 3 layers have sum = 9 without wildcards
-export function checkAllNines(player: Player): boolean {
+export function checkAllNines(player: Pick<Player, 'arrangement'>): boolean {
   if (!player.arrangement) return false;
   
   const layers = [player.arrangement.top, player.arrangement.middle, player.arrangement.bottom];
@@ -590,14 +597,10 @@ export function checkAllNines(player: Player): boolean {
   return true;
 }
 
-// Check for 4 of a kind across all 9 cards
-export function checkFourOfAKind(player: Player): boolean {
-  if (!player.arrangement) return false;
-  
-  const allCards = getCardsFromArrangement(player.arrangement);
-  
+// Check for four natural cards of one rank. Wildcards do not count.
+export function hasFourOfAKind(cards: Card[]): boolean {
   const rankCounts: Record<string, number> = {};
-  for (const card of allCards) {
+  for (const card of cards) {
     if (!card.isWild) {
       rankCounts[card.rank] = (rankCounts[card.rank] || 0) + 1;
     }
@@ -606,10 +609,15 @@ export function checkFourOfAKind(player: Player): boolean {
   return Object.values(rankCounts).some(count => count >= 4);
 }
 
+// Check for 4 of a kind across all 9 cards
+export function checkFourOfAKind(player: Pick<Player, 'arrangement'>): boolean {
+  return player.arrangement !== null && hasFourOfAKind(getCardsFromArrangement(player.arrangement));
+}
+
 // Check if player has ANY special hand (4 of a kind OR all nines without wildcards)
 // Special hands score 10 points per opponent who doesn't have a special hand
 // If both players have special hands, it's a draw
-export function hasSpecialHand(player: Player): boolean {
+export function hasSpecialHand(player: Pick<Player, 'arrangement'>): boolean {
   return checkAllNines(player) || checkFourOfAKind(player);
 }
 
@@ -617,14 +625,15 @@ export function hasSpecialHand(player: Player): boolean {
 export function checkBonuses(player: Player): { hasBonus: boolean; bonusType: string | null; specialHandId: SpecialHandId | null; isSpecialHand: boolean } {
   if (!player.arrangement) return { hasBonus: false, bonusType: null, specialHandId: null, isSpecialHand: false };
   
+  // Check for 4 of a kind across all cards. It comes first because it wins in any
+  // layer order, so it is the right name for a hand that is also all nines.
+  if (checkFourOfAKind(player)) {
+    return { hasBonus: true, bonusType: 'Four of a Kind - Special Hand!', specialHandId: 'four-of-a-kind', isSpecialHand: true };
+  }
+
   // Check for all nines (all layers = 9 without wildcards)
   if (checkAllNines(player)) {
     return { hasBonus: true, bonusType: 'All Nines - Special Hand!', specialHandId: 'all-nines', isSpecialHand: true };
-  }
-  
-  // Check for 4 of a kind across all cards
-  if (checkFourOfAKind(player)) {
-    return { hasBonus: true, bonusType: 'Four of a Kind - Special Hand!', specialHandId: 'four-of-a-kind', isSpecialHand: true };
   }
   
   return { hasBonus: false, bonusType: null, specialHandId: null, isSpecialHand: false };

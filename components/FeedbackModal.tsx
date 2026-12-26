@@ -5,7 +5,7 @@ import { useLocale } from '@/lib/i18n/context';
 
 import { useState, useEffect } from 'react';
 import { Card as CardType, PlayerArrangement, Player, RoundScore, AIDifficulty } from '@/lib/types';
-import { createEmptyArrangement, validateArrangement, evaluateHand } from '@/lib/game-logic';
+import { createEmptyArrangement, isFoul, evaluateHand } from '@/lib/game-logic';
 import { useAIWorker } from '@/lib/use-ai-worker';
 import { submitFeedback, AIFeedback } from '@/lib/feedback';
 import Card from './Card';
@@ -124,7 +124,7 @@ export default function FeedbackModal({
     userCorrection.middle.cards.every(c => c !== null) &&
     userCorrection.bottom.cards.every(c => c !== null);
 
-  const isValid = isComplete && validateArrangement(userCorrection);
+  const isValid = isComplete && !isFoul({ arrangement: userCorrection });
 
   const handleSubmit = async () => {
     if (!isValid || !aiSuggestion) return;
