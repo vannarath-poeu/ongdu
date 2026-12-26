@@ -7,6 +7,7 @@ import { useLocale } from '@/lib/i18n/context';
 import { useState } from 'react';
 import { Player, GamePhase, PlayerArrangement, Card as CardType } from '@/lib/types';
 import { evaluateHand } from '@/lib/game-logic';
+import type { FaceUpDiscard } from '@/lib/discard';
 import Card from './Card';
 import HandArrangement from './HandArrangement';
 
@@ -15,6 +16,7 @@ interface GameTableProps {
   phase: GamePhase;
   currentRound: number;
   startingPlayerIndex: number;
+  faceUpDiscard: FaceUpDiscard | null;
   onArrangementConfirm: (arrangement: PlayerArrangement) => void;
   onDiscard?: (card: CardType) => void;
   onQuit: () => void;
@@ -26,6 +28,7 @@ export default function GameTable({
   phase,
   currentRound,
   startingPlayerIndex,
+  faceUpDiscard,
   onArrangementConfirm,
   onDiscard,
   onQuit,
@@ -280,6 +283,17 @@ export default function GameTable({
                   </div>
                   <h3 className="text-xl font-bold text-amber-400 mb-2">{t("Discard Phase")}</h3>
                   <p className="text-slate-400">{t('discarding', { name: startingPlayer ? playerLabel(startingPlayer) : '' })}</p>
+                </div>
+              )}
+
+              {/* Face-up discard (6-player) */}
+              {faceUpDiscard && (
+                <div className="flex items-center justify-center gap-2 py-1.5">
+                  {/* The text names the card, so screen readers skip the picture. */}
+                  <div aria-hidden="true"><Card card={faceUpDiscard.card} size="xs" /></div>
+                  <p className="text-sm text-slate-300">
+                    {t('discarded', { name: playerLabel(faceUpDiscard.player), card: cardLabel(faceUpDiscard.card) })}
+                  </p>
                 </div>
               )}
 
