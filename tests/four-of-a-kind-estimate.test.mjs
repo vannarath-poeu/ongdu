@@ -4,7 +4,7 @@ import { cards } from './support/rules.mjs';
 import { loadTypeScript } from './support/load-typescript.mjs';
 
 const { load } = loadTypeScript('lib/expected-value.ts');
-const { findBestArrangementsByEV, chooseDiscardWithRisk } = load('lib/expected-value.ts');
+const { findBestArrangementsByEV, findBestArrangementsByEVFor10, chooseDiscardWithRisk } = load('lib/expected-value.ts');
 const { validateArrangement } = load('lib/game-logic.ts');
 
 test('four of a kind is estimated at 10 points per opponent, less the rare draws', () => {
@@ -18,7 +18,10 @@ test('four of a kind is estimated at 10 points per opponent, less the rare draws
   }
 });
 
-test('the hard discard keeps four of a kind', () => {
-  const discard = chooseDiscardWithRisk(cards('9h 9d 9c 9s 2d 3c 4h 5c 6d 7s'), 1000, [1000], 1000, 1, 50);
-  assert.notEqual(discard.rank, '9');
+test('choosing a discard keeps four of a kind, even next to another three of a kind', () => {
+  const ten = cards('9h 9d 9c 9s Kh Kd Kc 2h 3d 6c');
+  assert.notEqual(chooseDiscardWithRisk(ten, 1000, [1000], 1000, 1, 50).rank, '9');
+  const results = findBestArrangementsByEVFor10(ten, 1, 4, 50);
+  assert.equal(results.length, 4);
+  for (const { discardedCard } of results) assert.notEqual(discardedCard.rank, '9');
 });
