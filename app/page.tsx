@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useEffectEvent } from 'react';
 import {
   GameState,
   Player,
@@ -199,50 +199,37 @@ export default function Home() {
     });
   }, []);
 
-  // AI players make their arrangements
+  // An effect event, so that reading the players does not restart the effect below
+  // each time one of them becomes ready.
+  const getUnreadyAI = useEffectEvent(() =>
+    gameState.players
+      .filter(p => !p.isHuman && !p.isReady)
+      .map(aiPlayer => ({ aiPlayer, context: createAIContext(aiPlayer) }))
+  );
+
+  // AI players make their arrangements. This runs once per round: from the human
+  // confirming until the last AI player is ready.
   useEffect(() => {
-    if (gameState.phase !== 'arrangement') return;
-
-    const humanPlayer = gameState.players.find(p => p.isHuman);
-    if (!humanPlayer?.isReady) return;
-
-    const unreadyAI = gameState.players.filter(p => !p.isHuman && !p.isReady);
-    if (unreadyAI.length === 0) return;
+    if (!waitingForAI) return;
 
     let cancelled = false;
 
     // Calculate ALL AI arrangements in parallel, then show with staggered delays
     const processAI = async () => {
       // Start all calculations in parallel
-      const calculationPromises = unreadyAI.map(async (aiPlayer) => {
-        const context = createAIContext(aiPlayer);
+      const calculationPromises = getUnreadyAI().map(async ({ aiPlayer, context }) => {
         try {
           const arrangement = await getArrangement(aiPlayer.hand, context);
-          return { aiPlayer, arrangement, failed: false };
+          return { aiPlayer, arrangement };
         } catch (error) {
           if (!cancelled) console.error('AI arrangement failed, using a fallback:', error);
-          return { aiPlayer, arrangement: getFallbackArrangement(aiPlayer.hand), failed: true };
+          return { aiPlayer, arrangement: getFallbackArrangement(aiPlayer.hand) };
         }
       });
 
       // Wait for all calculations to complete
       const results = await Promise.all(calculationPromises);
       if (cancelled) return;
-
-      // After a failure, finish everyone in one update. Each update restarts this
-      // effect for the AI players still left, and a silent worker would make every
-      // restart wait for the full timeout again.
-      if (results.some(result => result.failed)) {
-        const arrangements = new Map(results.map(({ aiPlayer, arrangement }) => [aiPlayer.id, arrangement]));
-        setGameState(prev => ({
-          ...prev,
-          players: prev.players.map(p => {
-            const arrangement = arrangements.get(p.id);
-            return arrangement ? { ...p, arrangement, isReady: true } : p;
-          }),
-        }));
-        return;
-      }
 
       // Show results with short staggered delays for visual effect
       for (let i = 0; i < results.length; i++) {
@@ -271,7 +258,7 @@ export default function Home() {
       cancelled = true;
       cancelAIRequests();
     };
-  }, [gameState.phase, gameState.players, createAIContext, getArrangement, cancelAIRequests]);
+  }, [waitingForAI, getArrangement, cancelAIRequests]);
 
   // Check if all players are ready and move to reveal
   useEffect(() => {
