@@ -22,7 +22,6 @@
     "test:photos:browser": "node scripts/card-recognition/photo-browser-smoke.mjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "2.93.1",
     "next": "16.5.3",
     "onnxruntime-web": "1.23.2",
     "react": "19.2.3",

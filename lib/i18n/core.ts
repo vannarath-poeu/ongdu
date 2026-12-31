@@ -41,6 +41,3 @@ export function formatNumber(locale: Locale, value: number, maximumFractionDigit
 
 export const layerLabels = { top: 'Top', middle: 'Middle', bottom: 'Bottom' } as const;
 export const phaseLabels = { lobby: 'Players', dealing: 'Deal Cards', discard: 'Discard Phase', arrangement: 'Arrange', scoring: 'Results from this round', gameOver: 'Game Over!' } as const;
-export function difficultyLabel(value: string): 'Easy' | 'Medium' | 'Hard' {
-  return value === 'hard' ? 'Hard' : value === 'medium' ? 'Medium' : 'Easy';
-}

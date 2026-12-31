@@ -4,15 +4,14 @@
 
 Ongdu is a browser-based, single-human-vs-AI implementation of a 2–6 player, three-layer card game inspired by Chinese poker. Players arrange nine cards into top, middle, and bottom three-card layers; the layers must be ordered from weakest to strongest, except that four of a kind and three wildcards need no arranging. The canonical product rules are in `spec/ongdu.md`. When behavior, UI copy, and the spec disagree, inspect the current implementation and clarify the intended rule before changing scoring.
 
-The application is a Next.js 16 App Router project using React 19, TypeScript in strict mode, and Tailwind CSS 4. Game state and gameplay run client-side. There is no application server or game-state persistence. Supabase is used only for optional AI-feedback submission and reporting.
+The application is a Next.js 16 App Router project using React 19, TypeScript in strict mode, and Tailwind CSS 4. Game state and gameplay run client-side. There is no application server or game-state persistence.
 
 ## Architecture and directory map
 
 - `app/page.tsx`: top-level game state machine. It creates players and hands, coordinates the discard/arrangement/scoring phases, dispatches AI work, rotates the starting player, and starts the next round.
 - `app/layout.tsx`, `app/globals.css`: root metadata, local fonts (files, sources and licenses in `app/fonts/`), Tailwind import, global theme, and shared animations/styles.
 - `app/helper/page.tsx`: standalone `/helper` tool for entering 9 or 10 cards and comparing expected-value arrangements.
-- `app/feedback/page.tsx`: client-side `/feedback` dashboard backed by Supabase.
-- `components/`: game UI. `GameLobby` collects setup, `GameTable` renders active play, `HandArrangement` manages placement and suggestions, `ScoreDisplay` renders results, `FeedbackModal` captures corrections, and `Card` is the shared card renderer.
+- `components/`: game UI. `GameLobby` collects setup, `GameTable` renders active play, `HandArrangement` manages placement and suggestions, `ScoreDisplay` renders results, and `Card` is the shared card renderer.
 - `lib/types.ts`: shared cards, players, arrangements, phases, scores, and hand-ranking types.
 - `lib/game-logic.ts`: deck creation/shuffling, hand evaluation, layer validation, pairwise scoring, special hands, and cash updates. This is the central rules module.
 - `lib/discard.ts`: which 6-player discard is shown face-up while hands are arranged. The AI does not use it.
@@ -20,7 +19,6 @@ The application is a Next.js 16 App Router project using React 19, TypeScript in
 - `lib/expected-value.ts`: sampling, EV ranking, and risk-adjusted decisions used by medium/hard AI and the helper page.
 - `lib/ai.worker.ts`, `lib/ai-worker-client.ts`, `lib/use-ai-worker.ts`: Web Worker protocol, request handling (timeout, restart, cancel) and React hook that keep expensive AI searches off the browser main thread.
 - `lib/ai-fallback.ts`: legal arrangement and discard used when an AI request fails, so the round can finish.
-- `lib/supabase.ts`, `lib/feedback.ts`: optional browser Supabase client and `ai_feedback` access.
 - `scripts/experiment.ts`, `scripts/experiment-types.ts`: Node CLI for comparing hard and easy AI strategies and writing CSV results.
 - `spec/ongdu.md`: detailed gameplay specification. `README.md` is the user-facing overview and setup guide.
 - `public/`: stock static assets. Root configuration lives in `next.config.ts`, `tsconfig.json`, `eslint.config.mjs`, and `postcss.config.mjs`.
@@ -63,7 +61,6 @@ Manually exercise the affected paths:
 
 - `/`: start 2-player and 6-player games, arrange/confirm a hand, let AI finish, inspect scoring, and continue a round. In a 6-player game, verify the rotating starting player receives 10 cards and discards one.
 - `/helper`: try both typed and picker input, nine-card suggestions, and ten-card discard analysis.
-- `/feedback`: test only with a configured Supabase project; without it the page intentionally returns empty data and submissions report that Supabase is not configured.
 
 AI and EV behavior is randomized through shuffling and sampling, so compare invariants and aggregate results rather than expecting identical arrangements on every run. Keep expensive AI calculations in the worker and check that the UI stays responsive.
 
@@ -71,7 +68,7 @@ AI and EV behavior is randomized through shuffling and sampling, so compare inva
 
 - Keep TypeScript strict and use the shared domain types from `lib/types.ts`. Avoid `any` and preserve nullability in arrangement slots.
 - Use the `@/` alias for application imports. Components and pages use default exports; reusable library functions use named exports.
-- Add `'use client'` only to modules that require state, effects, browser APIs, or event handlers. The game and feedback flows currently depend heavily on client-side APIs.
+- Add `'use client'` only to modules that require state, effects, browser APIs, or event handlers. The game currently depends heavily on client-side APIs.
 - Follow the existing functional React style: hooks, immutable array/object updates, typed props, and small event callbacks. Never mutate `GameState`, players, hands, or arrangements in place.
 - Styling is utility-first Tailwind in JSX, with shared/global effects in `app/globals.css`. Reuse `Card` and established slate/amber/rose/emerald visual patterns rather than duplicating card markup.
 - Preserve stable, unique card IDs. `evaluateHand` memoizes by sorted card IDs, and deck-removal logic also normalizes IDs.
@@ -85,7 +82,7 @@ Treat changes to rules as cross-cutting. A hand-ranking or wildcard change may n
 2. `HandType`, evaluations, comparisons, point values, fouls, and special hands in `lib/types.ts` and `lib/game-logic.ts`;
 3. arrangement scoring and special-hand detection in `lib/ai.ts`;
 4. EV simulation and risk logic in `lib/expected-value.ts`;
-5. helper/score/feedback UI text and rendering.
+5. helper/score UI text and rendering.
 
 `findBestArrangementByDifficulty` in `lib/ai.ts` picks the search: Easy uses the exhaustive `findBestArrangement` in the same file, while Medium and Hard use the EV logic in `lib/expected-value.ts`. Special hands are detected only in `lib/game-logic.ts`; `getDealtSpecialHand` names the ones that need no arranging.
 
@@ -93,20 +90,11 @@ Important current invariants include a 55-card deck, exactly three cards per lay
 
 Worker requests are correlated by generated IDs and return promises. If adding a worker operation, update the request/response unions and handler in `lib/ai.worker.ts` together with `lib/ai-worker-client.ts`, which sends requests and rejects or cleans up outstanding work on errors, timeout, cancel and unmount. The hook only creates and disposes the client.
 
-## Environment, integrations, and deployment
+## Environment and deployment
 
-Copy `.env.local.example` to `.env.local` only when feedback features are needed:
+The app needs no environment variables and sends no player data anywhere. The only thing it saves is the language choice, in `localStorage`. `.env*` is ignored; keep credentials out of Git.
 
-```bash
-NEXT_PUBLIC_SUPABASE_URL=...
-NEXT_PUBLIC_SUPABASE_ANON_KEY=...
-```
-
-Both variables are intentionally browser-visible. Never put a Supabase service-role key or another secret in a `NEXT_PUBLIC_*` variable. `.env*` is ignored while `.env.local.example` is explicitly committed; keep real credentials out of Git.
-
-The client expects an `ai_feedback` table with fields matching `AIFeedback` plus `id`, `created_at`, and `session_id`. Schema migrations, row-level-security policies, and deployment setup are not stored in this repository, so verify them in the target Supabase project before changing queries. A per-browser UUID is kept in `localStorage` as `feedback_session_id`; it is an identifier, not authentication.
-
-CI runs checks only and does not deploy. No hosting configuration is checked in. Production is the standard `npm run build` followed by `npm start`; configure the two public Supabase variables in the hosting environment if feedback is enabled. Do not claim a specific deployment provider based only on the default Next.js/Vercel ignore entries and assets.
+CI runs checks only and does not deploy. No hosting configuration is checked in. Production is the standard `npm run build` followed by `npm start`. Do not claim a specific deployment provider based only on the default Next.js/Vercel ignore entries and assets.
 
 ## Practical cautions
 

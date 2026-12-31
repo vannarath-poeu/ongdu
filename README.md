@@ -46,7 +46,7 @@ Open [http://localhost:3000](http://localhost:3000) to play!
 
 ## Languages
 
-Khmer is the default throughout the game, card helper, camera review, and feedback.
+Khmer is the default throughout the game, card helper, and camera review.
 Use **ខ្មែរ | English** in any screen header to switch instantly. The choice is
 saved on this browser; switching during play keeps the current hand and analysis.
 Card notation, digits (0–9), and the existing $ game currency stay unchanged.
