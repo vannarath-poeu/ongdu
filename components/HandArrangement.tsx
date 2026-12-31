@@ -4,7 +4,7 @@ import { useLocale } from '@/lib/i18n/context';
 
 import { useState, useEffect, useCallback } from 'react';
 import { Card as CardType, PlayerArrangement, Layer } from '@/lib/types';
-import { createEmptyArrangement, fillArrangement, hasFourOfAKind, isArrangementComplete, validateArrangement, evaluateHand } from '@/lib/game-logic';
+import { createEmptyArrangement, fillArrangement, getDealtSpecialHand, isArrangementComplete, validateArrangement, evaluateHand } from '@/lib/game-logic';
 import { useAIWorker } from '@/lib/use-ai-worker';
 import Card from './Card';
 
@@ -42,8 +42,10 @@ export default function HandArrangement({ hand, onConfirm, onArrangementChange, 
   }, [arrangement, onArrangementChange]);
 
   const isComplete = isArrangementComplete(arrangement);
-  // Four of a kind wins as dealt, so it can be confirmed without placing any cards.
-  const needsNoArranging = hand.length === 9 && hasFourOfAKind(hand);
+  // Four of a kind and three wildcards win as dealt, so they can be confirmed
+  // without placing any cards.
+  const dealtSpecialHand = hand.length === 9 ? getDealtSpecialHand(hand) : null;
+  const needsNoArranging = dealtSpecialHand !== null;
   const canConfirm = needsNoArranging || (isComplete && validateArrangement(arrangement));
 
   const handleCardClick = (card: CardType) => {
@@ -252,7 +254,9 @@ export default function HandArrangement({ hand, onConfirm, onArrangementChange, 
         </div>
 
         {needsNoArranging && (
-          <div role="status" className="bg-emerald-900/30 border border-emerald-700/50 rounded-lg p-3 text-emerald-300 text-sm">{t("Four of a kind! This special hand needs no arranging. You can confirm now.")}</div>
+          <div role="status" className="bg-emerald-900/30 border border-emerald-700/50 rounded-lg p-3 text-emerald-300 text-sm">{dealtSpecialHand === 'three-wildcards'
+            ? t("Three wildcards! This special hand needs no arranging. You can confirm now.")
+            : t("Four of a kind! This special hand needs no arranging. You can confirm now.")}</div>
         )}
 
         <div className="space-y-4">

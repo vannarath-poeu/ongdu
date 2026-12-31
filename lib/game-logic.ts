@@ -116,24 +116,14 @@ function isFaceCard(rank: Rank | 'WILD'): boolean {
   return rank === 'J' || rank === 'Q' || rank === 'K';
 }
 
-// Check if three cards form J-Q-K straight (any order)
-// Wildcards cannot be used to make straights
-function isJQKStraight(cards: Card[]): boolean {
-  // Wildcards cannot contribute to straights
-  if (cards.some(c => c.isWild)) return false;
-
-  const ranks = cards.map(c => c.rank);
-  return ranks.includes('J') && ranks.includes('Q') && ranks.includes('K');
-}
-
-// Check if three cards form J-Q-K straight flush
-// Wildcards cannot be used to make straights or flushes
+// Check if three cards form J-Q-K of one suit (any order). One wildcard may
+// complete it. Two wildcards always make three of a kind instead.
 function isJQKStraightFlush(cards: Card[]): boolean {
-  if (!isJQKStraight(cards)) return false;
-
-  // All cards must be same suit (no wildcards possible at this point)
-  const suit = cards[0].suit;
-  return cards.every(c => c.suit === suit);
+  const ordinary = cards.filter(c => !c.isWild);
+  return ordinary.length >= 2
+    && ordinary.every(c => isFaceCard(c.rank))
+    && new Set(ordinary.map(c => c.rank)).size === ordinary.length
+    && isSameSuit(cards);
 }
 
 // Check if all three cards are face cards
@@ -141,14 +131,10 @@ function isThreeFaceCards(cards: Card[]): boolean {
   return cards.every(c => c.isWild || isFaceCard(c.rank));
 }
 
-// Check if all cards are the same suit
-// Wildcards cannot contribute to same suit bonus
+// Check if all cards are the same suit. A wildcard takes the suit of the others.
 function isSameSuit(cards: Card[]): boolean {
-  // Wildcards cannot contribute to same suit
-  if (cards.some(c => c.isWild)) return false;
-
-  const suit = cards[0].suit;
-  return cards.every(c => c.suit === suit);
+  const ordinary = cards.filter(c => !c.isWild);
+  return ordinary.every(c => c.suit === ordinary[0].suit);
 }
 
 // Check if three of a kind (with or without wildcards)
@@ -156,8 +142,10 @@ function isThreeOfKind(cards: Card[]): { isThreeOfKind: boolean; hasWild: boolea
   const nonWildCards = cards.filter(c => !c.isWild);
   const wildCount = cards.filter(c => c.isWild).length;
   
+  // Only possible in a special hand, where layers are not compared. Rank it as
+  // the best three of a kind with wildcards: three aces.
   if (wildCount === 3) {
-    return { isThreeOfKind: true, hasWild: true, rankValue: 0 };
+    return { isThreeOfKind: true, hasWild: true, rankValue: getComparisonRankValue('A') };
   }
   
   if (wildCount === 2) {
@@ -231,38 +219,41 @@ function evaluateHandCore(cards: Card[]): HandEvaluation {
     };
   }
   
-  // Check for J-Q-K straight flush
-  if (isJQKStraightFlush(cards)) {
+  // Check for J-Q-K of one suit without wildcards. All of them tie, so they share
+  // one value.
+  const isStraightFlush = isJQKStraightFlush(cards);
+  if (isStraightFlush && !cards.some(c => c.isWild)) {
     return {
       type: HandType.STRAIGHT_FLUSH_JQK,
-      value: 100, // Fixed value, ties are allowed
-      description: 'Straight Flush J-Q-K',
-    };
-  }
-  
-  // Check for J-Q-K straight
-  if (isJQKStraight(cards)) {
-    return {
-      type: HandType.STRAIGHT_JQK,
       value: 100,
-      description: 'Straight J-Q-K',
+      description: 'Straight Flush J-Q-K',
     };
   }
   
   // Check for three of a kind with wildcards
   if (threeOfKind.isThreeOfKind && threeOfKind.hasWild) {
+    const ordinary = cards.find(c => !c.isWild);
     return {
       type: HandType.THREE_OF_KIND_WILD,
       value: threeOfKind.rankValue,
-      description: `Three of a kind (with wild): ${threeOfKind.rankValue}`,
+      description: ordinary ? `Three of a kind (with wild): ${ordinary.rank}s` : 'Three wildcards',
     };
   }
   
-  // Check for three face cards
+  // Check for J-Q-K of one suit completed by a wildcard. All of them tie too.
+  if (isStraightFlush) {
+    return {
+      type: HandType.STRAIGHT_FLUSH_JQK_WILD,
+      value: 0,
+      description: 'Straight Flush J-Q-K (with wild)',
+    };
+  }
+  
+  // Check for three face cards. All of them tie, so they share one value.
   if (isThreeFaceCards(cards)) {
     return {
       type: HandType.THREE_FACE_CARDS,
-      value: cards.reduce((sum, c) => sum + getComparisonRankValue(c.rank), 0),
+      value: 0,
       description: 'Three face cards',
     };
   }
@@ -312,17 +303,16 @@ export function evaluateHand(cards: Card[]): HandEvaluation {
 // Get points awarded for winning with a specific hand type
 // Per spec Section 6:
 // - Three of a kind (pure or wild): 5 points
-// - Straight Flush JQK: 3 points
-// - Straight JQK: 3 points
+// - J-Q-K of one suit (with or without a wildcard): 5 points
 // - Three face cards: 3 points
 // - Sum modulo: 1 point (or 3 if same suit)
 export function getHandPoints(hand: HandEvaluation): number {
   switch (hand.type) {
     case HandType.THREE_OF_KIND_PURE:
-    case HandType.THREE_OF_KIND_WILD:
-      return 5;
     case HandType.STRAIGHT_FLUSH_JQK:
-    case HandType.STRAIGHT_JQK:
+    case HandType.THREE_OF_KIND_WILD:
+    case HandType.STRAIGHT_FLUSH_JQK_WILD:
+      return 5;
     case HandType.THREE_FACE_CARDS:
       return 3;
     case HandType.SUM_MODULO:
@@ -340,21 +330,14 @@ export function compareHands(hand1: HandEvaluation, hand2: HandEvaluation): numb
     return hand1.type < hand2.type ? 1 : -1;
   }
   
-  // Same hand type - compare values
-  // For straight flush and straight J-Q-K, ties are allowed
-  if (hand1.type === HandType.STRAIGHT_FLUSH_JQK || hand1.type === HandType.STRAIGHT_JQK) {
-    return 0; // Tie
-  }
-  
-  // For three of a kind, higher rank wins
-  if (hand1.type === HandType.THREE_OF_KIND_PURE || 
-      hand1.type === HandType.THREE_OF_KIND_WILD ||
+  // All hands of these types tie with each other
+  if (hand1.type === HandType.STRAIGHT_FLUSH_JQK ||
+      hand1.type === HandType.STRAIGHT_FLUSH_JQK_WILD ||
       hand1.type === HandType.THREE_FACE_CARDS) {
-    if (hand1.value > hand2.value) return 1;
-    if (hand1.value < hand2.value) return -1;
     return 0;
   }
   
+  // For three of a kind, higher rank wins
   // For sum modulo, higher value wins (9 > 8 > 7 > ... > 1 > 0)
   if (hand1.value > hand2.value) return 1;
   if (hand1.value < hand2.value) return -1;
@@ -385,10 +368,10 @@ export function validateArrangement(arrangement: PlayerArrangement): boolean {
 }
 
 // A player fouls by breaking the layer order, or by having no arrangement.
-// Four of a kind wins as dealt, so the order of its layers does not matter.
+// Hands that win as dealt are never a foul, whatever the order of their layers.
 export function isFoul(player: Pick<Player, 'arrangement'>): boolean {
   if (!player.arrangement) return true;
-  return !validateArrangement(player.arrangement) && !checkFourOfAKind(player);
+  return !validateArrangement(player.arrangement) && !getDealtSpecialHand(getCardsFromArrangement(player.arrangement));
 }
 
 // Compare two players' arrangements
@@ -406,7 +389,7 @@ export function compareArrangements(
     player2Foul: isFoul(player2),
   };
   
-  // Check for special hands (4 of a kind OR all nines without wildcards)
+  // Check for special hands (4 of a kind, three wildcards OR all nines without wildcards)
   const p1SpecialHand = !result.player1Foul && hasSpecialHand(player1);
   const p2SpecialHand = !result.player2Foul && hasSpecialHand(player2);
   
@@ -453,8 +436,8 @@ export function compareArrangements(
     const comparison = compareHands(p1Eval, p2Eval);
     
     // Determine points based on winning hand type per spec Section 6:
-    // - Three of a kind (pure/wild): 5 points
-    // - Straight Flush/Straight JQK/Three Face Cards: 3 points
+    // - Three of a kind (pure/wild) and J-Q-K of one suit: 5 points
+    // - Three face cards: 3 points
     // - Sum modulo: 1 point (or 3 if same suit)
     const winningEval = comparison > 0 ? p1Eval : comparison < 0 ? p2Eval : null;
     const pointsAwarded = winningEval ? getHandPoints(winningEval) : 0;
@@ -587,7 +570,7 @@ export function checkAllNines(player: Pick<Player, 'arrangement'>): boolean {
     
     const eval_ = evaluateHand(cards);
 
-    // Must be sum 9+ OR a better hand type (three of a kind, straight, etc.)
+    // Must be sum 9+ OR a better hand type (three of a kind, three face cards, etc.)
     // Better hand types (lower enum values) automatically qualify
     if (eval_.type === HandType.SUM_MODULO && eval_.value < 9) {
       return false;
@@ -609,26 +592,33 @@ export function hasFourOfAKind(cards: Card[]): boolean {
   return Object.values(rankCounts).some(count => count >= 4);
 }
 
-// Check for 4 of a kind across all 9 cards
-export function checkFourOfAKind(player: Pick<Player, 'arrangement'>): boolean {
-  return player.arrangement !== null && hasFourOfAKind(getCardsFromArrangement(player.arrangement));
+// The special hand that wins as dealt, without arranging the cards, if there is one
+export function getDealtSpecialHand(cards: Card[]): 'four-of-a-kind' | 'three-wildcards' | null {
+  if (hasFourOfAKind(cards)) return 'four-of-a-kind';
+  if (cards.filter(c => c.isWild).length === 3) return 'three-wildcards';
+  return null;
 }
 
-// Check if player has ANY special hand (4 of a kind OR all nines without wildcards)
+// Check if player has ANY special hand (4 of a kind, three wildcards OR all nines without wildcards)
 // Special hands score 10 points per opponent who doesn't have a special hand
 // If both players have special hands, it's a draw
 export function hasSpecialHand(player: Pick<Player, 'arrangement'>): boolean {
-  return checkAllNines(player) || checkFourOfAKind(player);
+  if (!player.arrangement) return false;
+  return getDealtSpecialHand(getCardsFromArrangement(player.arrangement)) !== null || checkAllNines(player);
 }
 
 // Check for special bonuses and return details
 export function checkBonuses(player: Player): { hasBonus: boolean; bonusType: string | null; specialHandId: SpecialHandId | null; isSpecialHand: boolean } {
   if (!player.arrangement) return { hasBonus: false, bonusType: null, specialHandId: null, isSpecialHand: false };
   
-  // Check for 4 of a kind across all cards. It comes first because it wins in any
-  // layer order, so it is the right name for a hand that is also all nines.
-  if (checkFourOfAKind(player)) {
-    return { hasBonus: true, bonusType: 'Four of a Kind - Special Hand!', specialHandId: 'four-of-a-kind', isSpecialHand: true };
+  // Hands that win as dealt come first because they win in any layer order, so
+  // theirs is the right name for a hand that is also all nines.
+  const dealtSpecialHand = getDealtSpecialHand(getCardsFromArrangement(player.arrangement));
+  if (dealtSpecialHand === 'four-of-a-kind') {
+    return { hasBonus: true, bonusType: 'Four of a Kind - Special Hand!', specialHandId: dealtSpecialHand, isSpecialHand: true };
+  }
+  if (dealtSpecialHand === 'three-wildcards') {
+    return { hasBonus: true, bonusType: 'Three Wildcards - Special Hand!', specialHandId: dealtSpecialHand, isSpecialHand: true };
   }
 
   // Check for all nines (all layers = 9 without wildcards)

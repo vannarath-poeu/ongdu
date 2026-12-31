@@ -229,14 +229,14 @@ export default function GameLobby({ onStartGame }: GameLobbyProps) {
                   </div>
                   <div className="flex justify-between text-slate-300">
                     <span>{t("Straight Flush (J-Q-K same suit)")}</span>
-                    <span className="text-amber-400 font-mono">{t("3 pts")}</span>
-                  </div>
-                  <div className="flex justify-between text-slate-300">
-                    <span>{t("Straight (J-Q-K any suits)")}</span>
-                    <span className="text-amber-400 font-mono">{t("3 pts")}</span>
+                    <span className="text-amber-400 font-mono">{t("5 pts")}</span>
                   </div>
                   <div className="flex justify-between text-slate-300">
                     <span>{t("Three of a Kind (with wild)")}</span>
+                    <span className="text-amber-400 font-mono">{t("5 pts")}</span>
+                  </div>
+                  <div className="flex justify-between text-slate-300">
+                    <span>{t("Straight Flush (with wild)")}</span>
                     <span className="text-amber-400 font-mono">{t("5 pts")}</span>
                   </div>
                   <div className="flex justify-between text-slate-300">
@@ -279,7 +279,11 @@ export default function GameLobby({ onStartGame }: GameLobbyProps) {
                   </li>
                   <li className="flex gap-2">
                     <span className="text-amber-400">•</span>
-                    <span><strong>{t("All Nines")}</strong>{' '}{t("(all 3 layers sum to 9) = 10 pts/opponent")}</span>
+                    <span><strong>{t("Three Wildcards")}</strong>{' '}{t("across all cards = 10 pts/opponent")}<span className="block text-slate-400">{t("No need to arrange it, and it is never a foul.")}</span></span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-amber-400">•</span>
+                    <span><strong>{t("All Nines")}</strong>{' '}{t("(all 3 layers 9 or better, no wilds) = 10 pts/opponent")}</span>
                   </li>
                 </ul>
               </section>
@@ -287,7 +291,7 @@ export default function GameLobby({ onStartGame }: GameLobbyProps) {
               {/* Card Values */}
               <section>
                 <h3 className="text-emerald-400 font-semibold mb-2">{t("🃏 Card Values (for Sum)")}</h3>
-                <p className="text-slate-300 text-sm">{t("A=1, 2-10=face value, J/Q/K=10,")}<span className="text-amber-400">{t("Wild=any card")}</span>
+                <p className="text-slate-300 text-sm">{t("A=1, 2-10=face value, J/Q/K=10,")}<span className="text-amber-400">{t("any sum with a wild=9")}</span>
                 </p>
               </section>
 

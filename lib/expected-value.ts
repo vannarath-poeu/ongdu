@@ -12,7 +12,7 @@ import {
   compareHands,
   getHandPoints,
   validateArrangement,
-  hasFourOfAKind,
+  getDealtSpecialHand,
   hasSpecialHand,
 } from './game-logic';
 
@@ -195,10 +195,10 @@ export function calculateLayerWinRate(
   return (wins + ties * 0.5) / opponentArrangements.length;
 }
 
-// Four of a kind wins 10 points from every opponent without a special hand,
-// however it is arranged. The layers are not compared, so each one carries the
-// chance of winning the whole matchup and a third of the points.
-function getFourOfAKindEV(opponentArrangements: PlayerArrangement[], numOpponents: number): ExpectedValueResult {
+// Four of a kind and three wildcards win 10 points from every opponent without a
+// special hand, however they are arranged. The layers are not compared, so each one
+// carries the chance of winning the whole matchup and a third of the points.
+function getDealtSpecialHandEV(opponentArrangements: PlayerArrangement[], numOpponents: number): ExpectedValueResult {
   const draws = opponentArrangements.filter(arrangement => hasSpecialHand({ arrangement })).length;
   const winRate = 1 - draws / Math.max(1, opponentArrangements.length);
   const totalEV = 10 * winRate * numOpponents;
@@ -334,21 +334,22 @@ export function findBestArrangementsByEV(
   rankedArrangements.sort((a, b) => b.ev.totalEV - a.ev.totalEV);
 
   const best = rankedArrangements.slice(0, topN);
-  if (!hasFourOfAKind(cards)) return best;
+  if (!getDealtSpecialHand(cards)) return best;
 
-  // Every arrangement of four of a kind is worth the same. Keep the order above,
+  // Every arrangement of a hand that wins as dealt is worth the same. Keep the order above,
   // so the suggestion still looks like a sensible layout.
-  const ev = getFourOfAKindEV(opponentArrangements, numOpponents);
+  const ev = getDealtSpecialHandEV(opponentArrangements, numOpponents);
   return best.map(ranked => ({ ...ranked, ev }));
 }
 
-// Which of 10 cards to consider discarding. If four of a kind can be kept, only
-// the discards that keep it: its flat 10 points cannot be compared with the layer
-// estimates of other hands, which leave out the points lost on weaker layers.
+// Which of 10 cards to consider discarding. If four of a kind or three
+// wildcards can be kept, only the discards that keep them: their flat 10 points
+// cannot be compared with the layer estimates of other hands, which leave out the
+// points lost on weaker layers.
 function getDiscardOptions(cards: Card[]): { discardedCard: Card; kept: Card[] }[] {
   const options = cards.map((discardedCard, i) => ({ discardedCard, kept: cards.filter((_, idx) => idx !== i) }));
-  const keepingFour = options.filter(({ kept }) => hasFourOfAKind(kept));
-  return keepingFour.length > 0 ? keepingFour : options;
+  const keepingSpecialHand = options.filter(({ kept }) => getDealtSpecialHand(kept));
+  return keepingSpecialHand.length > 0 ? keepingSpecialHand : options;
 }
 
 // Find best arrangements for 10 cards (try removing each card)

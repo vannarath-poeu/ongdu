@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cards, HandType, layers, player, rules } from './support/rules.mjs';
+import { arrange, cards, HandType, layers, player, rules } from './support/rules.mjs';
 
 // Cards are written as rank + suit (h, d, c, s). W is a wildcard.
 // Each row: hand, type, points when it wins, result against, other hand.
 const {
   THREE_OF_KIND_PURE: PURE_TRIPLE,
   STRAIGHT_FLUSH_JQK: STRAIGHT_FLUSH,
-  STRAIGHT_JQK: STRAIGHT,
   THREE_OF_KIND_WILD: WILD_TRIPLE,
+  STRAIGHT_FLUSH_JQK_WILD: WILD_STRAIGHT_FLUSH,
   THREE_FACE_CARDS: FACES,
   SUM_MODULO: SUM,
 } = HandType;
@@ -21,24 +21,43 @@ const HANDS = [
   ['10h 10d 10c', PURE_TRIPLE,    5, 'loses to', 'Jh Jd Jc'],
   ['2h 2d 2c',    PURE_TRIPLE,    5, 'beats',    'W Ah Ad'],
 
-  // J-Q-K of one suit, then J-Q-K of mixed suits. Each can tie.
-  ['Jh Qh Kh',    STRAIGHT_FLUSH, 3, 'beats',    'Js Qd Kc'],
-  ['Jh Qh Kh',    STRAIGHT_FLUSH, 3, 'ties',     'Js Qs Ks'],
-  ['Kd Jd Qd',    STRAIGHT_FLUSH, 3, 'beats',    'W Ah As'],
-  ['Jh Qd Kc',    STRAIGHT,       3, 'ties',     'Js Qh Kd'],
-  ['Jh Qd Kc',    STRAIGHT,       3, 'beats',    'W Ah Ad'],
-  ['Jh Qd Kc',    STRAIGHT,       3, 'loses to', '2h 2d 2c'],
+  // J-Q-K of one suit without wildcards. All of these tie.
+  ['Jh Qh Kh',    STRAIGHT_FLUSH, 5, 'ties',     'Js Qs Ks'],
+  ['Jh Qh Kh',    STRAIGHT_FLUSH, 5, 'beats',    'Js Qd Kc'],
+  ['Kd Jd Qd',    STRAIGHT_FLUSH, 5, 'beats',    'W Ah As'],
+  ['Jh Qh Kh',    STRAIGHT_FLUSH, 5, 'beats',    'W Js Qs'],
+  ['Jh Qh Kh',    STRAIGHT_FLUSH, 5, 'loses to', '2h 2d 2c'],
 
-  // Three of a kind with wildcards.
+  // Three of a kind with one or two wildcards. The same rank ties.
   ['W 2h 2d',     WILD_TRIPLE,    5, 'beats',    'Kh Kd Qc'],
+  ['W 2h 2d',     WILD_TRIPLE,    5, 'beats',    'Jh Qd Kc'],
   ['W Ah Ad',     WILD_TRIPLE,    5, 'beats',    'W Kh Kd'],
   ['W W 3h',      WILD_TRIPLE,    5, 'beats',    'W 2h 2d'],
+  ['W 7h 7d',     WILD_TRIPLE,    5, 'ties',     'W W 7c'],
+  ['W W Ah',      WILD_TRIPLE,    5, 'loses to', '2h 2d 2c'],
+  // Two wildcards never make J-Q-K.
+  ['W W Kh',      WILD_TRIPLE,    5, 'ties',     'W Kd Kc'],
   ['W W Kh',      WILD_TRIPLE,    5, 'loses to', 'W Ah Ad'],
+  ['W W Kh',      WILD_TRIPLE,    5, 'loses to', 'Js Qs Ks'],
   ['W Jh Jd',     WILD_TRIPLE,    5, 'beats',    'Kh Kd Qs'],
 
-  // Three face cards. An ace or a ten is not a face card.
+  // J-Q-K of one suit completed by a wildcard. All of these tie.
+  ['W Jh Qh',     WILD_STRAIGHT_FLUSH, 5, 'ties',     'W Qs Ks'],
+  ['W Jh Kh',     WILD_STRAIGHT_FLUSH, 5, 'ties',     'W Jh Qh'],
+  ['W Jh Qh',     WILD_STRAIGHT_FLUSH, 5, 'loses to', 'W 2h 2d'],
+  ['W Qh Kh',     WILD_STRAIGHT_FLUSH, 5, 'beats',    'Jh Jd Qc'],
+  ['W Qh Kh',     WILD_STRAIGHT_FLUSH, 5, 'beats',    'Js Qd Kc'],
+  ['W Qh Kh',     WILD_STRAIGHT_FLUSH, 5, 'loses to', '2h 2d 2c'],
+
+  // Three face cards all tie, J-Q-K of mixed suits included. An ace or a ten is
+  // not a face card.
+  ['Jh Jd Qc',    FACES,          3, 'ties',     'Kh Kd Qs'],
+  ['Jh Qd Kc',    FACES,          3, 'ties',     'Js Jc Qh'],
+  ['W Qh Ks',     FACES,          3, 'ties',     'Jh Jd Qc'],
+  ['W Jh Qd',     FACES,          3, 'ties',     'Js Qh Kd'],
   ['Jh Jd Qc',    FACES,          3, 'beats',    '2h 3d 4c'],
   ['Kh Kd Jc',    FACES,          3, 'loses to', 'W 2h 2d'],
+  ['Jh Qd Kc',    FACES,          3, 'loses to', '2h 2d 2c'],
   ['Qh Kd Ac',    SUM,            1, 'loses to', 'Jh Jd Qc'],
   ['10h Jd Qc',   SUM,            1, 'loses to', 'Jh Js Qd'],
 
@@ -56,31 +75,16 @@ const HANDS = [
   ['7h 8h 9h',    SUM,            3, 'loses to', '2h 3d Kc'],
   ['Jh Qh Ah',    SUM,            3, 'ties',     'Js Qd Ac'],
 
-  // Any other hand with a wildcard counts as nine.
+  // Zero is a legal hand, and the smallest.
+  ['5h 5d Kc',    SUM,            1, 'ties',     'Jh Qd 10c'],
+  ['5h 5d Kc',    SUM,            1, 'loses to', 'Ah Kd Qc'],
+
+  // Any other hand with a wildcard is nine. The wildcard takes the others' suit.
   ['W 2h 5d',     SUM,            1, 'beats',    '3h 5c Kd'],
   ['W Kh 5d',     SUM,            1, 'ties',     '2h 3d 4c'],
   ['W 2h 5d',     SUM,            1, 'loses to', 'Jh Jd Qc'],
-];
-
-// CURRENT BEHAVIOUR, NOT YET CONFIRMED AS THE INTENDED RULE.
-// The spec is silent or says something else about these. They are here so that a
-// change is noticed, not because the answer is settled. Update them if it changes.
-const UNCONFIRMED_HANDS = [
-  // A wildcard does not complete J-Q-K. It makes three face cards instead.
-  ['W Jh Qh',     FACES,          3, 'loses to', 'Js Qd Kc'],
-  ['W Jh Kd',     FACES,          3, 'beats',    '2h 3d 4c'],
-  // Between two face-card hands the higher total wins (J 11, Q 12, K 13) ...
-  ['Kh Kd Qc',    FACES,          3, 'beats',    'Jh Js Qd'],
-  ['Jh Jd Kc',    FACES,          3, 'ties',     'Jc Qh Qd'],
-  // ... and a wildcard adds nothing to that total.
-  ['W Qh Kd',     FACES,          3, 'loses to', 'Jh Jd Qc'],
-  // A wildcard does not count towards the one-suit bonus.
-  ['W 2h 5h',     SUM,            1, 'ties',     '2s 3d 4c'],
-  // Three wildcards are the weakest three of a kind with wildcards.
-  ['W W W',       WILD_TRIPLE,    5, 'loses to', 'W W 2h'],
-  ['W W W',       WILD_TRIPLE,    5, 'beats',    'Kh Kd Qc'],
-  // The same three of a kind with wildcards can tie.
-  ['W W 7h',      WILD_TRIPLE,    5, 'ties',     'W 7d 7c'],
+  ['W 2h 5h',     SUM,            3, 'ties',     '2s 3d 4c'],
+  ['W Kh Ah',     SUM,            3, 'beats',    '3h 5c Kd'],
 ];
 
 const RESULTS = { beats: 1, ties: 0, 'loses to': -1 };
@@ -98,7 +102,6 @@ function checkHands(label, rows) {
   }
 }
 checkHands('hand', HANDS);
-checkHands('current behaviour, not confirmed', UNCONFIRMED_HANDS);
 
 // Arrangements are written top / middle / bottom.
 const TRIPLE_BOTTOM   = '2h 2d 9c / Jh Jd Qc / 7h 7d 7c';    // 3, faces, triple
@@ -106,6 +109,8 @@ const STRAIGHT_BOTTOM = '3h 4d Ac / 5h 6d 8c / Js Qs Ks';    // 8, 9, straight f
 const ALL_NINES       = '2h 3c 4d / 9s 10h Jc / 8d Ah Kc';
 const FOUR_NINES      = '9h 2d 3c / 9d 4h 2s / 9c 9s Kd';    // 4, 5, 8
 const ILLEGAL_FOUR_NINES = '9h 9d 9c / 9s 2d 3c / 4h 5c 6d'; // triple on top
+const THREE_WILDS     = 'W 3d Kc / W 5s 6h / W 8c 8d';       // 9, 9, triple
+const ILLEGAL_THREE_WILDS = 'W W W / 2h 3d 5c / 4s 6h Kd';   // wildcards on top
 const FOUL            = 'Kh Kd Kc / 2c 3s 5c / 4h 4s 6h';    // triple on top
 const OTHER_FOUL      = '3d 5d 6c / 8h 8s 8d / 10c 10d 4c';  // triple in the middle
 
@@ -166,19 +171,21 @@ const specialHand = text => {
   return specialHandId;
 };
 
-test('special hands are three layers of nine, or four of a kind anywhere', () => {
+test('special hands are three layers of nine, four of a kind anywhere, or all three wildcards', () => {
   assert.equal(specialHand(ALL_NINES), 'all-nines');
   assert.equal(specialHand(FOUR_NINES), 'four-of-a-kind');
+  assert.equal(specialHand(THREE_WILDS), 'three-wildcards');
+  assert.equal(specialHand('W 3d Kc / W 5s 6h / 7h 8c 8d'), null, 'two wildcards are not enough');
   assert.equal(specialHand(TRIPLE_BOTTOM), null);
   assert.equal(specialHand('2h 3c 3d / 9s 10h Jc / 8d Ah Kc'), null, 'one layer is only 8');
   assert.equal(specialHand('2h 3c 4d / 9s 10h Jc / W 8d Kc'), null, 'one nine needs a wildcard');
 });
 
-test('current behaviour, not confirmed: better hands count towards all nines', () => {
+test('better hands count towards all nines', () => {
   assert.equal(specialHand('2h 3c 4d / Jh Qd Kc / 5h 5d 5c'), 'all-nines');
 });
 
-test('current behaviour, not confirmed: a wildcard does not complete four of a kind', () => {
+test('a wildcard does not complete four of a kind', () => {
   assert.equal(specialHand('9h 2d 3c / 9d 4h 2s / W 9c Kd'), null);
 });
 
@@ -199,6 +206,37 @@ test('four of a kind wins in any layer order and is never a foul', () => {
   checkMatchup(ILLEGAL_FOUR_NINES, null, [10, 0]);
   checkMatchup(ILLEGAL_FOUR_NINES, ALL_NINES, [0, 0]);
   checkMatchup(ILLEGAL_FOUR_NINES, '5h 5d 5c / 5s 2h 3h / 4d 6c 7s', [0, 0]);
+});
+
+test('three wildcards win in any layer order and are never a foul', () => {
+  const [w1, w2, w3, ...others] = cards('W W W 2h 3d 5c 4s 6h Kd');
+  let illegal = 0;
+  // Every way to place the wildcards among the nine slots.
+  for (let a = 0; a < 9; a++) for (let b = a + 1; b < 9; b++) for (let c = b + 1; c < 9; c++) {
+    const nine = [...others];
+    nine.splice(a, 0, w1);
+    nine.splice(b, 0, w2);
+    nine.splice(c, 0, w3);
+    const p = player('a', arrange(nine));
+    if (!rules.validateArrangement(p.arrangement)) illegal++;
+    assert.equal(rules.isFoul(p), false);
+    assert.equal(rules.checkBonuses(p).specialHandId, 'three-wildcards');
+    assert.equal(rules.compareArrangements(p, player('b', layers(STRAIGHT_BOTTOM))).player1TotalPoints, 10);
+  }
+  assert.ok(illegal > 0, 'none of these broke the layer order');
+});
+
+test('three wildcards win 10 points, and draw with any other special hand', () => {
+  for (const hand of [THREE_WILDS, ILLEGAL_THREE_WILDS]) {
+    checkMatchup(hand, TRIPLE_BOTTOM, [10, 0]);
+    checkMatchup(hand, FOUL, [10, 0]);
+    checkMatchup(hand, null, [10, 0]);
+    checkMatchup(hand, FOUR_NINES, [0, 0]);
+    checkMatchup(hand, ILLEGAL_FOUR_NINES, [0, 0]);
+    checkMatchup(hand, ALL_NINES, [0, 0]);
+  }
+  const players = [ILLEGAL_THREE_WILDS, STRAIGHT_BOTTOM, FOUL].map((text, i) => player(`p${i}`, layers(text)));
+  assert.deepEqual(rules.calculateRoundScores(players).map(score => score.cashChange), [20, 0, -20]);
 });
 
 test('four of a kind keeps its name when every layer is also nine or better', () => {

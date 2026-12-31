@@ -13,17 +13,18 @@ Ongdu is a 2-6 player card game where you arrange 9 cards into 3 layers of 3 car
 - **55 Card Deck**: Standard 52 cards + 3 Wildcards (Jokers)
 - **Layer Requirement**: No layer may be stronger than the one below it
 - **Four of a Kind**: Four cards of one rank, without wildcards, win 10 points from each opponent without a special hand. They need no arranging and are never a foul
+- **Three Wildcards**: Holding all three wildcards wins in the same way
 - **Scoring**: Each layer you win pays 1, 3 or 5 points, depending on your winning hand; $1 per point
 - **Game End**: When any player goes bankrupt
 
 ## 🃏 Hand Rankings (Strongest to Weakest)
 
 1. **Three of a Kind (Pure)** - No wildcards; 5 points
-2. **Straight Flush J-Q-K** - Same suit; 3 points
-3. **Straight J-Q-K** - Any suits; 3 points
-4. **Three of a Kind (Wild)** - With wildcards; 5 points
-5. **Three Face Cards** - Any J, Q, K combination; 3 points
-6. **Sum Modulo 10** - Last digit of the total: 9 is best, 0 is worst; 1 point, or 3 if all one suit
+2. **Straight Flush J-Q-K** - Same suit, no wildcards; 5 points
+3. **Three of a Kind (Wild)** - With one or two wildcards; 5 points
+4. **Straight Flush J-Q-K (Wild)** - One wildcard and two different face cards of one suit; 5 points
+5. **Three Face Cards** - Any other J, Q, K combination; 3 points
+6. **Sum Modulo 10** - Last digit of the total: 9 is best, 0 is worst, and any sum with a wildcard is 9; 1 point, or 3 if all one suit
 
 ## 🚀 Getting Started
 
