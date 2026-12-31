@@ -4,14 +4,12 @@ import { cards } from './support/rules.mjs';
 import { loadTypeScript } from './support/load-typescript.mjs';
 
 const { load } = loadTypeScript('lib/ai.ts');
-const { findBestArrangementsByEV, findBestArrangementsByEVFor10, chooseDiscardWithRisk } = load('lib/expected-value.ts');
+const { rankDiscards, rankLayouts } = load('lib/expected-value.ts');
 const { findBestArrangementByDifficulty, chooseCardToDiscardByDifficulty } = load('lib/ai.ts');
-const { getSpecialHand, getCardsFromArrangement, validateArrangement } = load('lib/game-logic.ts');
+const { getSpecialHand, getBestDealtSpecialHand, getCardsFromArrangement, compareSpecialHands, validateArrangement } = load('lib/game-logic.ts');
 
 const ids = hand => hand.map(card => card.id).sort();
-const context = difficulty => ({
-  difficulty, myCash: 1000, opponentCashes: [1000, 1000, 1000, 1000, 1000], startingCash: 1000, numOpponents: 5,
-});
+const context = difficulty => ({ difficulty, numOpponents: 5 });
 
 for (const [name, hand] of [
   ['four of a kind', '9h 9d 9c 9s 2d 3c 4h 5c 6d'],
@@ -19,8 +17,7 @@ for (const [name, hand] of [
   ['Single Color', 'RJ 9h 2d 3d 4h 5h 6d Kd Kh'],
 ]) {
   test(`${name} is estimated at 10 points per opponent, less the rare losses`, () => {
-    const results = findBestArrangementsByEV(cards(hand), 3, 4, 300);
-    assert.equal(results.length, 4);
+    const results = rankLayouts(cards(hand), 3);
     for (const { arrangement, ev } of results) {
       assert.ok(validateArrangement(arrangement));
       // Sampled, so not always exactly 30: now and then an opponent has a higher four of a kind.
@@ -32,10 +29,7 @@ for (const [name, hand] of [
 
 test('choosing a discard keeps four of a kind, even next to another three of a kind', () => {
   const ten = cards('9h 9d 9c 9s Kh Kd Kc 2h 3d 6c');
-  assert.notEqual(chooseDiscardWithRisk(ten, 1000, [1000], 1000, 1, 50).rank, '9');
-  const results = findBestArrangementsByEVFor10(ten, 1, 4, 50);
-  assert.equal(results.length, 4);
-  for (const { discardedCard } of results) assert.notEqual(discardedCard.rank, '9');
+  for (const { discardedCard } of rankDiscards(ten, 1).slice(0, 4)) assert.notEqual(discardedCard.rank, '9');
 });
 
 // The second hand has strong layers without the third wildcard, which could tempt a
@@ -59,11 +53,12 @@ for (const difficulty of ['easy', 'medium', 'hard']) {
 
 test('the helper keeps three wildcards when it recommends a discard', () => {
   for (const text of TEN_WITH_THREE_WILDS) {
-    const results = findBestArrangementsByEVFor10(cards(text), 1, 4, 50);
-    assert.equal(results.length, 4);
-    for (const { discardedCard } of results) assert.equal(discardedCard.isWild, false);
+    for (const { discardedCard } of rankDiscards(cards(text), 1).slice(0, 4)) assert.equal(discardedCard.isWild, false);
   }
 });
+
+// Without the 2h, three layers of 5 points. Without the 7s, nine red cards.
+const BOOM_OR_SINGLE_COLOR = 'Jh Qh Kh Jd Qd Kd 7h 7d 2h 7s';
 
 const best = (hand, difficulty) => findBestArrangementByDifficulty(cards(hand), context(difficulty));
 
@@ -118,16 +113,32 @@ for (const difficulty of ['easy', 'medium', 'hard']) {
     }
   });
 
+  // The discard that is worth more wins, although Single Color ranks above every Boom.
   test(`${difficulty} AI gives up Single Color for a Boom of 15`, () => {
-    const ten = cards('Jh Qh Kh Jd Qd Kd 7h 7d 2h 7s');
-    assert.equal(chooseCardToDiscardByDifficulty(ten, context(difficulty)).id, '2-hearts');
+    const ten = cards(BOOM_OR_SINGLE_COLOR);
+    const discard = chooseCardToDiscardByDifficulty(ten, context(difficulty));
+    assert.equal(discard.id, '2-hearts');
+    const nine = ten.filter(card => card.id !== discard.id);
+    const boom = getSpecialHand(findBestArrangementByDifficulty(nine, context(difficulty)));
+    assert.equal(boom.id, 'boom');
+    assert.equal(boom.points, 15);
   });
 }
 
+test('the helper gives up Single Color for a Boom of 15 and can name what it gave up', () => {
+  const ten = cards(BOOM_OR_SINGLE_COLOR);
+  const [{ arrangement, discardedCard }] = rankDiscards(ten, 5);
+  assert.equal(discardedCard.id, '2-hearts');
+  const boom = getSpecialHand(arrangement);
+  assert.equal(boom.points, 15);
+  const givenUp = getBestDealtSpecialHand(ten);
+  assert.equal(givenUp.id, 'single-color');
+  assert.equal(compareSpecialHands(givenUp, boom), 1, 'Single Color still beats the Boom when they meet');
+  assert.equal(getBestDealtSpecialHand(cards('2h 3c 4d Jh Jd Qc 7h 7d 7c 8s')), null);
+});
+
 test('the helper recommends the discard that leaves Single Color', () => {
-  const results = findBestArrangementsByEVFor10(cards('BJ 4d 7h 9d Kd 10h 3d Qh Qd 5d'), 1, 4, 50);
-  assert.equal(results.length, 4);
-  for (const { arrangement, discardedCard } of results) {
+  for (const { arrangement, discardedCard } of rankDiscards(cards('BJ 4d 7h 9d Kd 10h 3d Qh Qd 5d'), 1).slice(0, 4)) {
     assert.equal(discardedCard.id, 'black-joker');
     assert.equal(getSpecialHand(arrangement).id, 'single-color');
   }

@@ -92,9 +92,6 @@ function buildAIContext(
   const opponents = allPlayers.filter(p => p.id !== player.id && !p.isBankrupt);
   return {
     difficulty: player.difficulty,
-    myCash: player.cash,
-    opponentCashes: opponents.map(p => p.cash),
-    startingCash: STARTING_CASH,
     numOpponents: opponents.length,
   };
 }

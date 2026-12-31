@@ -4,7 +4,7 @@ import { loadTypeScript } from './support/load-typescript.mjs';
 
 const { load } = loadTypeScript('lib/i18n/core.ts', 'lib/i18n/errors.ts', 'lib/game-logic.ts');
 const { en, km } = load('lib/i18n/messages.ts');
-const { translate, msg, formatMessage, formatHand, formatCard, formatPlayer, formatNumber } = load('lib/i18n/core.ts');
+const { translate, msg, formatMessage, formatHand, formatCard, formatPlayer, formatNetPoints, formatNumber } = load('lib/i18n/core.ts');
 const { errorMessages, UIError } = load('lib/i18n/errors.ts');
 const { HandType } = load('lib/types.ts');
 const { evaluateHand, createDeck } = load('lib/game-logic.ts');
@@ -91,6 +91,12 @@ test('all expected errors have localized messages and stable worker-safe codes',
     assert.doesNotMatch(formatMessage('en', descriptor), /\{\w+\}/);
     const wire = structuredClone({ errorCode: new UIError(code).code });
     assert.equal(wire.errorCode, code);
+  }
+});
+
+test('net points show a sign, with a real minus, in both languages', () => {
+  for (const locale of ['km', 'en']) {
+    assert.deepEqual([-1.24, 8.1, 3, 0, -0.04].map(value => formatNetPoints(locale, value)), ['−1.2', '+8.1', '+3.0', '0.0', '0.0']);
   }
 });
 

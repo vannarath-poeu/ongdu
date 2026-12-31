@@ -15,9 +15,9 @@ interface GameLobbyProps {
 }
 
 const DIFFICULTY_OPTIONS = [
-  { value: 'easy', label: 'Easy', description: 'Plays solid hands but doesn\'t adapt' },
-  { value: 'medium', label: 'Medium', description: 'Calculates odds and plays strategically' },
-  { value: 'hard', label: 'Hard', description: 'Tournament-level AI that adapts to game state' },
+  { value: 'easy', label: 'Easy', description: 'Makes its layers as strong as it can, without weighing the risks' },
+  { value: 'medium', label: 'Medium', description: 'Weighs what each layer could win and lose, but expects careless opponents' },
+  { value: 'hard', label: 'Hard', description: 'Weighs what each layer could win and lose against capable opponents' },
 ] as const;
 
 const JOKER_CARDS = createDeck().filter(card => card.isWild);
@@ -332,6 +332,7 @@ export default function GameLobby({ onStartGame }: GameLobbyProps) {
                     <p>{t("help.special.boom")}</p>
                     <p><ExampleCards cards="2♠ 3♥ 4♦" /> + <ExampleCards cards="J♠ J♥ Q♦" /> + <ExampleCards cards="7♠ 7♥ 7♦" /> = 1 + 3 + 5 = <strong>9</strong></p>
                     <p>{t("help.special.boomOrder")} {t("help.special.boomTie")}</p>
+                    <p>{t("help.special.discard")}</p>
                   </li>
                 </ol>
                 <p className="mt-2 text-slate-300 text-sm">{t("help.special.foul")}</p>

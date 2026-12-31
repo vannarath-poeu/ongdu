@@ -4,19 +4,19 @@ import { Card, PlayerArrangement } from './types';
 import {
   findBestArrangementByDifficulty,
   chooseCardToDiscardByDifficulty,
+  findBestHand,
   AIContext,
 } from './ai';
 
 // Message types for worker communication
-export interface AIWorkerRequest {
-  type: 'arrangement' | 'discard';
-  id: string; // For correlating responses
-  cards: Card[];
-  context: AIContext;
-}
+export type AIWorkerTask =
+  | { type: 'arrangement' | 'discard'; cards: Card[]; context: AIContext }
+  | { type: 'best-hand'; cards: Card[]; numOpponents: number };
+
+export type AIWorkerRequest = AIWorkerTask & { id: string }; // For correlating responses
 
 export interface AIWorkerResponse {
-  type: 'arrangement' | 'discard';
+  type: AIWorkerRequest['type'];
   id: string;
   result: PlayerArrangement | Card | null;
   error?: string;
@@ -24,15 +24,18 @@ export interface AIWorkerResponse {
 
 // Handle incoming messages
 self.onmessage = (event: MessageEvent<AIWorkerRequest>) => {
-  const { type, id, cards, context } = event.data;
+  const request = event.data;
+  const { type, id, cards } = request;
 
   try {
     let result: PlayerArrangement | Card | null = null;
 
-    if (type === 'arrangement') {
-      result = findBestArrangementByDifficulty(cards, context);
-    } else if (type === 'discard') {
-      result = chooseCardToDiscardByDifficulty(cards, context);
+    if (request.type === 'arrangement') {
+      result = findBestArrangementByDifficulty(cards, request.context);
+    } else if (request.type === 'discard') {
+      result = chooseCardToDiscardByDifficulty(cards, request.context);
+    } else if (request.type === 'best-hand') {
+      result = findBestHand(cards, request.numOpponents);
     }
 
     const response: AIWorkerResponse = { type, id, result };

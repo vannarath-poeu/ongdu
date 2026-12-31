@@ -602,6 +602,13 @@ export function getDealtSpecialHand(cards: Card[]): SpecialHand | null {
   return rank > 0 ? { id: 'four-of-a-kind', points: 10, value: rank } : null;
 }
 
+// The highest special hand that wins as dealt and can be kept by discarding one card
+export function getBestDealtSpecialHand(tenCards: Card[]): SpecialHand | null {
+  return tenCards
+    .map((_, i) => getDealtSpecialHand(tenCards.filter((_, idx) => idx !== i)))
+    .reduce((best, hand) => (compareSpecialHands(hand, best) > 0 ? hand : best), null);
+}
+
 // The special hand an arrangement makes, if any. Hands that win as dealt come
 // first: they rank above a Boom, even when their layers would make one too.
 export function getSpecialHand(arrangement: PlayerArrangement): SpecialHand | null {

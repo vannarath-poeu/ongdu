@@ -38,6 +38,13 @@ export function formatNumber(locale: Locale, value: number, maximumFractionDigit
   return new Intl.NumberFormat(locale === 'km' ? 'km-KH' : 'en-US', { numberingSystem: 'latn', maximumFractionDigits }).format(value);
 }
 
+// Net points: a plus, or a real minus sign, so that a loss is clear without color
+export function formatNetPoints(locale: Locale, value: number): string {
+  return new Intl.NumberFormat(locale === 'km' ? 'km-KH' : 'en-US', {
+    numberingSystem: 'latn', minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: 'exceptZero',
+  }).format(value).replace('-', '−');
+}
+
 export const layerLabels = { top: 'Top', middle: 'Middle', bottom: 'Bottom' } as const;
 export const specialHandLabels = { 'single-color': 'Single Color', 'three-wildcards': 'Three Jokers', 'four-of-a-kind': 'Four of a Kind', boom: 'Boom' } as const;
 export const phaseLabels = { lobby: 'Players', dealing: 'Deal Cards', discard: 'Discard Phase', arrangement: 'Arrange', scoring: 'Results from this round', gameOver: 'Game Over!' } as const;

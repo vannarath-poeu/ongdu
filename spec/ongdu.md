@@ -139,6 +139,7 @@ Arranging a special hand:
 - A Boom has to be built by the player, but its three layers may be in any order. Cards that could make a Boom but are arranged as something else are an ordinary hand, and can be invalid.
 - A hand with 4 of a kind that also makes three Boom layers counts as 4 of a kind and pays 10. A hand with three Jokers and 4 of a kind counts as three Jokers. A hand of one color that also makes three Boom layers counts as Single Color and pays 10, even if the Boom would pay more.
 - With 6 players, the starting player may discard one of 10 cards to reach a special hand.
+- When different discards leave different special hands, the best discard is the one that leaves the hand worth more. A 15-point Boom is chosen over Single Color, which pays 10. The computer players and the card helper choose this way. This is only about the discard: Single Color still beats every Boom when the two meet.
 
 ### 6.3 Invalid Hand (Foul)
 Fixed penalty amount of 10 points per opponent, or the points of the opponent's special hand if that is more. Two invalid hands draw. A special hand is never a foul.
@@ -188,11 +189,24 @@ No.
 - When the layers make a Boom, say so and show what it is worth
 - Confirmation button. The scores appear once everyone is ready
 
+- Best Hand arranges the cards for the most expected points: points won minus points lost, against capable opponents
+
 ### 9.4 Scoring Display
 Show summary
 
 ### 9.5 Game History
 No
+
+### 9.6 Computer Players
+- Easy makes its layers as strong as it can, without weighing what they could lose
+- Medium weighs what each layer could win and lose, but expects careless opponents
+- Hard weighs what each layer could win and lose against capable opponents
+- No level looks at anyone's cash
+
+### 9.7 Card Helper
+- Suggests an arrangement for 9 cards, or a discard and an arrangement for 10, in the same way as Best Hand
+- Shows the expected points per round: points won minus points lost, added up over all opponents. A weak hand shows a negative number
+- When it suggests a Boom over a higher special hand that pays less, it says why
 
 ## 10. Technical Considerations
 

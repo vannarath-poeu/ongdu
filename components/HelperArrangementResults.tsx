@@ -6,13 +6,13 @@ import { useLocale } from '@/lib/i18n/context';
 import { useState } from 'react';
 import Card from '@/components/Card';
 import type { EVRankedArrangement } from '@/lib/expected-value';
-import { getSpecialHand } from '@/lib/game-logic';
+import { getBestDealtSpecialHand, getCardsFromArrangement, getSpecialHand } from '@/lib/game-logic';
 
 
 export default function HelperArrangementResults({ results, opponents, onEdit, onNewHand }: {
   results: EVRankedArrangement[]; opponents: number; onEdit: () => void; onNewHand: () => void;
 }) {
-  const { t, handLabel, cardLabel, number } = useLocale();
+  const { t, handLabel, cardLabel, netPoints } = useLocale();
   const [choice, setChoice] = useState(0);
   const result = results[choice];
   if (!result) return (
@@ -24,6 +24,10 @@ export default function HelperArrangementResults({ results, opponents, onEdit, o
   );
 
   const specialHand = getSpecialHand(result.arrangement);
+  // Another discard may leave a higher-ranked special hand that pays less than this Boom.
+  const givenUp = result.discardedCard && specialHand?.id === 'boom'
+    ? getBestDealtSpecialHand([...getCardsFromArrangement(result.arrangement), result.discardedCard])
+    : null;
 
   return (
     <div className="space-y-5">
@@ -51,22 +55,29 @@ export default function HelperArrangementResults({ results, opponents, onEdit, o
         {result.discardedCard && (
           <div className="mx-5 mb-5 flex items-center gap-4 rounded-xl border border-rose-400/20 bg-rose-400/5 p-4">
             <Card card={result.discardedCard} size="sm" />
-            <div><p className="font-medium text-rose-200">{t("Leave this card out")}</p><p className="mt-1 text-sm text-slate-400">{t('recommendedDiscard', { card: cardLabel(result.discardedCard) })}</p></div>
+            <div><p className="font-medium text-rose-200">{t("Leave this card out")}</p><p className="mt-1 text-sm text-slate-400">{t('recommendedDiscard', { card: cardLabel(result.discardedCard) })}</p>
+              {specialHand && givenUp && specialHand.points > givenUp.points && (
+                <p className="mt-1 text-sm text-slate-400">{t('helper.boomPaysMore', { name: t(specialHandLabels[givenUp.id]), less: givenUp.points, points: specialHand.points })}</p>
+              )}
+            </div>
           </div>
         )}
       </div>
       {results.length > 1 && (
         <details className="rounded-xl border border-slate-700/60 bg-slate-900/50">
           <summary className="cursor-pointer px-4 py-4 text-sm text-slate-300">{t("Explore other arrangements")}</summary>
+          <p className="px-4 pb-3 text-xs text-slate-400">{t('expectedPoints.caption')}</p>
           <div className="px-4 pb-4 flex flex-wrap gap-2">
-            {results.map((item, index) => <button type="button" key={index} onClick={() => setChoice(index)} aria-pressed={choice === index} className={`rounded-lg px-3 py-2 text-sm ${choice === index ? 'bg-indigo-500 text-white' : 'bg-slate-800 text-slate-300'}`}>{index === 0 ? t("Recommended") : t('alternative', { count: index + 1 })}<span className="ml-2 text-xs opacity-70">{number(item.ev.totalEV, 1)}{t("pts")}</span></button>)}
+            {results.map((item, index) => <button type="button" key={index} onClick={() => setChoice(index)} aria-pressed={choice === index} className={`rounded-lg px-3 py-2 text-sm ${choice === index ? 'bg-indigo-500 text-white' : 'bg-slate-800 text-slate-300'}`}>{index === 0 ? t("Recommended") : t('alternative', { count: index + 1 })}<span className="ml-2 text-xs opacity-70">{netPoints(item.ev.totalEV)} {t("pts")}</span></button>)}
           </div>
         </details>
       )}
       <details className="rounded-xl border border-slate-700/60 bg-slate-900/50">
         <summary className="cursor-pointer px-4 py-4 text-sm text-slate-400">{t("Why this arrangement?")}</summary>
         <div className="space-y-3 px-4 pb-4 text-sm text-slate-400">
-          <p>{t('explainEV', { value: number(result.ev.totalEV, 2), count: opponents })}</p>
+          <p className="font-medium text-slate-200">{t('expectedPoints', { value: netPoints(result.ev.totalEV) })}</p>
+          <p>{t('expectedPoints.meaning', { count: opponents })}</p>
+          <p>{t('explainEV')}</p>
           <p className="text-xs">{t("These are estimates, not guaranteed outcomes. Suggestions may vary between analyses.")}</p>
           {(['top', 'middle', 'bottom'] as const).map(layer => <div key={layer} className="flex justify-between gap-3 border-t border-slate-800 pt-2"><span className="capitalize">{t(layerLabels[layer])}</span><span>{t('winRate', { count: Math.round(result.ev.winRates[layer] * 100) })}</span></div>)}
         </div>

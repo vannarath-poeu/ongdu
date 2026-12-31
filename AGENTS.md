@@ -16,7 +16,7 @@ The application is a Next.js 16 App Router project using React 19, TypeScript in
 - `lib/game-logic.ts`: deck creation/shuffling, hand evaluation, layer validation, pairwise scoring, special hands, and cash updates. This is the central rules module.
 - `lib/discard.ts`: which 6-player discard is shown face-up while hands are arranged. The AI does not use it.
 - `lib/ai.ts`: difficulty selection and AI arrangement/discard entry points.
-- `lib/expected-value.ts`: sampling, EV ranking, and risk-adjusted decisions used by medium/hard AI and the helper page.
+- `lib/expected-value.ts`: sampling and the net-points search (points won minus points lost) used by Medium, Hard, Best Hand, the helper page, and every level when a special hand is possible.
 - `lib/ai.worker.ts`, `lib/ai-worker-client.ts`, `lib/use-ai-worker.ts`: Web Worker protocol, request handling (timeout, restart, cancel) and React hook that keep expensive AI searches off the browser main thread.
 - `lib/ai-fallback.ts`: legal arrangement and discard used when an AI request fails, so the round can finish.
 - `scripts/experiment.ts`, `scripts/experiment-types.ts`: Node CLI for comparing hard and easy AI strategies and writing CSV results.
@@ -81,10 +81,10 @@ Treat changes to rules as cross-cutting. A hand-ranking or Joker change may need
 1. `spec/ongdu.md` and user-visible descriptions;
 2. `HandType`, evaluations, comparisons, point values, fouls, and special hands in `lib/types.ts` and `lib/game-logic.ts`;
 3. arrangement scoring in `lib/ai.ts`;
-4. EV simulation, special-hand ranking and risk logic in `lib/expected-value.ts`;
+4. net-points search and special-hand ranking in `lib/expected-value.ts`;
 5. helper/score UI text and rendering.
 
-`findBestArrangementByDifficulty` in `lib/ai.ts` picks the search: Easy uses the exhaustive `findBestArrangement` in the same file, while Medium and Hard use the EV logic in `lib/expected-value.ts`. A hand that can be played as a special hand takes a shared path at every level and in the helper (`rankSpecialHandLayouts`, `rankSpecialHandDiscards`), which ranks layouts by points won minus points lost. Special hands are detected only in `lib/game-logic.ts`; `getDealtSpecialHand` names the ones that need no arranging.
+`findBestArrangementByDifficulty` in `lib/ai.ts` picks the search: Easy uses the exhaustive `findBestArrangement` in the same file, while Medium and Hard use the net-points search in `lib/expected-value.ts` (`rankLayouts`, `rankDiscards`). Best Hand (`findBestHand`, with its own `best-hand` worker request) and the helper use Hard's search. Medium imagines careless opponents and Hard capable ones; that difference, not the sample count, keeps the levels apart. A hand that can be played as a special hand takes a shared path at every level and in the helper (`rankSpecialHandLayouts`, `rankSpecialHandDiscards`), which always ranks against capable opponents. When discarding, the hand worth more is kept, so a 15-point Boom is preferred to Single Color even though Single Color beats it when they meet. Special hands are detected only in `lib/game-logic.ts`; `getDealtSpecialHand` names the ones that need no arranging.
 
 Important current invariants include a 55-card deck, exactly three cards per layer, `top <= middle <= bottom`, a 10-point foul, special hands ranked Single Color > three Jokers > four of a kind > Boom and paying their own points (at least 10 from a foul), special hands never fouling whatever their layer order (`isFoul`, not `validateArrangement`, decides fouls), pairwise zero-sum cash changes, and game end when any player reaches zero or less. One Joker can complete a same-suit J-Q-K, which ranks below three of a kind with Jokers, and takes the suit of the other two cards for the same-suit bonus; two Jokers always make three of a kind. Jokers do not count towards four of a kind and rule out a Boom. The three Jokers (`red-joker`, `black-joker`, `red-black-joker`, stored in `Card.suit`) are equal in every layer; their color matters only for Single Color. Some internal names still say "wild"; player-facing text must say Joker. Use the implementation and spec together when resolving edge cases.
 

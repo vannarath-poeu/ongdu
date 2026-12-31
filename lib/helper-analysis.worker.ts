@@ -1,6 +1,6 @@
 import type { UIErrorCode } from './i18n/errors';
 import type { Card } from './types';
-import { findBestArrangementsByEV, findBestArrangementsByEVFor10, type EVRankedArrangement } from './expected-value';
+import { rankDiscards, rankLayouts, type EVRankedArrangement } from './expected-value';
 
 export interface HelperAnalysisRequest { id: number; cards: Card[]; opponents: number }
 export interface HelperAnalysisResponse { id: number; results?: EVRankedArrangement[]; error?: string; errorCode?: UIErrorCode }
@@ -12,9 +12,8 @@ self.onmessage = ({ data }: MessageEvent<HelperAnalysisRequest>) => {
       self.postMessage({ id, errorCode: 'HAND_SIZE', error: 'Choose 9 or 10 cards to arrange.' } satisfies HelperAnalysisResponse);
       return;
     }
-    const results = cards.length === 10
-      ? findBestArrangementsByEVFor10(cards, opponents, 4, 800)
-      : findBestArrangementsByEV(cards, opponents, 4, 800);
+    const ranked = cards.length === 10 ? rankDiscards(cards, opponents) : rankLayouts(cards, opponents);
+    const results = ranked.slice(0, 4);
     self.postMessage({ id, results } satisfies HelperAnalysisResponse);
   } catch (error) {
     self.postMessage({ id, errorCode: 'ANALYSIS_FAILED', error: error instanceof Error ? error.message : 'Could not arrange this hand.' } satisfies HelperAnalysisResponse);

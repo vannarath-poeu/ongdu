@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { formatCard, formatHand, formatMessage, formatNumber, formatPlayer, translate, type Locale, type Message, type TranslationArgs } from './core';
+import { formatCard, formatHand, formatMessage, formatNetPoints, formatNumber, formatPlayer, translate, type Locale, type Message, type TranslationArgs } from './core';
 import type { MessageKey } from './messages';
 
 const STORAGE_KEY = 'ongdu.locale';
@@ -37,6 +37,7 @@ export function useLocale() {
     handLabel: (...args: Parameters<typeof formatHand> extends [Locale, ...infer Rest] ? Rest : never) => formatHand(locale, ...args),
     cardLabel: (card: Parameters<typeof formatCard>[1]) => formatCard(locale, card),
     playerLabel: (player: Parameters<typeof formatPlayer>[1]) => formatPlayer(locale, player),
+    netPoints: (value: number) => formatNetPoints(locale, value),
     number: (value: number, digits = 0) => formatNumber(locale, value, digits),
   };
 }

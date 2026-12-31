@@ -37,6 +37,14 @@ test('requests are answered, and one worker is reused', async () => {
   assert.equal(workers[0].terminated, true);
 });
 
+test('Best Hand has its own request, which does not name a difficulty', async () => {
+  let sent;
+  const { client } = setUp((worker, request) => { sent = request; answer(worker, request); });
+  assert.equal(await client.getBestHand(HAND, 3), RESULT);
+  assert.deepEqual(sent, { type: 'best-hand', id: sent.id, cards: HAND, numOpponents: 3 });
+  client.dispose();
+});
+
 test('an error or an empty answer rejects only that request', async () => {
   const { client, workers } = setUp((worker, request) => {
     if (request.type === 'arrangement') answer(worker, request);

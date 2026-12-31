@@ -12,11 +12,10 @@ import {
   validateArrangement,
 } from './game-logic';
 import {
-  findBestArrangementsByEV,
-  findBestArrangementWithRisk,
+  rankLayouts,
+  rankDiscards,
   rankSpecialHandLayouts,
   rankSpecialHandDiscards,
-  chooseDiscardWithRisk,
 } from './expected-value';
 
 // Calculate arrangement score (higher is better)
@@ -47,8 +46,8 @@ function scoreArrangement(arrangement: PlayerArrangement): number {
   return handScore(topEval) + handScore(middleEval) + handScore(bottomEval);
 }
 
-// Opponent hands sampled by Easy, and by Medium for its discard, when a special hand
-// is possible. Whether a small Boom beats strong ordinary layers depends on them.
+// Opponent hands sampled by Easy when a special hand is possible. Whether a small Boom
+// beats strong ordinary layers depends on them.
 const SPECIAL_HAND_SAMPLES = 200;
 
 // Find best arrangement for given 9 cards using brute force
@@ -195,54 +194,12 @@ export function chooseCardToDiscard(cards: Card[]): Card {
 // Context for difficulty-aware AI decisions
 export interface AIContext {
   difficulty: AIDifficulty;
-  myCash: number;
-  opponentCashes: number[];
-  startingCash: number;
   numOpponents: number;
 }
 
-// Medium mode: EV-based with 300 samples (fast heuristic opponent simulation)
-function findBestArrangementMedium(cards: Card[], numOpponents: number): PlayerArrangement {
-  if (cards.length !== 9) {
-    return createEmptyArrangement();
-  }
-
-  const results = findBestArrangementsByEV(cards, numOpponents, 1, 300);
-  if (results.length > 0) {
-    return results[0].arrangement;
-  }
-
-  // Fallback to basic optimal
-  return findBestArrangement(cards);
-}
-
-// Hard mode: EV + risk adjustment + variance with 500 samples
-function findBestArrangementHard(
-  cards: Card[],
-  myCash: number,
-  opponentCashes: number[],
-  startingCash: number,
-  numOpponents: number
-): PlayerArrangement {
-  if (cards.length !== 9) {
-    return createEmptyArrangement();
-  }
-
-  const result = findBestArrangementWithRisk(
-    cards,
-    myCash,
-    opponentCashes,
-    startingCash,
-    numOpponents,
-    500
-  );
-
-  if (result) {
-    return result;
-  }
-
-  // Fallback to medium
-  return findBestArrangementMedium(cards, numOpponents);
+// The layout the Best Hand button suggests: the most points won minus points lost
+export function findBestHand(cards: Card[], numOpponents: number): PlayerArrangement {
+  return rankLayouts(cards, numOpponents)[0]?.arrangement ?? createEmptyArrangement();
 }
 
 // Main entry point for difficulty-aware AI arrangement
@@ -250,21 +207,14 @@ export function findBestArrangementByDifficulty(
   cards: Card[],
   context: AIContext
 ): PlayerArrangement {
-  switch (context.difficulty) {
-    case 'easy':
-      return findBestArrangement(cards);
+  if (cards.length !== 9) return createEmptyArrangement();
 
+  switch (context.difficulty) {
     case 'medium':
-      return findBestArrangementMedium(cards, context.numOpponents);
+      return rankLayouts(cards, context.numOpponents, 'careless')[0].arrangement;
 
     case 'hard':
-      return findBestArrangementHard(
-        cards,
-        context.myCash,
-        context.opponentCashes,
-        context.startingCash,
-        context.numOpponents
-      );
+      return rankLayouts(cards, context.numOpponents)[0].arrangement;
 
     default:
       return findBestArrangement(cards);
@@ -276,30 +226,14 @@ export function chooseCardToDiscardByDifficulty(
   cards: Card[],
   context: AIContext
 ): Card {
-  if (cards.length !== 10) {
-    return cards[0]; // Fallback
-  }
+  if (cards.length !== 10) return cards[0];
 
   switch (context.difficulty) {
-    case 'easy':
-      return chooseCardToDiscard(cards);
-
     case 'medium':
-      // Medium mode uses same discard logic as easy - EV calculation for 10 cards
-      // is too expensive for medium tier. The main benefit of medium is in arrangement.
-      return chooseCardToDiscard(cards);
+      return rankDiscards(cards, context.numOpponents, 'careless')[0].discardedCard ?? cards[0];
 
-    case 'hard': {
-      const result = chooseDiscardWithRisk(
-        cards,
-        context.myCash,
-        context.opponentCashes,
-        context.startingCash,
-        context.numOpponents,
-        300
-      );
-      return result || chooseCardToDiscard(cards);
-    }
+    case 'hard':
+      return rankDiscards(cards, context.numOpponents)[0].discardedCard ?? cards[0];
 
     default:
       return chooseCardToDiscard(cards);
