@@ -260,41 +260,23 @@ export default function Home() {
     };
   }, [waitingForAI, getArrangement, cancelAIRequests]);
 
-  // Check if all players are ready and move to reveal
+  // Once every player is ready, score the round and show the results. Leaving the
+  // arrangement phase in the same update means a round is scored only once.
   useEffect(() => {
     if (gameState.phase !== 'arrangement') return;
-    
-    const allReady = gameState.players.every(p => p.isReady);
-    if (!allReady) return;
-    
-    // Brief delay before reveal
-    const timer = setTimeout(() => {
-      setGameState(prev => ({
-        ...prev,
-        phase: 'reveal',
-      }));
-    }, 500);
-    
-    return () => clearTimeout(timer);
-  }, [gameState.phase, gameState.players]);
+    if (!gameState.players.every(p => p.isReady)) return;
 
-  // Process scoring after reveal
-  useEffect(() => {
-    if (gameState.phase !== 'reveal') return;
-    
-    // Calculate scores after a brief reveal moment
+    // Brief delay so the last opponent is seen becoming ready
     const timer = setTimeout(() => {
       const roundScores = calculateRoundScores(gameState.players);
-      const updatedPlayers = applyRoundScores(gameState.players, roundScores);
-      
       setGameState(prev => ({
         ...prev,
         phase: 'scoring',
-        players: updatedPlayers,
+        players: applyRoundScores(gameState.players, roundScores),
         roundScores,
       }));
-    }, 1500);
-    
+    }, 500);
+
     return () => clearTimeout(timer);
   }, [gameState.phase, gameState.players]);
 
@@ -370,7 +352,7 @@ export default function Home() {
     );
   }
 
-  // Game table for dealing, discard, arrangement, reveal phases
+  // Game table for dealing, discard, arrangement phases
   
   return (
     <GameTable

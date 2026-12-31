@@ -16,7 +16,7 @@ test('the discard is shown with the starting player, human or AI', () => {
 });
 
 test('the discard is shown only while hands are arranged', () => {
-  for (const phase of ['lobby', 'dealing', 'discard', 'reveal', 'scoring', 'gameOver']) {
+  for (const phase of ['lobby', 'dealing', 'discard', 'scoring', 'gameOver']) {
     assert.equal(getFaceUpDiscard({ ...state, phase }), null, phase);
   }
 });

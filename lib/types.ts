@@ -36,7 +36,6 @@ export type GamePhase =
   | 'dealing'
   | 'discard'      // 6-player only
   | 'arrangement'
-  | 'reveal'
   | 'scoring'
   | 'gameOver';
 

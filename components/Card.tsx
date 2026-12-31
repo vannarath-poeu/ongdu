@@ -9,8 +9,7 @@ interface CardProps {
   onClick?: () => void;
   isSelected?: boolean;
   isDisabled?: boolean;
-  size?: 'xs' | 'sm' | 'md' | 'lg';
-  faceDown?: boolean;
+  size?: 'xs' | 'sm' | 'md' | 'fit';
 }
 
 const suitSymbols: Record<string, string> = {
@@ -33,7 +32,8 @@ const sizeClasses = {
   xs: 'w-8 h-11 text-[8px]',
   sm: 'w-12 h-16 text-xs',
   md: 'w-16 h-24 text-sm',
-  lg: 'w-20 h-28 text-base',
+  // Sized by .arrange-board in globals.css from the space on the screen.
+  fit: 'w-(--card-w) h-(--card-h)',
 };
 
 export default function Card({ 
@@ -42,7 +42,6 @@ export default function Card({
   isSelected = false, 
   isDisabled = false,
   size = 'md',
-  faceDown = false 
 }: CardProps) {
   const { t, cardLabel } = useLocale();
   if (!card) {
@@ -69,29 +68,6 @@ export default function Card({
     );
   }
 
-  if (faceDown) {
-    return (
-      <div
-        role="img" aria-label={t("faceDown")}
-        className={`
-          card-face ${sizeClasses[size]}
-          rounded-lg
-          bg-gradient-to-br from-indigo-900 via-purple-900 to-indigo-900
-          border-2 border-indigo-600
-          shadow-lg shadow-indigo-900/50
-          flex items-center justify-center
-          relative overflow-hidden
-        `}
-      >
-        {/* Card back pattern */}
-        <div className="absolute inset-2 border border-indigo-400/30 rounded opacity-60">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_transparent_20%,_rgba(99,102,241,0.1)_20%,_rgba(99,102,241,0.1)_40%,_transparent_40%)] bg-[length:8px_8px]" />
-        </div>
-        <span className="text-indigo-300 text-xl font-bold z-10">☯</span>
-      </div>
-    );
-  }
-
   const suitSymbol = suitSymbols[card.suit];
   const colorClass = suitColors[card.suit];
   const displayRank = card.isWild ? 'W' : card.rank;
@@ -110,10 +86,10 @@ export default function Card({
         bg-gradient-to-br from-slate-50 to-slate-100
         border-2 transition-all duration-200
         shadow-md
-        flex flex-col justify-between p-1.5
+        flex flex-col justify-between ${size === 'fit' ? 'p-1' : 'p-1.5'}
         relative overflow-hidden
         ${isSelected 
-          ? 'border-amber-400 ring-2 ring-amber-400/50 scale-105 shadow-amber-400/30 shadow-lg -translate-y-1' 
+          ? `border-amber-400 ring-amber-400/50 shadow-amber-400/30 shadow-lg ${size === 'fit' ? 'ring-4' : 'ring-2 scale-105 -translate-y-1'}` 
           : 'border-slate-300 hover:border-slate-400'
         }
         ${onClick && !isDisabled 
@@ -126,17 +102,17 @@ export default function Card({
     >
       {/* Top left rank/suit */}
       <div className={`flex flex-col items-start leading-none ${colorClass}`}>
-        <span className="font-bold">{displayRank}</span>
-        <span className="text-lg -mt-1">{suitSymbol}</span>
+        <span className={`font-bold ${size === 'fit' ? 'text-[length:calc(var(--card-h)*0.32)]' : ''}`}>{displayRank}</span>
+        <span className={size === 'fit' ? 'text-[length:calc(var(--card-h)*0.4)]' : 'text-lg -mt-1'}>{suitSymbol}</span>
       </div>
       
-      {/* Center suit */}
-      <div className={`absolute inset-0 flex items-center justify-center ${colorClass} opacity-20`}>
-        <span className="text-4xl">{suitSymbol}</span>
+      {/* Faint suit: centered, or in the corner clear of the large print */}
+      <div className={`absolute inset-0 flex ${size === 'fit' ? 'items-end justify-end px-1 leading-none' : 'items-center justify-center'} ${colorClass} opacity-20`}>
+        <span className={size === 'fit' ? 'text-[length:calc(var(--card-h)*0.36)]' : 'text-4xl'}>{suitSymbol}</span>
       </div>
       
-      {/* Bottom right rank/suit (inverted). The two small sizes have no room for it. */}
-      {(size === 'md' || size === 'lg') && (
+      {/* Bottom right rank/suit (inverted). The other sizes have no room for it. */}
+      {size === 'md' && (
         <div className={`flex flex-col items-end leading-none rotate-180 ${colorClass}`}>
           <span className="font-bold">{displayRank}</span>
           <span className="text-lg -mt-1">{suitSymbol}</span>
