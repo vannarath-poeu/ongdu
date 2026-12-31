@@ -300,6 +300,7 @@ export default function GameLobby({ onStartGame }: GameLobbyProps) {
                 <h3 className="text-emerald-400 font-semibold mb-2">{t("💰 Scoring")}</h3>
                 <ul className="text-slate-300 text-sm space-y-1.5">
                   <RuleItem>{t("help.scoring.layers")}</RuleItem>
+                  <RuleItem>{t("help.scoring.screen")}</RuleItem>
                   <RuleItem><strong>{t("$1 per point")}</strong>{' '}{t("- loser pays winner")}</RuleItem>
                 </ul>
               </section>

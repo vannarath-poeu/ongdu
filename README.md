@@ -66,7 +66,7 @@ Khmer terminology is a draft and should receive fluent-speaker review before rel
 1. **Lobby**: Choose the number of players (2-6), difficulty, and estimated game length
 2. **Deal**: Each player receives 9 cards (10 for starting player in 6-player games)
 3. **Arrange**: Tap a card, then tap a slot to place it
-4. **Score**: Everyone's arrangement is shown, points are calculated and cash is exchanged
+4. **Score**: One screen shows everyone's cards, what you won or lost in each layer, and the cash exchanged
 5. **Repeat**: Until someone goes bankrupt
 
 ## 🏗️ Tech Stack
@@ -93,6 +93,8 @@ ongdu/
 ├── lib/
 │   ├── types.ts        # TypeScript interfaces
 │   ├── game-logic.ts   # Core game mechanics
+│   ├── round.ts        # From arranging to the results
+│   ├── score-summary.ts # What the score screen shows
 │   └── ai.ts           # AI opponent logic
 └── spec/
     └── ongdu.md        # Game specification

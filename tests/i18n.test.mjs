@@ -4,7 +4,7 @@ import { loadTypeScript } from './support/load-typescript.mjs';
 
 const { load } = loadTypeScript('lib/i18n/core.ts', 'lib/i18n/errors.ts', 'lib/game-logic.ts');
 const { en, km } = load('lib/i18n/messages.ts');
-const { translate, msg, formatMessage, formatHand, formatCard, formatPlayer, formatNetPoints, formatNumber } = load('lib/i18n/core.ts');
+const { translate, msg, formatMessage, formatHand, formatCard, formatPlayer, formatNumber, formatShortHand, formatMoney, formatSigned, formatPlace, formatList } = load('lib/i18n/core.ts');
 const { errorMessages, UIError } = load('lib/i18n/errors.ts');
 const { HandType } = load('lib/types.ts');
 const { evaluateHand, createDeck } = load('lib/game-logic.ts');
@@ -96,7 +96,7 @@ test('all expected errors have localized messages and stable worker-safe codes',
 
 test('net points show a sign, with a real minus, in both languages', () => {
   for (const locale of ['km', 'en']) {
-    assert.deepEqual([-1.24, 8.1, 3, 0, -0.04].map(value => formatNetPoints(locale, value)), ['−1.2', '+8.1', '+3.0', '0.0', '0.0']);
+    assert.deepEqual([-1.24, 8.1, 3, 0, -0.04].map(value => formatSigned(locale, value, 1)), ['−1.2', '+8.1', '+3', '0', '0']);
   }
 });
 
@@ -114,4 +114,33 @@ test('numbers use Latin digits and translating never mutates cards or rules resu
   formatHand('en', evaluation, cards);
   assert.deepEqual(cards, original);
   assert.deepEqual(evaluateHand(cards), evaluation);
+});
+
+test('short hand names for the score screen in both languages', () => {
+  const plain = text => text.replaceAll('\uFE0E', '');
+  const cases = [
+    [[card('8'), card('8', 'clubs'), card('8', 'spades')], '8-8-8', '8-8-8'],
+    [[wild, card('10'), card('10', 'clubs')], '10-10-10', '10-10-10'],
+    [[wild, wild, card('K')], 'K-K-K', 'K-K-K'],
+    [[wild, wild, wild], '3 Jokers', 'ចូកឃ័រ 3'],
+    [[card('J'), card('Q'), card('K')], 'J-Q-K ♥', 'J-Q-K ♥'],
+    [[card('J', 'clubs'), wild, card('K', 'clubs')], 'J-Q-K ♣', 'J-Q-K ♣'],
+    [[card('J'), card('J', 'clubs'), card('K')], '3 faces', 'រូប 3'],
+    [[card('2'), card('3', 'clubs'), card('3')], 'Sum 8', 'បូក 8'],
+    [[card('2', 'spades'), card('3', 'spades'), card('4', 'spades')], 'Sum 9 ♠', 'បូក 9 ♠'],
+    [[card('2'), card('5', 'clubs'), wild], 'Sum 9', 'បូក 9'],
+  ];
+  for (const [cards, english, khmer] of cases) {
+    assert.equal(plain(formatShortHand('en', evaluateHand(cards), cards)), english);
+    assert.equal(plain(formatShortHand('km', evaluateHand(cards), cards)), khmer);
+  }
+});
+
+test('money, points, places and lists read well', () => {
+  assert.deepEqual([-11, 0, 1234].map(n => formatMoney('en', n)), ['−$11', '$0', '$1,234']);
+  assert.deepEqual([-3, -0, 0, 5].map(n => formatSigned('km', n)), ['−3', '0', '0', '+5']);
+  assert.deepEqual([1, 2, 3, 4, 5, 6].map(n => formatPlace('en', n)), ['1st', '2nd', '3rd', '4th', '5th', '6th']);
+  assert.equal(formatPlace('km', 2), 'ទី 2');
+  assert.deepEqual([['A'], ['A', 'B'], ['A', 'B', 'C']].map(names => formatList('en', names)), ['A', 'A and B', 'A, B and C']);
+  assert.equal(formatList('km', ['A', 'B']), 'A និង B');
 });

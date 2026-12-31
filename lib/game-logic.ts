@@ -447,6 +447,7 @@ export function compareArrangements(
       player1Score: p1Eval.value,
       player2Score: p2Eval.value,
       winner: comparison > 0 ? player1.id : comparison < 0 ? player2.id : null,
+      points: pointsAwarded,
     };
     
     result.layerComparisons.push(layerResult);
@@ -647,23 +648,15 @@ export function findWinners(players: Player[]): Player[] {
   return players.filter(p => p.cash === highestCash);
 }
 
-// Order the score cards and decide who gets the crown. A round is won by its
-// biggest gain, but the game is won by the most cash.
-export function rankResults(
-  players: Player[],
-  roundScores: RoundScore[],
-  isGameOver: boolean
-): { scores: RoundScore[]; winnerIds: string[] } {
-  if (isGameOver) {
-    const cashOf = (score: RoundScore) => players.find(p => p.id === score.playerId)?.cash ?? -Infinity;
-    return {
-      scores: [...roundScores].sort((a, b) => cashOf(b) - cashOf(a)),
-      winnerIds: findWinners(players).map(p => p.id),
-    };
-  }
+// 1 for the most cash. Players with equal cash share a place.
+export function getPlace(players: Player[], player: Player): number {
+  return 1 + players.filter(p => p.cash > player.cash).length;
+}
 
-  const scores = [...roundScores].sort((a, b) => b.cashChange - a.cashChange);
-  return { scores, winnerIds: scores.length > 0 && scores[0].cashChange > 0 ? [scores[0].playerId] : [] };
+// What stands next to a name once the game is over. Everyone who ties for first won.
+export function getFinalIcon(players: Player[], player: Player): 'winner' | 'bankrupt' | null {
+  if (getPlace(players, player) === 1) return 'winner';
+  return player.isBankrupt ? 'bankrupt' : null;
 }
 
 // Check if game should end (any player bankrupt)

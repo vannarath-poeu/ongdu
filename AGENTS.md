@@ -14,6 +14,8 @@ The application is a Next.js 16 App Router project using React 19, TypeScript in
 - `components/`: game UI. `GameLobby` collects setup, `GameTable` renders active play, `HandArrangement` manages placement and suggestions, `ScoreDisplay` renders results, and `Card` is the shared card renderer.
 - `lib/types.ts`: shared cards, players, arrangements, phases, scores, and hand-ranking types.
 - `lib/game-logic.ts`: deck creation/shuffling, hand evaluation, layer validation, pairwise scoring, special hands, and cash updates. This is the central rules module.
+- `lib/round.ts`: AI arrangements, which start when arranging begins, and the step that scores a round once and moves to the results or game over.
+- `lib/score-summary.ts`: the round from the human player's side, for `ScoreDisplay`. Its points come from `compareArrangements` and the round scores.
 - `lib/discard.ts`: which 6-player discard is shown face-up while hands are arranged. The AI does not use it.
 - `lib/ai.ts`: difficulty selection and AI arrangement/discard entry points.
 - `lib/expected-value.ts`: sampling and the net-points search (points won minus points lost) used by Medium, Hard, Best Hand, the helper page, and every level when a special hand is possible.
@@ -51,11 +53,12 @@ Tests live in `tests/*.test.mjs` and use Node's built-in runner (Node 22.18+). F
 
 - `tests/rules.test.mjs` is the readable list of rules: hands, special hands, fouls, matchups, cash, bankruptcy and dealing. Entries marked "current behaviour, not confirmed" record what the code does today, not a settled rule.
 - `tests/three-card-hands.test.mjs` compares all 26,235 three-card hands with `tests/snapshots/three-card-hands.txt`. After changing a hand rule on purpose, run `npm run test:update-hands` and review the diff before committing it.
+- `tests/round.test.mjs` covers the AI being early, late, failing or cancelled, and scoring once. The React wiring in `app/page.tsx` is not covered.
 - `tests/random-deals.test.mjs` checks dealing, legal arrangements and zero-sum scoring over seeded random deals.
 - `tests/support/load-typescript.mjs` compiles `lib/` modules for tests. Reuse it instead of adding another loader.
 - `tests/card-recognition-images.test.mjs` can download OCR data, so `npm test` and CI leave it out. Run it with `npm run test:ocr-images`.
 
-AI quality, round flow and UI components have no automated tests; do not imply coverage that does not exist.
+AI quality, the wiring of the round flow in React and UI components have no automated tests; do not imply coverage that does not exist.
 
 Manually exercise the affected paths:
 

@@ -83,9 +83,10 @@ export interface HandEvaluation {
 
 export interface LayerComparison {
   layer: 'top' | 'middle' | 'bottom';
-  player1Score: number;
+  player1Score: number;       // Strength of the hand, not points
   player2Score: number;
   winner: string | null;      // Player ID or null for tie
+  points: number;             // What the winner gets, 0 for a tie
 }
 
 export interface MatchupResult {

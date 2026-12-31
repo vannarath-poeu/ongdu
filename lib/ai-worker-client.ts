@@ -6,8 +6,8 @@ import type { AIContext } from './ai';
 import type { AIWorkerRequest, AIWorkerResponse, AIWorkerTask } from './ai.worker';
 
 // A worker can die without any event, so silence has to count as a failure.
-// The slowest request measured, a Hard discard, took up to about 1.6 s on a busy
-// laptop. 30 s leaves a phone almost 20 times that before we give up on it.
+// The slowest requests take about 50 ms on a laptop, and up to six are asked for at
+// once. 30 s leaves a phone about 100 times that before we give up on it.
 export const AI_REQUEST_TIMEOUT_MS = 30_000;
 
 type PendingRequest = {

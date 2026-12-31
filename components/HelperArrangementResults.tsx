@@ -12,7 +12,7 @@ import { getBestDealtSpecialHand, getCardsFromArrangement, getSpecialHand } from
 export default function HelperArrangementResults({ results, opponents, onEdit, onNewHand }: {
   results: EVRankedArrangement[]; opponents: number; onEdit: () => void; onNewHand: () => void;
 }) {
-  const { t, handLabel, cardLabel, netPoints } = useLocale();
+  const { t, handLabel, cardLabel, signed } = useLocale();
   const [choice, setChoice] = useState(0);
   const result = results[choice];
   if (!result) return (
@@ -68,14 +68,14 @@ export default function HelperArrangementResults({ results, opponents, onEdit, o
           <summary className="cursor-pointer px-4 py-4 text-sm text-slate-300">{t("Explore other arrangements")}</summary>
           <p className="px-4 pb-3 text-xs text-slate-400">{t('expectedPoints.caption')}</p>
           <div className="px-4 pb-4 flex flex-wrap gap-2">
-            {results.map((item, index) => <button type="button" key={index} onClick={() => setChoice(index)} aria-pressed={choice === index} className={`rounded-lg px-3 py-2 text-sm ${choice === index ? 'bg-indigo-500 text-white' : 'bg-slate-800 text-slate-300'}`}>{index === 0 ? t("Recommended") : t('alternative', { count: index + 1 })}<span className="ml-2 text-xs opacity-70">{netPoints(item.ev.totalEV)} {t("pts")}</span></button>)}
+            {results.map((item, index) => <button type="button" key={index} onClick={() => setChoice(index)} aria-pressed={choice === index} className={`rounded-lg px-3 py-2 text-sm ${choice === index ? 'bg-indigo-500 text-white' : 'bg-slate-800 text-slate-300'}`}>{index === 0 ? t("Recommended") : t('alternative', { count: index + 1 })}<span className="ml-2 text-xs opacity-70">{signed(item.ev.totalEV, 1)} {t("pts")}</span></button>)}
           </div>
         </details>
       )}
       <details className="rounded-xl border border-slate-700/60 bg-slate-900/50">
         <summary className="cursor-pointer px-4 py-4 text-sm text-slate-400">{t("Why this arrangement?")}</summary>
         <div className="space-y-3 px-4 pb-4 text-sm text-slate-400">
-          <p className="font-medium text-slate-200">{t('expectedPoints', { value: netPoints(result.ev.totalEV) })}</p>
+          <p className="font-medium text-slate-200">{t('expectedPoints', { value: signed(result.ev.totalEV, 1) })}</p>
           <p>{t('expectedPoints.meaning', { count: opponents })}</p>
           <p>{t('explainEV')}</p>
           <p className="text-xs">{t("These are estimates, not guaranteed outcomes. Suggestions may vary between analyses.")}</p>

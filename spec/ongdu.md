@@ -192,7 +192,12 @@ No.
 - Best Hand arranges the cards for the most expected points: points won minus points lost, against capable opponents
 
 ### 9.4 Scoring Display
-Show summary
+- One screen without scrolling on a normal phone. On a shorter one only the players scroll; the result and the button stay in view.
+- Top: what you won or lost, the round number, your cash and your place
+- You first, then a row for each opponent in seat order, with everyone's cards. Two players get one large board instead.
+- Under each opponent's layer: the hand, and your result there (✓ +3, ✗ −1 or tie). Under your own layers: your total for that layer. Each opponent also shows your total against them, their cash and their result for the round. Results between two opponents are not shown.
+- A special hand shows its name and points, and a foul says so. Layers are not compared then, so they have no marks.
+- The last round and the end of the game are one screen: the winner, places and final cash, with opponents sorted by cash. Everyone who ties for first wins and gets a crown. Bankrupt players get a trash can and the word BANKRUPT.
 
 ### 9.5 Game History
 No
