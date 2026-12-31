@@ -132,7 +132,7 @@ test('each layer pays its winner the value of the winning hand', () => {
   checkMatchup(TRIPLE_BOTTOM, STRAIGHT_BOTTOM, [8, 1]);
   const { layerComparisons } = rules.compareArrangements(
     player('a', layers(TRIPLE_BOTTOM)), player('b', layers(STRAIGHT_BOTTOM)));
-  assert.deepEqual(layerComparisons.map(({ layer, winner }) => [layer, winner]), [['top', 'b'], ['middle', 'a'], ['bottom', 'a']]);
+  assert.deepEqual(layerComparisons.map(({ layer, winner, points }) => [layer, winner, points]), [['top', 'b', 1], ['middle', 'a', 3], ['bottom', 'a', 5]]);
 });
 
 test('tied layers pay nobody, and a losing one-suit hand earns no bonus', () => {

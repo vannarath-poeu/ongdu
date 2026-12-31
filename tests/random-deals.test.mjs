@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { loadTypeScript } from './support/load-typescript.mjs';
 import { arrange, cardName, player, rules } from './support/rules.mjs';
+
+const { summarizeRound } = loadTypeScript('lib/score-summary.ts').load('lib/score-summary.ts');
 
 // The same seed gives the same deals on every run. Change it to try others.
 const SEED = 20251225;
@@ -88,4 +91,44 @@ test('points between every two players, and over the whole table, sum to zero', 
     assert.equal(tableTotal, 0, label);
   });
   for (const [kind, count] of Object.entries(seen)) assert.ok(count > 0, `The random deals never produced: ${kind}`);
+});
+
+test('the layer points on the score screen add up to the totals that are paid', t => {
+  const seen = { ordinary: 0, 'single-color': 0, 'three-wildcards': 0, 'four-of-a-kind': 0, boom: 0, foul: 0, tiedLayer: 0, tiedPair: 0 };
+  const sum = numbers => numbers.reduce((a, b) => a + b, 0);
+  forEachDeal(t, ({ hands, startingPlayer: human, label }) => {
+    // The human sits in a different seat each time, so that the human fouls too.
+    const players = hands.map((hand, i) => {
+      const nine = hand.slice(0, 9);
+      return { ...player(`p${i}`, i % 3 === 2 ? arrange(nine) : sortIntoLayers(nine)), isHuman: i === human };
+    });
+    const scores = rules.calculateRoundScores(players);
+    const summary = summarizeRound(players, scores, false);
+    assert.equal(summary.you, players[human], label);
+    assert.deepEqual(summary.opponents.map(o => o.player), players.filter((_, i) => i !== human), 'seat order');
+
+    const kind = p => (rules.isFoul(p) ? 'foul' : rules.getSpecialHand(p.arrangement)?.id ?? 'ordinary');
+    seen[kind(summary.you)]++;
+    let decidedElsewhere = 0;
+    for (const { player: opponent, cashChange, net, layers } of summary.opponents) {
+      seen[kind(opponent)]++;
+      assert.equal(cashChange, scores.find(s => s.playerId === opponent.id).cashChange, label);
+      const compared = kind(summary.you) === 'ordinary' && kind(opponent) === 'ordinary';
+      assert.equal(layers !== null, compared, label);
+      if (net === 0) seen.tiedPair++;
+      if (!layers) { decidedElsewhere += net; continue; }
+      assert.equal(layers.length, 3);
+      seen.tiedLayer += layers.filter(points => points === 0).length;
+      // === because a tie can be -0, which assert.equal treats as different.
+      assert.ok(sum(layers) === net, label);
+    }
+    assert.ok(sum(summary.layerTotals ?? []) + decidedElsewhere === summary.cashChange, label);
+  });
+  for (const [kind, count] of Object.entries(seen)) assert.ok(count > 0, `The random deals never produced: ${kind}`);
+});
+
+test('at game over the opponents are sorted by cash', () => {
+  const players = [50, 20, 90, -4].map((cash, i) => ({ ...player(`p${i}`, null, cash), isHuman: i === 0 }));
+  const { opponents } = summarizeRound(players, rules.calculateRoundScores(players.map(p => ({ ...p, isBankrupt: false }))), true);
+  assert.deepEqual(opponents.map(o => o.player.id), ['p2', 'p1', 'p3']);
 });

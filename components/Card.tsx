@@ -1,5 +1,6 @@
 'use client';
 
+import { suitSymbols } from '@/lib/i18n/core';
 import { useLocale } from '@/lib/i18n/context';
 
 import { Card as CardType, Joker, Suit } from '@/lib/types';
@@ -10,15 +11,8 @@ interface CardProps {
   onClick?: () => void;
   isSelected?: boolean;
   isDisabled?: boolean;
-  size?: 'xs' | 'sm' | 'md' | 'fit';
+  size?: 'xs' | 'sm' | 'md' | 'fit' | 'score' | 'score-lg';
 }
-
-const suitSymbols: Record<Suit, string> = {
-  hearts: '♥',
-  diamonds: '♦',
-  clubs: '♣',
-  spades: '♠',
-};
 
 const suitColors: Record<Suit, string> = {
   hearts: 'text-rose-600',
@@ -33,6 +27,9 @@ const sizeClasses = {
   md: 'w-16 h-24 text-sm',
   // Sized by .arrange-board in globals.css from the space on the screen.
   fit: 'w-(--card-w) h-(--card-h)',
+  // Sized by .score-board. The large one is for the two-player board.
+  score: 'w-(--card-w) h-(--card-h)',
+  'score-lg': 'w-(--card-w) h-(--card-h)',
 };
 
 export default function Card({ 
@@ -63,6 +60,23 @@ export default function Card({
         `}
       >
         <span className="text-slate-500 text-lg">+</span>
+      </div>
+    );
+  }
+
+  if (size === 'score' || size === 'score-lg') {
+    return (
+      <div
+        role="img"
+        aria-label={cardLabel(card)}
+        className={`card-face ${sizeClasses[size]} relative flex shrink-0 flex-col items-center justify-center overflow-hidden rounded-[5px] border border-slate-300 bg-slate-50 text-[length:min(var(--card-w)*0.47,var(--card-h)*0.4)] ${card.isWild ? '' : suitColors[card.suit as Suit]}`}
+      >
+        {card.isWild ? <JokerFace joker={card.suit as Joker} compact={size === 'score'} /> : (
+          <>
+            <span className="font-bold leading-none">{card.rank}</span>
+            <span className="leading-none">{suitSymbols[card.suit as Suit]}</span>
+          </>
+        )}
       </div>
     );
   }

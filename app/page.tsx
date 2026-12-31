@@ -11,12 +11,10 @@ import {
 import {
   createDeck,
   dealCards,
-  calculateRoundScores,
-  applyRoundScores,
-  shouldGameEnd,
 } from '@/lib/game-logic';
 import { getAIDelay, AIContext } from '@/lib/ai';
-import { getFallbackArrangement, getFallbackDiscard } from '@/lib/ai-fallback';
+import { getFallbackDiscard } from '@/lib/ai-fallback';
+import { finishRound, isRoundReady, RESULTS_DELAY_MS, setPlayerReady, startAIArrangements } from '@/lib/round';
 import { useAIWorker } from '@/lib/use-ai-worker';
 import { getStartingCash } from '@/lib/game-setup';
 import { getFaceUpDiscard } from '@/lib/discard';
@@ -180,23 +178,7 @@ export default function Home() {
 
   // Handle player arrangement confirmation
   const handleArrangementConfirm = useCallback((arrangement: PlayerArrangement) => {
-    setGameState(prev => {
-      const updatedPlayers = prev.players.map(player => {
-        if (player.isHuman) {
-          return {
-            ...player,
-            arrangement,
-            isReady: true,
-          };
-        }
-        return player;
-      });
-      
-      return {
-        ...prev,
-        players: updatedPlayers,
-      };
-    });
+    setGameState(prev => setPlayerReady(prev, 'human', arrangement));
   }, []);
 
   // An effect event, so that reading the players does not restart the effect below
@@ -207,90 +189,32 @@ export default function Home() {
       .map(aiPlayer => ({ aiPlayer, context: createAIContext(aiPlayer) }))
   );
 
-  // AI players make their arrangements. This runs once per round: from the human
-  // confirming until the last AI player is ready.
+  // AI players think while the human arranges, from their own cards only. This runs
+  // once per round: the arrangement phase starts after any discard, and leaving it by
+  // finishing or quitting stops whatever is still running.
+  const isArranging = gameState.phase === 'arrangement';
   useEffect(() => {
-    if (!waitingForAI) return;
+    if (!isArranging) return;
 
-    let cancelled = false;
-
-    // Calculate ALL AI arrangements in parallel, then show with staggered delays
-    const processAI = async () => {
-      // Start all calculations in parallel
-      const calculationPromises = getUnreadyAI().map(async ({ aiPlayer, context }) => {
-        try {
-          const arrangement = await getArrangement(aiPlayer.hand, context);
-          return { aiPlayer, arrangement };
-        } catch (error) {
-          if (!cancelled) console.error('AI arrangement failed, using a fallback:', error);
-          return { aiPlayer, arrangement: getFallbackArrangement(aiPlayer.hand) };
-        }
-      });
-
-      // Wait for all calculations to complete
-      const results = await Promise.all(calculationPromises);
-      if (cancelled) return;
-
-      // Show results with short staggered delays for visual effect
-      for (let i = 0; i < results.length; i++) {
-        if (cancelled) break;
-
-        const { aiPlayer, arrangement } = results[i];
-        // Short staggered delay (150-300ms per player)
-        await new Promise(resolve => setTimeout(resolve, 150 + Math.random() * 150));
-        if (cancelled) break;
-
-        setGameState(prev => ({
-          ...prev,
-          players: prev.players.map(p =>
-            p.id === aiPlayer.id
-              ? { ...p, arrangement, isReady: true }
-              : p
-          ),
-        }));
-      }
-
-    };
-
-    processAI();
+    const stop = startAIArrangements(getUnreadyAI(), getArrangement, (playerId, arrangement) =>
+      setGameState(prev => setPlayerReady(prev, playerId, arrangement)));
 
     return () => {
-      cancelled = true;
+      stop();
       cancelAIRequests();
     };
-  }, [waitingForAI, getArrangement, cancelAIRequests]);
+  }, [isArranging, getArrangement, cancelAIRequests]);
 
-  // Once every player is ready, score the round and show the results. Leaving the
-  // arrangement phase in the same update means a round is scored only once.
+  // Once every player is ready, show the results.
+  const roundReady = isRoundReady(gameState);
   useEffect(() => {
-    if (gameState.phase !== 'arrangement') return;
-    if (!gameState.players.every(p => p.isReady)) return;
-
-    // Brief delay so the last opponent is seen becoming ready
-    const timer = setTimeout(() => {
-      const roundScores = calculateRoundScores(gameState.players);
-      setGameState(prev => ({
-        ...prev,
-        phase: 'scoring',
-        players: applyRoundScores(gameState.players, roundScores),
-        roundScores,
-      }));
-    }, 500);
-
+    if (!roundReady) return;
+    const timer = setTimeout(() => setGameState(finishRound), RESULTS_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [gameState.phase, gameState.players]);
+  }, [roundReady]);
 
   // Handle continuing after scoring
   const handleScoreContinue = useCallback(() => {
-    // Check if game should end
-    if (shouldGameEnd(gameState.players)) {
-      setGameState(prev => ({
-        ...prev,
-        phase: 'gameOver',
-      }));
-      return;
-    }
-    
     // Start next round
     const playerCount = gameState.players.length;
     
@@ -344,6 +268,7 @@ export default function Home() {
       <ScoreDisplay
         players={gameState.players}
         roundScores={gameState.roundScores || []}
+        currentRound={gameState.currentRound}
         onContinue={gameState.phase === 'gameOver' ? handleGameOver : handleScoreContinue}
         isGameOver={gameState.phase === 'gameOver'}
       />

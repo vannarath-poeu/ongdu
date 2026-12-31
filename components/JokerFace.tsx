@@ -22,14 +22,31 @@ const JOKER_FACES: Record<Joker, { top: Suit[]; bottom: Suit[]; background: stri
 const suits = (names: Suit[], x: number, y: number) =>
   names.map((name, i) => <path key={name} d={SUIT_PATHS[name]} transform={`translate(${x + i * 12} ${y})`} />);
 
-// Fills the card at any size.
-export default function JokerFace({ joker }: { joker: Joker }) {
+const STAR = 'm20 14 2.4 5 5.4.7-4 3.8 1 5.4-4.8-2.7-4.8 2.7 1-5.4-4-3.8 5.4-.7Z';
+
+// Fills the card at any size. Compact is for cards about 40px wide: the same
+// background, suits and star, without the word, which would be too small to read.
+export default function JokerFace({ joker, compact = false }: { joker: Joker; compact?: boolean }) {
   const { top, bottom, background } = JOKER_FACES[joker];
+  if (compact) {
+    // Three drawings of the same width, so that they spread out on a taller card.
+    return (
+      <div aria-hidden="true" className={`absolute inset-0 ${background}`}>
+        {([
+          ['xMidYMin', suits(top, 3, 3)],
+          ['xMidYMid', <path key="star" fill="#fcd34d" transform="translate(0 -2)" d={STAR} />],
+          ['xMidYMax', suits(bottom, 15, 27)],
+        ] as const).map(([position, shapes]) => (
+          <svg key={position} viewBox="0 0 40 40" preserveAspectRatio={`${position} meet`} className="absolute inset-0 h-full w-full" fill="white">{shapes}</svg>
+        ))}
+      </div>
+    );
+  }
   return (
     <div aria-hidden="true" className={`absolute inset-0 ${background}`}>
       <svg viewBox="0 0 40 52" className="h-full w-full" fill="white">
         {suits(top, 3, 3)}
-        <path fill="#fcd34d" d="m20 14 2.4 5 5.4.7-4 3.8 1 5.4-4.8-2.7-4.8 2.7 1-5.4-4-3.8 5.4-.7Z" />
+        <path fill="#fcd34d" d={STAR} />
         <text x="20" y="37" textAnchor="middle" textLength="33" lengthAdjust="spacingAndGlyphs" fontSize="9.5" fontWeight="800">JOKER</text>
         {suits(bottom, 15, 39.5)}
       </svg>

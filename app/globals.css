@@ -51,6 +51,36 @@ body {
 .arrange-text { font-size: clamp(12px, var(--card-h) * 0.18, 15px); line-height: 1.35; }
 html:lang(km) .arrange-text { font-size: clamp(12px, min(var(--card-h) * 0.2, 3.7cqw), 15px); line-height: 1.5; }
 
+/* The score screen: every player's nine cards between the result and the button.
+   Cards take the height that is left, up to a normal card shape, and the width of
+   a ninth (table) or a sixth (two players) of the screen. */
+.score-board { container-type: size; }
+.score-table, .score-duel {
+  --card-h: clamp(var(--min-h), var(--free-h), var(--max-w) * 1.42);
+  --card-w: min(var(--max-w), var(--card-h) * 0.95);
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  justify-content: center;
+}
+.score-table {
+  --gap: clamp(3px, 8cqh / var(--rows) - 4px, 8px);
+  --min-h: 36px;
+  --max-w: calc((100cqw - 36px) / 9);
+  --layer-w: calc(3 * var(--card-w) + 4px);
+  /* 16px of headings, 20px for each title on two lines, and 44px of text and padding in each row */
+  --free-h: calc((100cqh - 16px - 20px * var(--long-titles)) / var(--rows) - 44px - var(--gap));
+}
+.score-duel {
+  --min-h: 56px;
+  --max-w: calc((100cqw - 32px) / 6);
+  /* 90px holds the names and the note, 48px the text, padding and gap of a layer */
+  --free-h: calc((100cqh - 90px) / 3 - 48px);
+  gap: 6px;
+}
+.score-title { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 4px; }
+.text-right > .score-title { justify-content: flex-end; }
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
