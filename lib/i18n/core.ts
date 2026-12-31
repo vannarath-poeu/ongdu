@@ -40,4 +40,4 @@ export function formatNumber(locale: Locale, value: number, maximumFractionDigit
 }
 
 export const layerLabels = { top: 'Top', middle: 'Middle', bottom: 'Bottom' } as const;
-export const phaseLabels = { lobby: 'Players', dealing: 'Deal Cards', discard: 'Discard Phase', arrangement: 'Arrange', reveal: 'Your Arrangement', scoring: 'Results from this round', gameOver: 'Game Over!' } as const;
+export const phaseLabels = { lobby: 'Players', dealing: 'Deal Cards', discard: 'Discard Phase', arrangement: 'Arrange', scoring: 'Results from this round', gameOver: 'Game Over!' } as const;

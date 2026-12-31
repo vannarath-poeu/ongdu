@@ -63,9 +63,8 @@ Khmer terminology is a draft and should receive fluent-speaker review before rel
 1. **Lobby**: Choose the number of players (2-6), difficulty, and estimated game length
 2. **Deal**: Each player receives 9 cards (10 for starting player in 6-player games)
 3. **Arrange**: Click cards to select, then click slots to place them
-4. **Reveal**: All arrangements are revealed simultaneously
-5. **Score**: Points are calculated and cash is exchanged
-6. **Repeat**: Until someone goes bankrupt
+4. **Score**: Everyone's arrangement is shown, points are calculated and cash is exchanged
+5. **Repeat**: Until someone goes bankrupt
 
 ## 🏗️ Tech Stack
 

@@ -29,9 +29,27 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-outfit), system-ui, sans-serif;
-  min-height: 100vh;
+  /* Not 100vh: on phones that includes the area behind the browser bars. */
+  min-height: 100dvh;
   overflow-x: hidden;
 }
+
+/* The arrangement board: three layers, a toolbar and two rows of unplaced cards.
+   Designed for an iPhone 16 Pro (402px wide). Cards take a fifth of the height
+   the header and confirm button leave free, so the screen fits without scrolling
+   on other phones too. Below the minimum height the page scrolls rather than
+   shrinking cards under a 44px touch target. */
+.arrange-board {
+  --gap: clamp(6px, 1.4cqh, 12px);
+  --toolbar: 44px;
+  --card-h: min(112px, (100cqh - var(--toolbar) - 5 * var(--gap)) / 5);
+  --card-w: clamp(44px, var(--card-h) * 0.72, (100cqw - 24px) / 5);
+  container-type: size;
+  min-height: calc(5 * 52px + 44px + 5 * 6px);
+}
+/* Even the longest Khmer hand name fits beside the cards. */
+.arrange-text { font-size: clamp(12px, var(--card-h) * 0.18, 15px); line-height: 1.35; }
+html:lang(km) .arrange-text { font-size: clamp(12px, min(var(--card-h) * 0.2, 3.7cqw), 15px); line-height: 1.5; }
 
 /* Custom scrollbar */
 ::-webkit-scrollbar {
