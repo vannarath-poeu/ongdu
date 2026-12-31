@@ -96,4 +96,9 @@ export interface MatchupResult {
 }
 
 
-export type SpecialHandId = 'all-nines' | 'four-of-a-kind' | 'three-wildcards';
+export interface SpecialHand {
+  id: 'three-wildcards' | 'four-of-a-kind' | 'boom';
+  points: number;             // Won from each opponent
+  value: number;              // Decides between two of the same kind: rank or Boom total
+  layers?: HandEvaluation[];  // Boom only, strongest first: decides between equal totals
+}

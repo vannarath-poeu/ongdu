@@ -3,8 +3,8 @@
 import LanguageSwitch from '@/components/LanguageSwitch';
 import { useLocale } from '@/lib/i18n/context';
 
-import { Player, RoundScore, PlayerArrangement } from '@/lib/types';
-import { evaluateHand, checkBonuses, isFoul, rankResults } from '@/lib/game-logic';
+import { Player, RoundScore, PlayerArrangement, SpecialHand } from '@/lib/types';
+import { evaluateHand, getSpecialHand, isFoul, rankResults } from '@/lib/game-logic';
 import Card from './Card';
 
 interface ScoreDisplayProps {
@@ -19,24 +19,17 @@ export default function ScoreDisplay({ players, roundScores, onContinue, isGameO
 
   const { scores: sortedScores, winnerIds } = rankResults(players, roundScores, isGameOver);
 
-  // Check if a player has special hand or foul
-  const getPlayerStatus = (player: Player): { isSpecialHand: boolean; specialHandType: string | null; isFoul: boolean } => {
-    if (isFoul(player)) return { isSpecialHand: false, specialHandType: null, isFoul: true };
-    
-    const { specialHandId } = checkBonuses(player);
-    
-    if (specialHandId === 'all-nines') {
-      return { isSpecialHand: true, specialHandType: t("All Nines"), isFoul: false };
-    }
-    if (specialHandId === 'four-of-a-kind') {
-      return { isSpecialHand: true, specialHandType: t("Four of a Kind"), isFoul: false };
-    }
-    if (specialHandId === 'three-wildcards') {
-      return { isSpecialHand: true, specialHandType: t("Three Wildcards"), isFoul: false };
-    }
-    
-    return { isSpecialHand: false, specialHandType: null, isFoul: false };
+  const specialHandNames = {
+    'three-wildcards': t("Three Wildcards"),
+    'four-of-a-kind': t("Four of a Kind"),
+    'boom': t("Boom"),
   };
+
+  // Check if a player has special hand or foul
+  const getPlayerStatus = (player: Player): { specialHand: SpecialHand | null; isFoul: boolean } => ({
+    specialHand: player.arrangement && getSpecialHand(player.arrangement),
+    isFoul: isFoul(player),
+  });
 
   const renderArrangement = (arrangement: PlayerArrangement | null) => {
     if (!arrangement) return null;
@@ -105,9 +98,9 @@ export default function ScoreDisplay({ players, roundScores, onContinue, isGameO
             if (!player) return null;
 
             const isWinner = winnerIds.includes(player.id);
-            const { isSpecialHand, specialHandType, isFoul } = getPlayerStatus(player);
+            const { specialHand, isFoul } = getPlayerStatus(player);
             // On the final screen a trophy for the last hand would compete with the crown.
-            const highlightSpecialHand = isSpecialHand && !isGameOver;
+            const highlightSpecialHand = specialHand !== null && !isGameOver;
 
             return (
               <div
@@ -126,9 +119,9 @@ export default function ScoreDisplay({ players, roundScores, onContinue, isGameO
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   {/* Player Info */}
-                  <div className="flex items-center gap-4">
+                  <div className="flex min-w-0 flex-1 items-center gap-4">
                     <div className={`
-                      w-12 h-12 rounded-full flex items-center justify-center text-2xl
+                      w-12 h-12 shrink-0 rounded-full flex items-center justify-center text-2xl
                       ${highlightSpecialHand
                         ? 'bg-emerald-500/30 text-emerald-300'
                         : isWinner 
@@ -148,8 +141,8 @@ export default function ScoreDisplay({ players, roundScores, onContinue, isGameO
                       <div className="flex flex-wrap items-center gap-3 text-sm">
                         <span className="text-slate-400">{t("Cash:")}<span className="text-emerald-400 font-mono">${number(player.cash)}</span>
                         </span>
-                        {isSpecialHand && (
-                          <span className="text-emerald-400 font-bold animate-pulse">✨ {specialHandType}{' '}{t("- SPECIAL HAND!")}</span>
+                        {specialHand && (
+                          <span className="text-emerald-400 font-bold animate-pulse">✨ {specialHandNames[specialHand.id]} ({t("special.worth", { points: specialHand.points })}){' '}{t("- SPECIAL HAND!")}</span>
                         )}
                         {isFoul && (
                           <span className="text-rose-400 font-medium">{t("FOUL")}</span>

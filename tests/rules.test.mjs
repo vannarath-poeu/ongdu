@@ -106,7 +106,7 @@ checkHands('hand', HANDS);
 // Arrangements are written top / middle / bottom.
 const TRIPLE_BOTTOM   = '2h 2d 9c / Jh Jd Qc / 7h 7d 7c';    // 3, faces, triple
 const STRAIGHT_BOTTOM = '3h 4d Ac / 5h 6d 8c / Js Qs Ks';    // 8, 9, straight flush
-const ALL_NINES       = '2h 3c 4d / 9s 10h Jc / 8d Ah Kc';
+const BOOM_3          = '2h 3c 4d / 9s 10h Jc / 8d Ah Kc';   // three mixed nines
 const FOUR_NINES      = '9h 2d 3c / 9d 4h 2s / 9c 9s Kd';    // 4, 5, 8
 const ILLEGAL_FOUR_NINES = '9h 9d 9c / 9s 2d 3c / 4h 5c 6d'; // triple on top
 const THREE_WILDS     = 'W 3d Kc / W 5s 6h / W 8c 8d';       // 9, 9, triple
@@ -143,7 +143,7 @@ test('tied layers pay nobody, and a losing one-suit hand earns no bonus', () => 
 test('layers must not get weaker from top to bottom', () => {
   const legal = text => rules.validateArrangement(layers(text));
   assert.equal(legal(TRIPLE_BOTTOM), true);
-  assert.equal(legal(ALL_NINES), true, 'equal layers are legal');
+  assert.equal(legal(BOOM_3), true, 'equal layers are legal');
   assert.equal(legal('4h Ad Kd / 2h Ac Kc / 7h 7d 7c'), false, 'top 5 above middle 3');
   assert.equal(legal('2h Ac Kc / 7h 7d 7c / 4h Ad Kd'), false, 'middle triple above bottom 5');
   assert.equal(legal(FOUL), false);
@@ -164,48 +164,122 @@ test('a foul loses 10 points, and two fouls cancel out', () => {
   checkMatchup(FOUL, null, [0, 0]);
 });
 
-const specialHand = text => {
-  const p = player('a', layers(text));
-  const { isSpecialHand, specialHandId } = rules.checkBonuses(p);
-  assert.equal(isSpecialHand, rules.hasSpecialHand(p), 'the label and the score disagree about special hands');
-  return specialHandId;
+const specialHand = text => rules.getSpecialHand(layers(text));
+const specialHandId = text => specialHand(text)?.id ?? null;
+
+// Every order of the three layers of an arrangement.
+const LAYER_ORDERS = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+const reorder = text => {
+  const parts = text.split(' / ');
+  return LAYER_ORDERS.map(order => order.map(i => parts[i]).join(' / '));
 };
 
-test('special hands are three layers of nine, four of a kind anywhere, or all three wildcards', () => {
-  assert.equal(specialHand(ALL_NINES), 'all-nines');
-  assert.equal(specialHand(FOUR_NINES), 'four-of-a-kind');
-  assert.equal(specialHand(THREE_WILDS), 'three-wildcards');
-  assert.equal(specialHand('W 3d Kc / W 5s 6h / 7h 8c 8d'), null, 'two wildcards are not enough');
-  assert.equal(specialHand(TRIPLE_BOTTOM), null);
-  assert.equal(specialHand('2h 3c 3d / 9s 10h Jc / 8d Ah Kc'), null, 'one layer is only 8');
-  assert.equal(specialHand('2h 3c 4d / 9s 10h Jc / W 8d Kc'), null, 'one nine needs a wildcard');
+test('special hands are all three wildcards, four of a kind anywhere, or a Boom', () => {
+  assert.equal(specialHandId(THREE_WILDS), 'three-wildcards');
+  assert.equal(specialHandId(FOUR_NINES), 'four-of-a-kind');
+  assert.equal(specialHandId(BOOM_3), 'boom');
+  assert.equal(specialHandId('W 3d Kc / W 5s 6h / 7h 8c 8d'), null, 'two wildcards are not enough');
+  assert.equal(specialHandId(TRIPLE_BOTTOM), null);
+  assert.equal(specialHandId('9h 2d 3c / 9d 4h 2s / W 9c Kd'), null, 'a wildcard does not complete four of a kind');
 });
 
-test('better hands count towards all nines', () => {
-  assert.equal(specialHand('2h 3c 4d / Jh Qd Kc / 5h 5d 5c'), 'all-nines');
+test('a Boom needs a nine or better in every layer, and no wildcard', () => {
+  assert.equal(specialHandId('2h 3c 3d / 9s 10h Jc / 8d Ah Kc'), null, 'one layer is only 8');
+  for (const withWildcard of ['2h 3c 4d / 9s 10h Jc / W 8d Kc', '2h 3c 4d / Jh Qd Kc / W 5d 5c', '2h 3c 4d / Jh Qd Kc / W Js Qs']) {
+    assert.equal(specialHandId(withWildcard), null, withWildcard);
+  }
 });
 
-test('a wildcard does not complete four of a kind', () => {
-  assert.equal(specialHand('9h 2d 3c / 9d 4h 2s / W 9c Kd'), null);
+// Every total a Boom can have, with each kind of layer in at least one of them.
+const BOOMS = [
+  [3, BOOM_3],
+  [5, '2h 3h 4h / 9s 10h Jc / 8d Ad Kc'],
+  [7, '2h 3c 4d / 9s 10s Js / Jh Qd Kc'],
+  [7, '2h 3c 4d / 9s 10h Jc / 7h 7d 7c'],
+  [9, '2h 3c 4d / Jh Jd Qc / 7h 7d 7c'],
+  [9, 'Jh Jd Qc / Js Qd Kc / Qh Kd Ks'],
+  [11, '2h 3c 4d / 7h 7d 7c / Js Qs Ks'],
+  [11, '2h 3h 4h / Jd Qh Kc / 7h 7d 7c'],
+  [13, 'Jh Jd Qc / 7h 7d 7c / Js Qs Ks'],
+  [15, '7h 7d 7c / Js Qs Ks / Ah Ad Ac'],
+];
+
+for (const [total, boom] of BOOMS) {
+  test(`${boom} is a Boom of ${total} in any layer order`, () => {
+    for (const text of reorder(boom)) {
+      assert.equal(specialHandId(text), 'boom', text);
+      assert.equal(specialHand(text).points, total, text);
+      assert.equal(rules.isFoul(player('a', layers(text))), false, text);
+      checkMatchup(text, TRIPLE_BOTTOM, [total, 0]);          // an ordinary hand
+      checkMatchup(text, FOUL, [Math.max(10, total), 0]);     // at least 10 from a foul
+      checkMatchup(text, null, [Math.max(10, total), 0]);
+      checkMatchup(text, FOUR_NINES, [0, 10]);                // whatever the total
+      checkMatchup(text, THREE_WILDS, [0, 10]);
+    }
+  });
+}
+
+test('between two Booms the higher total wins its own points', () => {
+  for (const [totalA, a] of BOOMS) for (const [totalB, b] of BOOMS) {
+    if (totalA > totalB) checkMatchup(a, b, [totalA, 0]);
+  }
 });
 
-test('a special hand wins exactly 10 points, and two special hands cancel out', () => {
-  // Compared layer by layer, FOUR_NINES would lose to TRIPLE_BOTTOM.
-  checkMatchup(FOUR_NINES, TRIPLE_BOTTOM, [10, 0]);
-  checkMatchup(ALL_NINES, TRIPLE_BOTTOM, [10, 0]);
-  checkMatchup(ALL_NINES, FOUR_NINES, [0, 0]);
-  checkMatchup(ALL_NINES, FOUL, [10, 0]);
+test('Booms with equal totals compare their layers from strongest to weakest', () => {
+  const rows = [
+    // Decided by the strongest layer.
+    ['2h 3c 4d / Jh Jd Qc / 7h 7d 7c', 'Js Jc Qh / Kd Kc Qd / Ks Qs Jd', [9, 0]],
+    ['2h 3c 4d / Jh Jd Qc / 8h 8d 8c', '2s 3d 4c / Js Jc Qh / 7h 7d 7c', [9, 0]],
+    // Decided by the second: a triple beats J-Q-K of one suit.
+    ['2h 3c 4d / 8h 8d 8c / 9h 9d 9c', '2s 3d 4c / Js Qs Ks / 9h 9d 9c', [11, 0]],
+    // Decided by the weakest: 5+5+3, faces against a same-suit nine.
+    ['Jh Jd Qc / 7h 7d 7c / 8h 8d 8c', '2h 3h 4h / 7h 7d 7c / 8h 8d 8c', [13, 0]],
+    // Every layer ties.
+    [BOOM_3, '3h 2c 4s / 9d 10s Qc / 8h As Kd', [0, 0]],
+    ['Jh Jd Qc / Js Qd Kc / Qh Kd Ks', 'Js Jc Qh / Kd Kc Qd / Ks Qs Jd', [0, 0]],
+  ];
+  // Each layout is judged by itself, so one card may appear on both sides.
+  for (const [a, b, expected] of rows) {
+    for (const orderA of reorder(a)) for (const orderB of reorder(b)) checkMatchup(orderA, orderB, expected);
+  }
+});
+
+test('between two fours of a kind the higher rank wins, aces highest', () => {
+  const ranks = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+  const four = rank => {
+    const others = ranks.filter(other => other !== rank).slice(0, 5).map(other => `${other}h`);
+    return `${rank}h ${rank}d ${rank}c / ${rank}s ${others.slice(0, 2).join(' ')} / ${others.slice(2).join(' ')}`;
+  };
+  ranks.forEach((rank, i) => {
+    for (const lower of ranks.slice(0, i)) checkMatchup(four(rank), four(lower), [10, 0]);
+  });
+});
+
+test('a hand with two fours of a kind counts the higher one', () => {
+  const twoFours = '2h 2d 2c / 2s Kh Kd / Kc Ks 5h';
+  checkMatchup(twoFours, '9h 9d 9c / 9s 3h 4d / 5c 6d 7h', [10, 0]);
+  checkMatchup(twoFours, 'Ah Ad Ac / As 3h 4d / 5c 6d 7h', [0, 10]);
+});
+
+test('three wildcards beat everything, four of a kind included', () => {
+  for (const hand of [THREE_WILDS, ILLEGAL_THREE_WILDS]) {
+    for (const other of [TRIPLE_BOTTOM, FOUL, null, FOUR_NINES, ILLEGAL_FOUR_NINES, 'Ah Ad Ac / As 3h 4d / 5c 6d 7h', BOOM_3]) {
+      checkMatchup(hand, other, [10, 0]);
+    }
+  }
+  assert.equal(specialHandId('W W W / 9h 9d 9c / 9s 2d 3c'), 'three-wildcards', 'the higher name when a hand has both');
+  const players = [ILLEGAL_THREE_WILDS, STRAIGHT_BOTTOM, FOUL].map((text, i) => player(`p${i}`, layers(text)));
+  assert.deepEqual(rules.calculateRoundScores(players).map(score => score.cashChange), [20, 0, -20]);
 });
 
 test('four of a kind wins in any layer order and is never a foul', () => {
   assert.equal(rules.validateArrangement(layers(ILLEGAL_FOUR_NINES)), false);
   assert.equal(rules.isFoul(player('a', layers(ILLEGAL_FOUR_NINES))), false);
-  assert.equal(specialHand(ILLEGAL_FOUR_NINES), 'four-of-a-kind');
-  checkMatchup(ILLEGAL_FOUR_NINES, STRAIGHT_BOTTOM, [10, 0]);
-  checkMatchup(ILLEGAL_FOUR_NINES, FOUL, [10, 0]);
-  checkMatchup(ILLEGAL_FOUR_NINES, null, [10, 0]);
-  checkMatchup(ILLEGAL_FOUR_NINES, ALL_NINES, [0, 0]);
-  checkMatchup(ILLEGAL_FOUR_NINES, '5h 5d 5c / 5s 2h 3h / 4d 6c 7s', [0, 0]);
+  assert.equal(specialHandId(ILLEGAL_FOUR_NINES), 'four-of-a-kind');
+  // Compared layer by layer, FOUR_NINES would lose to TRIPLE_BOTTOM.
+  for (const hand of [FOUR_NINES, ILLEGAL_FOUR_NINES]) {
+    for (const other of [TRIPLE_BOTTOM, STRAIGHT_BOTTOM, FOUL, null, BOOM_3]) checkMatchup(hand, other, [10, 0]);
+  }
 });
 
 test('three wildcards win in any layer order and are never a foul', () => {
@@ -220,33 +294,36 @@ test('three wildcards win in any layer order and are never a foul', () => {
     const p = player('a', arrange(nine));
     if (!rules.validateArrangement(p.arrangement)) illegal++;
     assert.equal(rules.isFoul(p), false);
-    assert.equal(rules.checkBonuses(p).specialHandId, 'three-wildcards');
+    assert.equal(rules.getSpecialHand(p.arrangement).id, 'three-wildcards');
     assert.equal(rules.compareArrangements(p, player('b', layers(STRAIGHT_BOTTOM))).player1TotalPoints, 10);
   }
   assert.ok(illegal > 0, 'none of these broke the layer order');
 });
 
-test('three wildcards win 10 points, and draw with any other special hand', () => {
-  for (const hand of [THREE_WILDS, ILLEGAL_THREE_WILDS]) {
-    checkMatchup(hand, TRIPLE_BOTTOM, [10, 0]);
-    checkMatchup(hand, FOUL, [10, 0]);
-    checkMatchup(hand, null, [10, 0]);
-    checkMatchup(hand, FOUR_NINES, [0, 0]);
-    checkMatchup(hand, ILLEGAL_FOUR_NINES, [0, 0]);
-    checkMatchup(hand, ALL_NINES, [0, 0]);
+test('four of a kind that also makes three Boom layers pays 10', () => {
+  // The layers alone would pay 5 + 5 + 1 = 11.
+  for (const text of reorder('9h 9d 9c / Jh Qh Kh / 9s 2d 8c')) {
+    assert.equal(specialHandId(text), 'four-of-a-kind');
+    checkMatchup(text, TRIPLE_BOTTOM, [10, 0]);
+    checkMatchup(text, BOOMS.at(-1)[1], [10, 0]);
   }
-  const players = [ILLEGAL_THREE_WILDS, STRAIGHT_BOTTOM, FOUL].map((text, i) => player(`p${i}`, layers(text)));
-  assert.deepEqual(rules.calculateRoundScores(players).map(score => score.cashChange), [20, 0, -20]);
 });
 
-test('four of a kind keeps its name when every layer is also nine or better', () => {
-  assert.equal(specialHand('9h 9d 9c / Jh Qh Kh / 9s 2d 8c'), 'four-of-a-kind');
+test('cards that could make a Boom but are arranged as something else are an ordinary hand', () => {
+  // The cards of the 7-point Boom 2h 3c 4d / 9s 10h Jc / 7h 7d 7c.
+  const legal = '2h 4d 7h / 3c 7d 9s / 7c 10h Jc';
+  const foul = '7h 7d 7c / 2h 3c 10h / 4d 9s Jc';
+  assert.equal(specialHandId(legal), null);
+  assert.equal(specialHandId(foul), null);
+  assert.equal(rules.isFoul(player('a', layers(foul))), true);
+  checkMatchup(foul, STRAIGHT_BOTTOM, [0, 10]);
 });
 
-test('all nines arranged illegally is still a foul', () => {
-  const illegalAllNines = '5h 5d 5c / 9s 10h Jc / 8d Ah Kc';
-  assert.equal(specialHand(illegalAllNines), 'all-nines');
-  checkMatchup(illegalAllNines, STRAIGHT_BOTTOM, [0, 10]);
+test('an unfinished arrangement is not a Boom', () => {
+  const unfinished = layers(BOOM_3);
+  unfinished.middle.cards[2] = null;
+  assert.equal(rules.getSpecialHand(unfinished), null);
+  assert.equal(rules.isFoul(player('a', unfinished)), true);
 });
 
 test('a round pays an illegally arranged four of a kind from every opponent', () => {

@@ -7,7 +7,7 @@ const { en, km } = load('lib/i18n/messages.ts');
 const { translate, msg, formatMessage, formatHand, formatCard, formatPlayer, formatNumber } = load('lib/i18n/core.ts');
 const { errorMessages, UIError } = load('lib/i18n/errors.ts');
 const { HandType } = load('lib/types.ts');
-const { evaluateHand, createDeck, checkBonuses } = load('lib/game-logic.ts');
+const { evaluateHand, createDeck } = load('lib/game-logic.ts');
 const card = (rank, suit = 'hearts') => ({ id: `${rank}-${suit}`, rank, suit, isWild: rank === 'WILD' });
 const wild = { id: 'wild-1', rank: 'WILD', suit: 'wild', isWild: true };
 
@@ -101,5 +101,4 @@ test('numbers use Latin digits and translating never mutates cards or rules resu
   formatHand('en', evaluation, cards);
   assert.deepEqual(cards, original);
   assert.deepEqual(evaluateHand(cards), evaluation);
-  assert.equal(checkBonuses({ arrangement: null }).specialHandId, null);
 });

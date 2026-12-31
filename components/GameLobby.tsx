@@ -275,15 +275,23 @@ export default function GameLobby({ onStartGame }: GameLobbyProps) {
                 <ul className="text-slate-300 text-sm space-y-1.5">
                   <li className="flex gap-2">
                     <span className="text-amber-400">•</span>
-                    <span><strong>{t("Four of a Kind")}</strong>{' '}{t("across all cards = 10 pts/opponent")}<span className="block text-slate-400">{t("No need to arrange it, and it is never a foul.")}</span></span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="text-amber-400">•</span>
                     <span><strong>{t("Three Wildcards")}</strong>{' '}{t("across all cards = 10 pts/opponent")}<span className="block text-slate-400">{t("No need to arrange it, and it is never a foul.")}</span></span>
                   </li>
                   <li className="flex gap-2">
                     <span className="text-amber-400">•</span>
-                    <span><strong>{t("All Nines")}</strong>{' '}{t("(all 3 layers 9 or better, no wilds) = 10 pts/opponent")}</span>
+                    <span><strong>{t("Four of a Kind")}</strong>{' '}{t("across all cards = 10 pts/opponent")}<span className="block text-slate-400">{t("No need to arrange it, and it is never a foul.")}</span></span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-amber-400">•</span>
+                    <span><strong>{t("Boom")}</strong>{' '}{t("boom.rule")}<span className="block text-slate-400">{t("boom.order")}</span></span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-amber-400">•</span>
+                    <span>{t("special.higherWins")}</span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-amber-400">•</span>
+                    <span>{t("special.foul")}</span>
                   </li>
                 </ul>
               </section>

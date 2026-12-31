@@ -4,7 +4,7 @@ import { useLocale } from '@/lib/i18n/context';
 
 import { useState, useEffect, useCallback } from 'react';
 import { Card as CardType, PlayerArrangement, Layer } from '@/lib/types';
-import { createEmptyArrangement, fillArrangement, getDealtSpecialHand, isArrangementComplete, validateArrangement, evaluateHand } from '@/lib/game-logic';
+import { createEmptyArrangement, fillArrangement, getDealtSpecialHand, getSpecialHand, isArrangementComplete, isFoul, evaluateHand } from '@/lib/game-logic';
 import { useAIWorker } from '@/lib/use-ai-worker';
 import Card from './Card';
 
@@ -46,7 +46,9 @@ export default function HandArrangement({ hand, onConfirm, onArrangementChange, 
   // without placing any cards.
   const dealtSpecialHand = hand.length === 9 ? getDealtSpecialHand(hand) : null;
   const needsNoArranging = dealtSpecialHand !== null;
-  const canConfirm = needsNoArranging || (isComplete && validateArrangement(arrangement));
+  // A Boom has to be built, but its layers may be in any order.
+  const boom = isComplete && !needsNoArranging ? getSpecialHand(arrangement) : null;
+  const canConfirm = needsNoArranging || (isComplete && !isFoul({ arrangement }));
 
   const handleCardClick = (card: CardType) => {
     if (selectedSlot) {
@@ -254,7 +256,7 @@ export default function HandArrangement({ hand, onConfirm, onArrangementChange, 
         </div>
 
         {needsNoArranging && (
-          <div role="status" className="bg-emerald-900/30 border border-emerald-700/50 rounded-lg p-3 text-emerald-300 text-sm">{dealtSpecialHand === 'three-wildcards'
+          <div role="status" className="bg-emerald-900/30 border border-emerald-700/50 rounded-lg p-3 text-emerald-300 text-sm">{dealtSpecialHand.id === 'three-wildcards'
             ? t("Three wildcards! This special hand needs no arranging. You can confirm now.")
             : t("Four of a kind! This special hand needs no arranging. You can confirm now.")}</div>
         )}
@@ -266,6 +268,9 @@ export default function HandArrangement({ hand, onConfirm, onArrangementChange, 
         </div>
 
         {analysisFailed && <p role="alert" className="text-sm text-rose-300">{t("error.analysis")}</p>}
+        {boom && (
+          <div role="status" className="bg-emerald-900/30 border border-emerald-700/50 rounded-lg p-3 text-emerald-300 text-sm">{t("boom.ready", { points: boom.points })}</div>
+        )}
         {/* Validation Warning */}
         {isComplete && !canConfirm && (
           <div className="bg-rose-900/30 border border-rose-700/50 rounded-lg p-3 text-rose-300 text-sm">{t("⚠️ Invalid arrangement! Top layer cannot be stronger than middle, and middle cannot be stronger than bottom.")}</div>

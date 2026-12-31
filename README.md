@@ -12,8 +12,10 @@ Ongdu is a 2-6 player card game where you arrange 9 cards into 3 layers of 3 car
 
 - **55 Card Deck**: Standard 52 cards + 3 Wildcards (Jokers)
 - **Layer Requirement**: No layer may be stronger than the one below it
-- **Four of a Kind**: Four cards of one rank, without wildcards, win 10 points from each opponent without a special hand. They need no arranging and are never a foul
-- **Three Wildcards**: Holding all three wildcards wins in the same way
+- **Special Hands**, from highest to lowest. The higher one wins its own points from each opponent, and none of them is ever a foul:
+  - **Three Wildcards**: Holding all three wildcards wins 10 points. No arranging needed
+  - **Four of a Kind**: Four cards of one rank, without wildcards, win 10 points. No arranging needed
+  - **Boom**: No wildcards, and every layer is a 9, three face cards, a same-suit J-Q-K or three of a kind. It wins the total of its layers' points, 3 to 15. The layers may be in any order
 - **Scoring**: Each layer you win pays 1, 3 or 5 points, depending on your winning hand; $1 per point
 - **Game End**: When any player goes bankrupt
 
@@ -102,6 +104,8 @@ Every level checks all 1,680 ways to split nine cards into three layers and drop
 - **Easy** takes the arrangement with the highest combined hand strength
 - **Medium** estimates the points each arrangement would win against 300 randomly sampled opponent hands, and takes the highest
 - **Hard** does the same with 500 samples, then allows for risk: more cautious when ahead on cash, bolder when behind
+
+When a hand can be played as a special hand, every level instead compares it with the ordinary arrangements by the points won minus the points lost against sampled opponents, so a small Boom is passed over when strong ordinary layers are worth more.
 
 Medium and Hard work from estimates, so the same hand can be played differently from one time to the next.
 
