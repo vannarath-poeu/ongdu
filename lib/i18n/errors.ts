@@ -20,8 +20,6 @@ export const errorMessages = {
   PHOTO_READ: msg('We couldn’t read this photo. Try a closer, sharper shot with every rank and suit visible.'),
   ANALYSIS_FAILED: msg('error.analysis'),
   HAND_SIZE: msg('error.handSize'),
-  FEEDBACK_UNAVAILABLE: msg('error.unavailable'),
-  FEEDBACK_FAILED: msg('Failed to submit feedback. Please try again.'),
 } satisfies Record<string, Message>;
 export type UIErrorCode = keyof typeof errorMessages;
 

@@ -3,25 +3,19 @@
 import LanguageSwitch from '@/components/LanguageSwitch';
 import { useLocale } from '@/lib/i18n/context';
 
-import { useState } from 'react';
-import { Player, RoundScore, PlayerArrangement, AIDifficulty } from '@/lib/types';
+import { Player, RoundScore, PlayerArrangement } from '@/lib/types';
 import { evaluateHand, checkBonuses, isFoul, rankResults } from '@/lib/game-logic';
 import Card from './Card';
-import FeedbackModal from './FeedbackModal';
 
 interface ScoreDisplayProps {
   players: Player[];
   roundScores: RoundScore[];
   onContinue: () => void;
   isGameOver: boolean;
-  currentRound: number;
-  aiDifficulty: AIDifficulty;
 }
 
-export default function ScoreDisplay({ players, roundScores, onContinue, isGameOver, currentRound, aiDifficulty }: ScoreDisplayProps) {
+export default function ScoreDisplay({ players, roundScores, onContinue, isGameOver }: ScoreDisplayProps) {
   const { t, handLabel, playerLabel, number } = useLocale();
-  const [showFeedbackModal, setShowFeedbackModal] = useState(false);
-  const humanPlayer = players.find(p => p.isHuman);
 
   const { scores: sortedScores, winnerIds } = rankResults(players, roundScores, isGameOver);
 
@@ -220,20 +214,6 @@ export default function ScoreDisplay({ players, roundScores, onContinue, isGameO
           })}
         </div>
 
-        {/* Flag My Hand Button */}
-        {humanPlayer && !isGameOver && (
-          <button
-            onClick={() => setShowFeedbackModal(true)}
-            className="
-              w-full py-3 rounded-xl mb-3
-              bg-slate-800 border border-amber-500/30
-              text-amber-400 font-medium
-              transition-all duration-200
-              hover:bg-slate-700 hover:border-amber-400/50
-            "
-          >{t("Flag My Hand (Report AI Issue)")}</button>
-        )}
-
         {/* Continue Button */}
         <button
           onClick={onContinue}
@@ -251,19 +231,6 @@ export default function ScoreDisplay({ players, roundScores, onContinue, isGameO
           {isGameOver ? t("Return to Lobby") : t("Next Round")}
         </button>
       </div>
-
-      {/* Feedback Modal */}
-      {humanPlayer && (
-        <FeedbackModal
-          isOpen={showFeedbackModal}
-          onClose={() => setShowFeedbackModal(false)}
-          humanPlayer={humanPlayer}
-          allPlayers={players}
-          roundScores={roundScores}
-          roundNumber={currentRound}
-          aiDifficulty={aiDifficulty}
-        />
-      )}
     </div>
   );
 }
