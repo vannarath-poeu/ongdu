@@ -42,8 +42,8 @@ export default function HandArrangement({ hand, onConfirm, onArrangementChange, 
   }, [arrangement, onArrangementChange]);
 
   const isComplete = isArrangementComplete(arrangement);
-  // Four of a kind and three wildcards win as dealt, so they can be confirmed
-  // without placing any cards.
+  // Single Color, three Jokers and four of a kind win as dealt, so they can be
+  // confirmed without placing any cards.
   const dealtSpecialHand = hand.length === 9 ? getDealtSpecialHand(hand) : null;
   const needsNoArranging = dealtSpecialHand !== null;
   // A Boom has to be built, but its layers may be in any order.
@@ -244,8 +244,10 @@ export default function HandArrangement({ hand, onConfirm, onArrangementChange, 
     <div className="flex flex-1 flex-col gap-1.5 pt-1.5">
       {/* A special hand is known from the deal, so this strip never appears mid-round. */}
       {needsNoArranging && (
-        <div role="status" className="rounded-lg border border-emerald-700/50 bg-emerald-900/30 px-2 text-center text-[13px] leading-[1.35] [:lang(km)_&]:leading-[1.55] text-emerald-300">{dealtSpecialHand.id === 'three-wildcards'
-          ? t("Three wildcards! This special hand needs no arranging. You can confirm now.")
+        <div role="status" className="rounded-lg border border-emerald-700/50 bg-emerald-900/30 px-2 text-center text-[13px] leading-[1.35] [:lang(km)_&]:leading-[1.55] text-emerald-300">{dealtSpecialHand.id === 'single-color'
+          ? t("Single Color! This special hand needs no arranging. You can confirm now.")
+          : dealtSpecialHand.id === 'three-wildcards'
+          ? t("Three Jokers! This special hand needs no arranging. You can confirm now.")
           : t("Four of a kind! This special hand needs no arranging. You can confirm now.")}</div>
       )}
 

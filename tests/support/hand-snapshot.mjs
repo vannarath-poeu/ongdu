@@ -9,7 +9,7 @@ const HEADER = `# What every three-card hand is worth today. Generated: do not e
 #
 # "strength" lines list the possible results from weakest to strongest.
 # The other lines cover all 26,235 hands, grouped by rank. "suited" means that all
-# the ordinary cards (two or more) share a suit. W is a wildcard.
+# the ordinary cards (two or more) share a suit. W is any of the three Jokers.
 `;
 
 export function allThreeCardHands() {

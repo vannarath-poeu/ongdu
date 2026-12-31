@@ -57,7 +57,7 @@ test('every nine-card hand has a legal arrangement', t => {
 });
 
 test('points between every two players, and over the whole table, sum to zero', t => {
-  const seen = { ordinary: 0, 'three-wildcards': 0, 'four-of-a-kind': 0, boom: 0, foul: 0 };
+  const seen = { ordinary: 0, 'single-color': 0, 'three-wildcards': 0, 'four-of-a-kind': 0, boom: 0, foul: 0 };
   forEachDeal(t, ({ hands, label }) => {
     // Most players arrange legally. Every third keeps the dealt order, which is often a foul.
     const players = hands.map((hand, i) => {

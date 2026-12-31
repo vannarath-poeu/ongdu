@@ -4,9 +4,8 @@ export { msg, translate, formatMessage } from './message';
 export type { Locale, Message, TranslationArgs, Params } from './message';
 
 export function formatCard(locale: Locale, card: Card): string {
-  if (card.isWild) return translate(locale, 'Wildcard');
-  const suit = card.suit === 'wild' ? translate(locale, 'Wildcard') : translate(locale, `suit.${card.suit}`);
-  return translate(locale, 'cardName', { rank: card.rank, suit });
+  const suit = translate(locale, `suit.${card.suit}`);
+  return card.isWild ? suit : translate(locale, 'cardName', { rank: card.rank, suit });
 }
 
 export function formatHand(locale: Locale, evaluation: HandEvaluation, cards: readonly (Card | null)[]): string {
@@ -40,5 +39,5 @@ export function formatNumber(locale: Locale, value: number, maximumFractionDigit
 }
 
 export const layerLabels = { top: 'Top', middle: 'Middle', bottom: 'Bottom' } as const;
-export const specialHandLabels = { 'three-wildcards': 'Three Wildcards', 'four-of-a-kind': 'Four of a Kind', boom: 'Boom' } as const;
+export const specialHandLabels = { 'single-color': 'Single Color', 'three-wildcards': 'Three Jokers', 'four-of-a-kind': 'Four of a Kind', boom: 'Boom' } as const;
 export const phaseLabels = { lobby: 'Players', dealing: 'Deal Cards', discard: 'Discard Phase', arrangement: 'Arrange', scoring: 'Results from this round', gameOver: 'Game Over!' } as const;

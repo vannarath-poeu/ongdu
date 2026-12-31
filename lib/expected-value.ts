@@ -46,14 +46,10 @@ export interface EVRankedArrangement {
 // Get remaining deck after removing player's cards
 export function getRemainingDeck(playerCards: Card[]): Card[] {
   const cardKey = (card: Card) => `${card.rank}-${card.suit}`;
-  const heldCards = new Set(playerCards.filter(c => !c.isWild).map(cardKey));
-  // Wildcards are interchangeable, so count them. Typed and scanned cards have
-  // IDs that do not say which of the deck's wildcards they are.
-  let wildcardsToRemove = playerCards.filter(c => c.isWild).length;
-
-  return createDeck().filter(card =>
-    card.isWild ? wildcardsToRemove-- <= 0 : !heldCards.has(cardKey(card))
-  );
+  // Not by ID: typed, picked and scanned cards have IDs of their own. For a Joker the
+  // key says which one it is, which decides who else can make Single Color.
+  const heldCards = new Set(playerCards.map(cardKey));
+  return createDeck().filter(card => !heldCards.has(cardKey(card)));
 }
 
 // Sample random opponent hands from remaining deck
@@ -389,8 +385,8 @@ export function rankSpecialHandLayouts(cards: Card[], numOpponents: number, samp
   return canBeSpecialHand(cards) ? rankByNetPoints([{ kept: cards }], numOpponents, sampleSize) : null;
 }
 
-// The same for ten cards, where the discard may leave a special hand. Four of a kind
-// and three wildcards are kept, unless a Boom is worth more.
+// The same for ten cards, where the discard may leave a special hand. Single
+// Color, three Jokers and four of a kind are kept, unless a Boom is worth more.
 export function rankSpecialHandDiscards(cards: Card[], numOpponents: number, sampleSize: number): EVRankedArrangement[] | null {
   const options = getDiscardOptions(cards);
   const special = options.filter(({ kept }) => canBeSpecialHand(kept));

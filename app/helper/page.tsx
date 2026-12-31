@@ -7,7 +7,8 @@ import { useLocale } from '@/lib/i18n/context';
 
 import { useRef, useState } from 'react';
 import Link from 'next/link';
-import type { Card as CardType, Suit, Rank } from '@/lib/types';
+import type { Card as CardType, Joker, Suit, Rank } from '@/lib/types';
+import { JOKERS } from '@/lib/game-logic';
 import type { EVRankedArrangement } from '@/lib/expected-value';
 import { useHelperAnalysis } from '@/lib/use-helper-analysis';
 import Card from '@/components/Card';
@@ -21,6 +22,9 @@ const suitColors: Record<Suit, string> = {
   hearts: 'text-rose-500 hover:bg-rose-500/20', diamonds: 'text-rose-500 hover:bg-rose-500/20',
   clubs: 'text-slate-300 hover:bg-slate-500/20', spades: 'text-slate-300 hover:bg-slate-500/20',
 };
+
+// Typed codes, explained in the hint below the input
+const JOKER_CODES: Record<string, Joker> = { RJ: 'red-joker', BJ: 'black-joker', RBJ: 'red-black-joker' };
 
 export default function HelperPage() {
   const { t, cardLabel, message } = useLocale();
@@ -40,18 +44,14 @@ export default function HelperPage() {
   const { analyze, cancel } = useHelperAnalysis();
 
   // Check if a card is already selected
-  const isCardSelected = (rank: Rank, suit: Suit): boolean => {
-    return selectedCards.some(c => c.rank === rank && c.suit === suit && !c.isWild);
+  const isCardSelected = (rank: CardType['rank'], suit: CardType['suit']): boolean => {
+    return selectedCards.some(c => c.rank === rank && c.suit === suit);
   };
-
-  // Count wildcards
-  const wildcardCount = selectedCards.filter(c => c.isWild).length;
 
   // Add a card to selection
   const addCard = (card: CardType) => {
     if (selectedCards.length >= 10) return;
-    if (!card.isWild && isCardSelected(card.rank as Rank, card.suit as Suit)) return;
-    if (card.isWild && wildcardCount >= 3) return;
+    if (isCardSelected(card.rank, card.suit)) return;
 
     setSelectedCards([...selectedCards, card]);
     setSelectedRank(null);
@@ -72,17 +72,7 @@ export default function HelperPage() {
     }
   };
 
-  // Add wildcard
-  const addWildcard = () => {
-    if (wildcardCount >= 3 || selectedCards.length >= 10) return;
-    const card: CardType = {
-      id: `wild-${wildcardCount + 1}-${Date.now()}`,
-      rank: 'WILD',
-      suit: 'wild',
-      isWild: true,
-    };
-    addCard(card);
-  };
+  const addJoker = (joker: Joker) => addCard({ id: joker, rank: 'WILD', suit: joker, isWild: true });
 
   // Remove a card
   const removeCard = (cardId: string) => {
@@ -117,18 +107,16 @@ export default function HelperPage() {
     const newCards: CardType[] = [];
 
     for (const token of tokens) {
-      const upperToken = token.toUpperCase();
-
-      // Check for wildcard
-      if (upperToken === 'W' || upperToken === 'WILD') {
-        if (wildcardCount + newCards.filter(c => c.isWild).length >= 3) {
-          setTextError(msg('Maximum 3 wildcards allowed'));
+      const joker = JOKER_CODES[token.toUpperCase()];
+      if (joker) {
+        if (isCardSelected('WILD', joker) || newCards.some(c => c.suit === joker)) {
+          setTextError(msg('duplicateJoker'));
           return;
         }
         newCards.push({
-          id: `wild-parse-${Date.now()}-${newCards.length}`,
+          id: joker,
           rank: 'WILD',
-          suit: 'wild',
+          suit: joker,
           isWild: true,
         });
         continue;
@@ -154,7 +142,7 @@ export default function HelperPage() {
       const suit = suitMap[suitChar];
 
       // Check for duplicates
-      if (isCardSelected(rank, suit) || newCards.some(c => c.rank === rank && c.suit === suit && !c.isWild)) {
+      if (isCardSelected(rank, suit) || newCards.some(c => c.rank === rank && c.suit === suit)) {
         setTextError(msg('duplicateCard', { card: `${rankStr}${suitChar}` }));
         return;
       }
@@ -272,7 +260,7 @@ export default function HelperPage() {
             </div>
           </div>
 
-          {/* Suit Selector + Wild + Add */}
+          {/* Suit Selector + Add */}
           <div className="grid grid-cols-4 gap-2 items-center">
             {SUITS.map(suit => (
               <button
@@ -294,27 +282,39 @@ export default function HelperPage() {
             ))}
 
             <button
-              onClick={addWildcard}
-              disabled={wildcardCount >= 3 || selectedCards.length >= 10}
-              className="w-full h-11 rounded-lg bg-amber-600/20 text-amber-400 text-xl border border-amber-500/30 hover:bg-amber-600/30 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
-              title={t("Add Wildcard")}
-            >
-              ★
-            </button>
-
-            <button
               onClick={addFromPicker}
               disabled={!selectedRank || !selectedSuit || selectedCards.length >= 10}
-              className="col-span-3 h-11 rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-500 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+              className="col-span-4 h-11 rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-500 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
             >{t("Add")}</button>
+          </div>
+
+          {/* Jokers: a tap adds one, and each can be added once */}
+          <div className="space-y-2">
+            <p id="helper-jokers" className="text-xs text-slate-500">{t("Add a Joker")}</p>
+            <div role="group" aria-labelledby="helper-jokers" className="grid grid-cols-3 gap-2">
+              {JOKERS.map(joker => (
+                <button
+                  key={joker}
+                  type="button"
+                  onClick={() => addJoker(joker)}
+                  disabled={isCardSelected('WILD', joker) || selectedCards.length >= 10}
+                  className="flex flex-col items-center gap-1 rounded-lg bg-slate-800 px-1 py-2 text-xs text-slate-300 hover:bg-slate-700 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                >
+                  <span aria-hidden="true"><Card card={{ id: joker, rank: 'WILD', suit: joker, isWild: true }} size="sm" /></span>
+                  {t(`suit.${joker}`)}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Text Input */}
           <div className="space-y-2 pt-2 border-t border-slate-700/50">
-            <label className="text-xs text-slate-500">{t("Or type cards (e.g., \"Jh Qd Ks W\")")}</label>
+            <label className="text-xs text-slate-500">{t("Or type cards (e.g., \"Jh Qd Ks RJ\")")}</label>
+            <p id="helper-joker-codes" className="text-xs text-slate-500">{t('jokerCodes')}</p>
             <div className="flex gap-2">
               <input
                 aria-label={t("Type cards")}
+                aria-describedby="helper-joker-codes"
                 type="text"
                 value={textInput}
                 onChange={(e) => setTextInput(e.target.value)}

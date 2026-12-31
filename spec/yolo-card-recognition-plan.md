@@ -12,7 +12,7 @@ Replace the photo scanner's face/corner heuristics, Tesseract rank OCR, and suit
 - Run recognition on the user's device. No hosted inference API, subscription, account, Python server, or photo upload is required.
 - Use Python only for reproducible model preparation and evaluation outside the Next.js runtime.
 - Do not create a training pipeline, assemble a training dataset, require a training GPU, or train YOLO26n for the first release. Export and evaluate the selected existing weights.
-- Preserve game rules, AI/EV behavior, card IDs, duplicate validation, and the maximum of three wildcards.
+- Preserve game rules, AI/EV behavior, card IDs, duplicate validation, and the maximum of three Jokers.
 - Use learned, fixed card classes rather than zero-shot/text/visual prompts. Better card accuracy must come from representative card-specific weights and evaluation, not just disabling open vocabulary.
 - Use a detection-only model: no text encoder, tokenizer, prompt embeddings, segmentation branch, or second recognition model in the preparation or inference pipeline.
 - Target single-photo recognition first. Continuous camera/video inference is outside this migration.
@@ -28,7 +28,7 @@ The selected card-trained weights already exist on Hugging Face. The repository 
 | B — deployable artifact | Exported selected checkpoint, pinned exporter/runtime versions, verified ONNX output signature, manifest, Python/ONNX parity report, browser WebGPU/WASM smoke check | Final decoder implementation and full model integration |
 | C — release | Held-out accuracy/correction report, named-device performance report, lifecycle/privacy checks, production asset and removal verification | Production release of the cleaned YOLO-only candidate |
 
-At Gate A, inspect and record the checkpoint's actual classes and box policy rather than inventing a new training specification. The model card describes 52 ordinary cards, so the initial release uses manual wildcard marking. At Gate B, record the output decoder/NMS settings, exact opset, package versions, and immutable asset version before implementing the final decoder. For Gate C, first pass model/UI acceptance on the candidate branch, then remove OCR there and rerun checks including removal verification; release only after that final pass. These are implementation decisions within the agreed scope, not additional user approval steps.
+At Gate A, inspect and record the checkpoint's actual classes and box policy rather than inventing a new training specification. The model card describes 52 ordinary cards, so the initial release uses manual Joker marking. At Gate B, record the output decoder/NMS settings, exact opset, package versions, and immutable asset version before implementing the final decoder. For Gate C, first pass model/UI acceptance on the candidate branch, then remove OCR there and rerun checks including removal verification; release only after that final pass. These are implementation decisions within the agreed scope, not additional user approval steps.
 
 If a gate cannot be met, record the specific missing artifact or failed benchmark and continue independent contract/UI/test work. Retain the existing production scanner until Gate C; development stubs or stock COCO inference must not be presented as card recognition. Do not silently switch architectures, introduce a training requirement, remove acceptance conditions, or declare the migration complete.
 
@@ -115,7 +115,7 @@ Make `manifest.json` the model boundary, checked by an explicit runtime validato
 - `preprocessVersion`: initially `letterbox-rgb-v1`, fixed batch-one NCHW `[1,3,640,640]`, explicit input dtype, RGB scaling, padding value, and resize/rounding rules. Optimized variants must specify their actual dtype rather than inheriting FP32 implicitly.
 - `decoderVersion`: one explicitly implemented parser for the inspected export, with output names, shape constraints, score semantics, coordinate units/box convention, and head/NMS mode. Do not infer a decoder solely from tensor dimensions or silently reinterpret an unknown schema.
 - `annotationTarget`: `corner-index` or `card-face`, selecting a tested physical-instance postprocessing policy.
-- `classes`: complete numeric class-ID to domain-rank/suit mapping for the inspected 52-class checkpoint. A future trained joker class may map to `WILD`/`wild` through a validated replacement manifest. Reject missing IDs, invalid ranks/suits, or a class count that disagrees with model metadata/output semantics. Unknown is a review state, not an initial learned class.
+- `classes`: complete numeric class-ID to domain-rank/suit mapping for the inspected 52-class checkpoint. A future trained joker class may map to `WILD` and one of the Joker suits (`red-joker`, `black-joker`, `red-black-joker`) through a validated replacement manifest. Reject missing IDs, invalid ranks/suits, or a class count that disagrees with model metadata/output semantics. Unknown is a review state, not an initial learned class.
 - `assets`: required FP32 model and optional optimized variants, each with URL, exact byte length, SHA-256, input/output contract, and supported execution providers.
 - `postprocess`: candidate/trusted thresholds, duplicate/conflict rules version, candidate limits and optional tile settings. Keep application safety caps separate so a manifest cannot enable unlimited passes or allocations.
 
@@ -175,7 +175,7 @@ An already-aborted request must reject before decode, download, or worker startu
 
 ### Phase 4 — card identity, uncertainty, and physical instances
 
-- Map the pretrained model's 52 explicit class IDs to `Rank`/`Suit`. Keep wildcard marking/addition manual for the initial model. A future validated joker-capable replacement can map its learned joker class to `WILD`/`wild` without changing the domain type.
+- Map the pretrained model's 52 explicit class IDs to `Rank`/`Suit`. Keep Joker marking/addition manual for the initial model. A future validated joker-capable replacement can map its learned joker class to `WILD` and one of the Joker suits (`red-joker`, `black-joker`, `red-black-joker`) without changing the domain type.
 - Use separate candidate-retention and trusted-label thresholds tuned on development data. A score is not calibrated probability. Wrong confident identities are more harmful than an editable unknown.
 - Keep low-confidence/unknown regions available for review instead of silently assigning a plausible identity. A blank rank/suit must remain `uncertain` and fail hand validation until completed.
 - A fixed-class detector cannot promise to localize every unknown object: detections below the retention threshold may be absent entirely. Keep manual add available, and measure misses. Do not fabricate an unknown box where the model produced none. Complete but uncertain labels can remain editable suggestions; final hand confirmation is the user's review step, while missing fields and duplicate ordinary identities remain blocking validation errors.
@@ -185,7 +185,7 @@ An already-aborted request must reject before decode, download, or worker startu
 - Test opposite corners, two distinct overlapping cards, erroneous same-label predictions on different cards, and multiple jokers with ground-truth physical IDs. Same-identity corner pairs left unmerged count as extra instances in automatic-recognition metrics; exclude/remove controls are recovery UX, not evidence that deduplication succeeded.
 - Do not fill hidden identities from deck composition, assume exactly nine detected cards, or discard candidates merely to reach nine/ten. Support up to the existing 55-candidate review limit; a limit hit must be visible rather than silently truncating the scene.
 - Keep raw detector capacity separate from that review limit. A 55-card scene can contain 110 exposed indices before tile duplicates. Record a sufficient raw top-K/candidate limit, consolidate same-instance evidence first, then enforce the 55-review-item cap with a visible truncation/retake message. Bound all intermediate candidates and tile passes to prevent unbounded CPU/memory work.
-- Keep deterministic visual ordering for overlays/review. Preserve existing selection and legal-hand validation: exactly 9 or 10 selected cards, no duplicate ordinary cards, maximum three wildcards, unique generated domain IDs.
+- Keep deterministic visual ordering for overlays/review. Preserve existing selection and legal-hand validation: exactly 9 or 10 selected cards, no duplicate ordinary cards, maximum three Jokers, unique generated domain IDs.
 - Correcting one field must not make an incomplete card appear fully trusted. Validate rank and suit completeness when clearing uncertainty.
 
 **Exit:** duplicate physical detections and identity conflicts are handled conservatively without bypassing the existing game input checks.
@@ -226,7 +226,7 @@ The following are proposed engineering targets, not measurements or promises. Us
 | Confident identity precision | At least 99% among accepted trusted identities; publish numerator/denominator and uncertainty coverage to prevent achieving this by rejecting nearly everything |
 | Difficult/hidden identities | No requirement to infer invisible information; incorrect/ambiguous results stay reviewable and limits are documented |
 | Negative images | No trusted cards in the initial negative corpus; report false candidates separately |
-| Wildcards | Initial checkpoint has no verified joker class: preserve and test manual wildcard addition/correction; document that automatic joker recognition is unsupported |
+| Jokers | Initial checkpoint has no verified joker class: preserve and test manual Joker addition/correction; document that automatic joker recognition is unsupported |
 | Warm scan latency | Initial target p95 ≤3 seconds WebGPU and ≤10 seconds WASM for a typical hand, including chosen extra passes, on named representative devices |
 | Download | Initial target ≤15 MB compressed for required detector weights and ≤30 MB total initial recognition assets, excluding optional variants; measure actual transfer and initialization |
 | Replacement compatibility | Same-contract alternate artifact/manifest fixtures validate model swapping and reject mismatches; no newly trained weights are required to test the boundary |
@@ -239,7 +239,7 @@ Metric definitions:
 - **Exact-hand correctness:** on fully readable 9/10-card ordinary hands, compare the complete predicted identity multiset and physical count before any user edits. Ordering is irrelevant; misses, extras, unknown/blank identities, unmerged corners, and wrong labels all make that image incorrect. Do not score only trusted predictions while ignoring extra review candidates.
 - **Trusted precision and coverage:** match predictions to ground-truth physical instances; measure correct trusted identities divided by all trusted predictions, counting unmatched/duplicate trusted boxes as incorrect. Also report trusted correct instances divided by all readable instances. Exact-hand gates still apply, so abstaining on nearly everything cannot pass.
 - **Correction burden:** report per-image minimum card-level additions, identity edits (rank/suit together count as one edit), and removals/exclusions needed to reach the labeled hand. Count unknowns as needing edits and duplicate corners as needing removals. Report the three counts separately and their sum for both OCR and YOLO.
-- **Joker/unknown cohorts:** report separately; a 52-class release intentionally needs manual joker entry and cannot claim fully automatic wildcard-hand accuracy. Hidden identities are excluded from readable-identity accuracy but visible-card counting errors are reported. For >10-card photos, evaluate all readable physical cards and the select-9/10 UX separately.
+- **Joker/unknown cohorts:** report separately; a 52-class release intentionally needs manual joker entry and cannot claim fully automatic Joker-hand accuracy. Hidden identities are excluded from readable-identity accuracy but visible-card counting errors are reported. For >10-card photos, evaluate all readable physical cards and the select-9/10 UX separately.
 - **Latency/download:** report cold download/init and warm decode-to-review separately, with at least 30 timed warm scans per named representative device/provider. Download budgets include all required recognition JS/module/WASM/manifest/weight bytes; report both actual transfer and uncompressed sizes. Any optimized-first download followed by FP32 fallback must be included in a separate worst-case total. Memory reports include decode, tensors, and model/session allocations where observable.
 
 A 100-image held-out corpus is enough for an initial decision, not a production-wide statistical guarantee. Report per-deck and per-condition sample counts, errors, and error intervals where practical. Test-set labels must never be used to choose thresholds, annotation policies, or training settings; if inspected failures drive retraining, retain them as regression fixtures and obtain a fresh independent test set for the next final evaluation.
@@ -247,7 +247,7 @@ A 100-image held-out corpus is enough for an initial decision, not a production-
 Automated checks:
 
 - Keep Node's built-in runner; no broad test framework migration is required.
-- Pure tests cover class mapping, manifests, letterbox/inverse transforms, tile boundaries, EXIF orientation transforms, clipping, malformed outputs, output-layout validation, conflicting labels, duplicate suppression, uncertainty, card counts, wildcards, and IDs.
+- Pure tests cover class mapping, manifests, letterbox/inverse transforms, tile boundaries, EXIF orientation transforms, clipping, malformed outputs, output-layout validation, conflicting labels, duplicate suppression, uncertainty, card counts, Jokers, and IDs.
 - Worker/client tests cover initialization failure, download abort, in-flight abort, worker/message errors, newer-photo supersession, Strict Mode cleanup, timeout, GPU-to-WASM fallback, and session disposal. Use controlled worker/runtime doubles for these lifecycle tests.
 - Model-contract tests use controlled artifact/manifest fixtures to cover same-schema replacement without new training, changed class order with matching mapping, mismatched mapping/weights, unsupported decoder/schema, incompatible annotation policy, partial publication, and cached old assets after an active-version switch.
 - Model integration tests use pinned assets and a small labeled fixture subset; verify Python/ONNX/browser semantic parity with tolerances. Keep network downloads outside ordinary unit tests and fail a required model check clearly if assets are missing, rather than silently skipping it.
@@ -259,7 +259,7 @@ Manual browser checks on a production build:
 - Desktop Chrome/Edge with actual WebGPU; a forced WASM path; current iPhone Safari and Android Chrome on real named devices. Record OS/browser versions and provider used, without assuming that browser branding guarantees GPU availability.
 - Camera permission granted/denied/unavailable; uploaded JPEG/PNG, unsupported images, EXIF rotation, very large photos; bright/dark tables, clutter, blur, glare, portrait/landscape, overlap, and 9/10/>10-card photos.
 - Cold asset load, cached repeat scan, network failure mid-download, missing/corrupt model, storage restrictions, GPU loss, and cancellation during each stage. Cached-model testing does not establish a fully offline app.
-- Correct unknown/conflicting cards, select/exclude extras, add missed cards, mark wildcards, confirm, analyze nine cards, analyze ten with discard, edit the result, and start over.
+- Correct unknown/conflicting cards, select/exclude extras, add missed cards, mark Jokers, confirm, analyze nine cards, analyze ten with discard, edit the result, and start over.
 - Confirm main `/` gameplay still works for two and six players, including the rotating ten-card discard and round continuation. Feedback behavior remains unchanged.
 
 Required commands for each implementation change:

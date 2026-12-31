@@ -10,23 +10,24 @@ Ongdu is a 2-6 player card game where you arrange 9 cards into 3 layers of 3 car
 
 ### Key Rules
 
-- **55 Card Deck**: Standard 52 cards + 3 Wildcards (Jokers)
+- **55 Card Deck**: Standard 52 cards + 3 different Jokers: Red, Black, and Red & Black. In a layer all three are the same: each can stand for any card
 - **Layer Requirement**: No layer may be stronger than the one below it. Breaking this is a foul, which costs 10 points to each opponent
 - **Special Hands**, from highest to lowest. The higher one wins its own points from each opponent, and none of them is ever a foul:
-  - **Three Wildcards**: Holding all three wildcards wins 10 points. No arranging needed
-  - **Four of a Kind**: Four cards of one rank, without wildcards, win 10 points. No arranging needed
-  - **Boom**: No wildcards, and every layer is a 9, three face cards, a same-suit J-Q-K or three of a kind. It wins the total of its layers' points, 3 to 15. The layers may be in any order
+  - **Single Color**: All 9 cards red, or all 9 black, wins 10 points. The Red Joker is red, the Black Joker is black, and the Red & Black Joker counts as either. No arranging needed. Nothing beats it, and two of them draw
+  - **Three Jokers**: Holding all three Jokers wins 10 points. No arranging needed
+  - **Four of a Kind**: Four cards of one rank, without Jokers, win 10 points. No arranging needed
+  - **Boom**: No Jokers, and every layer is a 9, three face cards, a same-suit J-Q-K or three of a kind. It wins the total of its layers' points, 3 to 15. The layers may be in any order
 - **Scoring**: Each layer you win pays 1, 3 or 5 points, depending on your winning hand; $1 per point
 - **Game End**: When any player goes bankrupt
 
 ## 🃏 Hand Rankings (Strongest to Weakest)
 
-1. **Three of a Kind (Pure)** - No wildcards; 5 points
-2. **Straight Flush J-Q-K** - Same suit, no wildcards; 5 points
-3. **Three of a Kind (Wild)** - With one or two wildcards; 5 points
-4. **Straight Flush J-Q-K (Wild)** - One wildcard and two different face cards of one suit; 5 points
+1. **Three of a Kind (Pure)** - No Jokers; 5 points
+2. **Straight Flush J-Q-K** - Same suit, no Jokers; 5 points
+3. **Three of a Kind (with Joker)** - With one or two Jokers; 5 points
+4. **Straight Flush J-Q-K (with Joker)** - One Joker and two different face cards of one suit; 5 points
 5. **Three Face Cards** - Any other J, Q, K combination; 3 points
-6. **Sum Modulo 10** - Last digit of the total: 9 is best, 0 is worst, and any sum with a wildcard is 9; 1 point, or 3 if all one suit
+6. **Sum Modulo 10** - Last digit of the total: 9 is best, 0 is worst, and any sum with a Joker is 9; 1 point, or 3 if all one suit
 
 ## 🚀 Getting Started
 
@@ -133,7 +134,7 @@ Uploads are resized locally to at most 1,600 pixels on their longest edge before
 The model recognizes 52 ordinary card identities from visible corners. Matching
 rank-and-suit detections are merged into one card for Ongdu's single deck, using
 the strongest corner as the preview. Conflicting readings stay flagged for review.
-Use a sharp photo with every rank and suit visible. Add wildcards manually.
+Use a sharp photo with every rank and suit visible. Add Jokers manually.
 This remains an experimental model; independent hand accuracy and named mobile
 device performance are not yet established.
 
@@ -142,8 +143,9 @@ or exclude it. Uncertain cards are marked **Check**; the original photo and
 numbered regions are available under **Compare with your photo**. Photos may
 contain more than ten cards. Add missed cards or remove false detections as needed.
 **Find my best arrangement** confirms the hand and immediately starts analysis.
-It requires 9 or 10 selected cards, rejects duplicate ordinary cards, and allows
-up to three wildcards.
+It requires 9 or 10 selected cards, rejects duplicate cards, and allows
+each of the three Jokers once. When typing cards, `RJ`, `BJ` and `RBJ` are the Red,
+Black, and Red & Black Joker.
 
 Arrangement analysis runs in a cancellable Web Worker. The result emphasizes the
 top, middle, and bottom layers, and the recommended discard for a ten-card hand.
@@ -208,7 +210,7 @@ Open `/helper` to use the default scanner, the frozen epoch-30 YOLO26 model. Tra
 
 The epoch-30 FP32 model is checked in under `public/models/card-recognition/yolo26n-epoch30-2c3a1772-single-deck-v1/`, with its manifest, checkpoint hash, export parity evidence, source notices and license. `npm run model:prepare-runtime` copies ONNX Runtime Web 1.23.2 modules/WASM from installed npm dependencies and checks model bytes; `npm run dev` and `npm run build` run this local step automatically. No model download, export or training runs during builds.
 
-This is an experimental integration: it is the default scanner, but it has not passed its acceptance checks. The model detects card corners. Because Ongdu uses one ordinary deck, repeated rank-and-suit detections are merged into one review card, keeping the strongest corner and its preview/overlay. Different ranks or suits remain separate; conflicting overlapping identities stay uncertain. Manual wildcards remain independently editable. Review every card and add jokers manually. Independent 9/10-card accuracy and named mobile-device/browser benchmarks remain pending. A new trained checkpoint needs a separate immutable export and manifest update; future training does not automatically replace the loaded epoch-30 model.
+This is an experimental integration: it is the default scanner, but it has not passed its acceptance checks. The model detects card corners. Because Ongdu uses one ordinary deck, repeated rank-and-suit detections are merged into one review card, keeping the strongest corner and its preview/overlay. Different ranks or suits remain separate; conflicting overlapping identities stay uncertain. Manual Jokers remain independently editable. Review every card and add Jokers manually. Independent 9/10-card accuracy and named mobile-device/browser benchmarks remain pending. A new trained checkpoint needs a separate immutable export and manifest update; future training does not automatically replace the loaded epoch-30 model.
 
 Run `npm run test:yolo26` for decoder/worker lifecycle checks, plus the existing card-contract, recognition, helper-worker and localization tests.
 

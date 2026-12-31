@@ -5,7 +5,8 @@ import { errorMessages, type UIErrorCode } from '@/lib/i18n/errors';
 import { useLocale } from '@/lib/i18n/context';
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import type { Card as CardType, Rank, Suit } from '@/lib/types';
+import type { Card as CardType, Joker, Rank, Suit } from '@/lib/types';
+import { JOKERS } from '@/lib/game-logic';
 import Card from '@/components/Card';
 import { detectedCardsToHand, SCAN_RANKS, validateDetectedCardsMessage, type DetectedCard } from '@/lib/card-recognition';
 
@@ -77,10 +78,17 @@ export default function CardPhotoRecognition({ source, onUseCards, onImageError,
     setCards(current => current?.map((card, i) => i === index ? {
       ...card, ...change,
       uncertain: change.rank !== undefined || change.suit !== undefined
-        ? !((change.rank ?? card.rank) === 'WILD' || ((change.rank ?? card.rank) && (change.suit ?? card.suit)))
+        ? !((change.rank ?? card.rank) && (change.suit ?? card.suit))
         : card.uncertain,
     } : card) ?? null);
   };
+  // A Joker is chosen as a rank and needs no suit. Its suit says which Joker it is.
+  const updateRank = (index: number, value: string) => {
+    const wasJoker = cards?.[index].rank === 'WILD';
+    if (JOKERS.includes(value as Joker)) updateCard(index, { rank: 'WILD', suit: value as Joker });
+    else updateCard(index, { rank: value as Rank | '', ...(wasJoker && { suit: '' }) });
+  };
+  const isJokerUsed = (joker: Joker) => !!cards?.some((card, i) => i !== editing && card.included !== false && card.suit === joker);
   const selectedCards = cards?.filter(card => card.included !== false) ?? [];
   const validation = cards ? validateDetectedCardsMessage(selectedCards) : null;
   const uncertainCount = selectedCards.filter(card => card.uncertain).length;
@@ -119,8 +127,7 @@ export default function CardPhotoRecognition({ source, onUseCards, onImageError,
           </div>
           <div className="grid grid-cols-4 min-[400px]:grid-cols-5 gap-x-2 gap-y-4">
             {cards.map((card, index) => {
-              const complete = card.rank && (card.rank === 'WILD' || card.suit);
-              const display: CardType | null = complete ? { id: `review-${index}`, rank: card.rank as Rank | 'WILD', suit: card.rank === 'WILD' ? 'wild' : card.suit as Suit, isWild: card.rank === 'WILD' } : null;
+              const display: CardType | null = card.rank && card.suit ? { id: `review-${index}`, rank: card.rank, suit: card.suit, isWild: card.rank === 'WILD' } : null;
               return (
                 <div key={index} className={`flex flex-col items-center gap-2 ${card.included === false ? 'opacity-45' : ''}`}>
                   <button type="button" onClick={() => setEditing(editing === index ? null : index)} aria-label={t('editCard', { count: index + 1 }) + (display ? `: ${cardLabel(display)}` : '')} aria-expanded={editing === index}
@@ -141,8 +148,8 @@ export default function CardPhotoRecognition({ source, onUseCards, onImageError,
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {editedCard.preview && <img src={editedCard.preview} alt={t('photoDetail', { count: editing + 1 })} className="h-20 w-16 rounded object-contain bg-black" />}
                 <div className="grid flex-1 gap-2">
-                  <select aria-label={t('rankForCard', { count: editing + 1 })} value={editedCard.rank} onChange={event => updateCard(editing, { rank: event.target.value as Rank | 'WILD' | '' })} className="w-full rounded-lg bg-slate-900 p-2.5 text-sm text-white">
-                    <option value="">{t("Choose rank")}</option>{SCAN_RANKS.map(rank => <option key={rank} value={rank}>{rank}</option>)}<option value="WILD">{t("Wildcard")}</option>
+                  <select aria-label={t('rankForCard', { count: editing + 1 })} value={editedCard.rank === 'WILD' ? editedCard.suit : editedCard.rank} onChange={event => updateRank(editing, event.target.value)} className="w-full rounded-lg bg-slate-900 p-2.5 text-sm text-white">
+                    <option value="">{t("Choose rank")}</option>{SCAN_RANKS.map(rank => <option key={rank} value={rank}>{rank}</option>)}{JOKERS.map(joker => <option key={joker} value={joker} disabled={isJokerUsed(joker)}>{t(`suit.${joker}`)}</option>)}
                   </select>
                   <select aria-label={t('suitForCard', { count: editing + 1 })} disabled={editedCard.rank === 'WILD'} value={editedCard.rank === 'WILD' ? '' : editedCard.suit} onChange={event => updateCard(editing, { suit: event.target.value as Suit | '' })} className="w-full rounded-lg bg-slate-900 p-2.5 text-sm text-white disabled:opacity-40">
                     <option value="">{editedCard.rank === 'WILD' ? t("No suit needed") : t("Choose suit")}</option><option value="hearts">{t("♥ Hearts")}</option><option value="diamonds">{t("♦ Diamonds")}</option><option value="clubs">{t("♣ Clubs")}</option><option value="spades">{t("♠ Spades")}</option>

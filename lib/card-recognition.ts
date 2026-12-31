@@ -1,11 +1,11 @@
 import { msg, formatMessage, type Message } from './i18n/message.ts';
-import type { Card, Rank, Suit } from './types.ts';
+import type { Card, Joker, Rank, Suit } from './types.ts';
 import { recognizeCardCorners } from './card-corner-recognition.ts';
 
 export interface CardRegion { x: number; y: number; width: number; height: number }
 export interface DetectedCard {
   rank: Rank | 'WILD' | '';
-  suit: Suit | '';
+  suit: Suit | Joker | ''; // The Joker when the rank is WILD
   preview: string;
   uncertain: boolean;
   included?: boolean;
@@ -60,17 +60,15 @@ export function findCardRegions(pixels: Uint8ClampedArray, width: number, height
 export function validateDetectedCardsMessage(cards: Pick<DetectedCard, 'rank' | 'suit'>[]): Message | null {
   if (cards.length !== 9 && cards.length !== 10) return msg('Review exactly 9 or 10 cards before using this hand.');
   const seen = new Set<string>();
-  let wilds = 0;
   for (const card of cards) {
-    if (card.rank === 'WILD') {
-      if (++wilds > 3) return msg('Maximum 3 wildcards allowed.');
-      continue;
-    }
-    if (!card.rank || !SCAN_RANKS.includes(card.rank) || !['hearts', 'diamonds', 'clubs', 'spades'].includes(card.suit)) {
-      return msg('Choose a rank and suit for every card.');
-    }
+    const isJoker = card.rank === 'WILD' && ['red-joker', 'black-joker', 'red-black-joker'].includes(card.suit);
+    const isOrdinary = SCAN_RANKS.includes(card.rank as Rank) && ['hearts', 'diamonds', 'clubs', 'spades'].includes(card.suit);
+    if (!isJoker && !isOrdinary) return msg('Choose a rank and suit for every card.');
     const key = `${card.rank}-${card.suit}`;
-    if (seen.has(key)) return msg('duplicateCard', { card: `${card.rank}${({ hearts: '♥', diamonds: '♦', clubs: '♣', spades: '♠', '': '' } as const)[card.suit]}` });
+    if (seen.has(key)) {
+      return isJoker ? msg('duplicateJoker')
+        : msg('duplicateCard', { card: `${card.rank}${{ hearts: '♥', diamonds: '♦', clubs: '♣', spades: '♠' }[card.suit as Suit]}` });
+    }
     seen.add(key);
   }
   return null;
@@ -88,7 +86,7 @@ export function detectedCardsToHand(cards: DetectedCard[]): Card[] {
   return cards.map((card, index) => ({
     id: `scan-${crypto.randomUUID()}-${index}`,
     rank: card.rank as Rank | 'WILD',
-    suit: card.rank === 'WILD' ? 'wild' : card.suit as Suit,
+    suit: card.suit as Suit | Joker,
     isWild: card.rank === 'WILD',
   }));
 }

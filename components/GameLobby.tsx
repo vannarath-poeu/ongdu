@@ -1,11 +1,13 @@
 'use client';
 
+import Card from '@/components/Card';
 import LanguageSwitch from '@/components/LanguageSwitch';
 import { useLocale } from '@/lib/i18n/context';
 
 import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { AIDifficulty } from '@/lib/types';
+import { createDeck } from '@/lib/game-logic';
 import { GAME_LENGTH_OPTIONS, getStartingCash, type GameLength } from '@/lib/game-setup';
 
 interface GameLobbyProps {
@@ -18,6 +20,8 @@ const DIFFICULTY_OPTIONS = [
   { value: 'hard', label: 'Hard', description: 'Tournament-level AI that adapts to game state' },
 ] as const;
 
+const JOKER_CARDS = createDeck().filter(card => card.isWild);
+
 function RuleItem({ marker = '•', children }: { marker?: string; children: ReactNode }) {
   return (
     <li className="flex gap-2">
@@ -27,7 +31,7 @@ function RuleItem({ marker = '•', children }: { marker?: string; children: Rea
   );
 }
 
-// Example cards in the rules, such as '★ Q♥ K♥'. ★ is a wildcard, as on the cards.
+// Example cards in the rules, such as '★ Q♥ K♥'. ★ is any Joker, as on the cards.
 function ExampleCards({ cards }: { cards: string }) {
   return (
     <span className="whitespace-nowrap font-semibold">
@@ -43,7 +47,7 @@ function SpecialHandTitle({ name, points }: { name: string; points: string }) {
 }
 
 export default function GameLobby({ onStartGame }: GameLobbyProps) {
-  const { t, number } = useLocale();
+  const { t, cardLabel, number } = useLocale();
   const [playerCount, setPlayerCount] = useState(4);
   const [gameLength, setGameLength] = useState<GameLength>('standard');
   const startingCash = getStartingCash(playerCount, gameLength);
@@ -270,9 +274,18 @@ export default function GameLobby({ onStartGame }: GameLobbyProps) {
                 <p className="mt-1 text-slate-300 text-sm"><ExampleCards cards="8♠ 7♥ K♦" /> = 25 → <strong>5</strong></p>
               </section>
 
-              {/* Wildcards */}
+              {/* Jokers */}
               <section>
                 <h3 className="text-emerald-400 font-semibold mb-2">{t("help.wilds")}</h3>
+                <ul className="mb-2 grid grid-cols-3 gap-2 text-center text-sm text-slate-300">
+                  {JOKER_CARDS.map(card => (
+                    <li key={card.id} className="flex flex-col items-center gap-1">
+                      <span aria-hidden="true"><Card card={card} size="sm" /></span>
+                      {cardLabel(card)}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mb-2 text-slate-300 text-sm">{t("help.wilds.intro")}</p>
                 <ul className="text-slate-300 text-sm space-y-1.5">
                   <RuleItem><ExampleCards cards="★ 7♠ 7♥" /> {t("help.wilds.pair")}</RuleItem>
                   <RuleItem><ExampleCards cards="★ Q♥ K♥" /> {t("help.wilds.flush")}</RuleItem>
@@ -296,8 +309,18 @@ export default function GameLobby({ onStartGame }: GameLobbyProps) {
                 <h3 className="text-emerald-400 font-semibold mb-2">{t("help.special")}</h3>
                 <p className="mb-2 text-slate-300 text-sm">{t("help.special.intro")}</p>
                 <ol className="space-y-2 text-sm text-slate-300">
+                  <li className="space-y-1.5 rounded-lg bg-slate-800/50 p-3">
+                    <SpecialHandTitle name={t("Single Color")} points={t("help.pts", { points: 10 })} />
+                    <p>{t("help.special.singleColor")}</p>
+                    <ul className="space-y-1.5">
+                      <RuleItem>{t("help.special.singleColor.red")}</RuleItem>
+                      <RuleItem>{t("help.special.singleColor.black")}</RuleItem>
+                    </ul>
+                    <p>{t("help.special.singleColor.either")}</p>
+                    <p>{t("help.special.noArranging")} {t("help.special.singleColor.best")}</p>
+                  </li>
                   <li className="rounded-lg bg-slate-800/50 p-3">
-                    <SpecialHandTitle name={t("Three Wildcards")} points={t("help.pts", { points: 10 })} />
+                    <SpecialHandTitle name={t("Three Jokers")} points={t("help.pts", { points: 10 })} />
                     <ExampleCards cards="★ ★ ★" /> {t("help.special.noArranging")}
                   </li>
                   <li className="rounded-lg bg-slate-800/50 p-3">
