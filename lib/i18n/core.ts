@@ -1,4 +1,4 @@
-import { HandType, type Card, type HandEvaluation, type Player } from '../types';
+import { HandType, type Card, type HandEvaluation, type Player, type Suit } from '../types';
 import { translate, type Locale } from './message';
 export { msg, translate, formatMessage } from './message';
 export type { Locale, Message, TranslationArgs, Params } from './message';
@@ -27,6 +27,24 @@ export function formatHand(locale: Locale, evaluation: HandEvaluation, cards: re
   }
 }
 
+export const suitSymbols: Record<Suit, string> = { hearts: '♥', diamonds: '♦', clubs: '♣', spades: '♠' };
+
+// Fits under three small cards: "8-8-8", "J-Q-K ♥", "3 faces", "Sum 9 ♠".
+export function formatShortHand(locale: Locale, evaluation: HandEvaluation, cards: readonly Card[]): string {
+  const ordinary = cards.find(card => !card.isWild);
+  if (!ordinary) return translate(locale, 'hand.short.threeJokers');
+  // The extra character asks phones for a plain symbol instead of a color emoji.
+  const suit = `${suitSymbols[ordinary.suit as Suit]}\uFE0E`;
+  switch (evaluation.type) {
+    case HandType.THREE_OF_KIND_PURE:
+    case HandType.THREE_OF_KIND_WILD: return Array(3).fill(ordinary.rank).join('-');
+    case HandType.STRAIGHT_FLUSH_JQK:
+    case HandType.STRAIGHT_FLUSH_JQK_WILD: return `J-Q-K ${suit}`;
+    case HandType.THREE_FACE_CARDS: return translate(locale, 'hand.short.faces');
+    default: return translate(locale, 'hand.short.sum', { value: evaluation.value }) + (evaluation.isSameSuit ? ` ${suit}` : '');
+  }
+}
+
 const playerNames = ['Dragon', 'Phoenix', 'Tiger', 'Turtle', 'Serpent'] as const;
 export function formatPlayer(locale: Locale, player: Pick<Player, 'id' | 'name' | 'isHuman'>): string {
   if (player.id === 'human') return translate(locale, 'You');
@@ -36,6 +54,26 @@ export function formatPlayer(locale: Locale, player: Pick<Player, 'id' | 'name' 
 
 export function formatNumber(locale: Locale, value: number, maximumFractionDigits = 0): string {
   return new Intl.NumberFormat(locale === 'km' ? 'km-KH' : 'en-US', { numberingSystem: 'latn', maximumFractionDigits }).format(value);
+}
+
+// "−$11", not "$-11"
+export function formatMoney(locale: Locale, value: number): string {
+  return `${value < 0 ? '−' : ''}$${formatNumber(locale, Math.abs(value))}`;
+}
+
+export function formatSigned(locale: Locale, value: number): string {
+  return (value > 0 ? '+' : value < 0 ? '−' : '') + formatNumber(locale, Math.abs(value));
+}
+
+export function formatPlace(locale: Locale, place: number): string {
+  const ending = ['st', 'nd', 'rd'][place - 1] ?? 'th'; // At most six players
+  return translate(locale, 'place', { place: locale === 'en' ? `${place}${ending}` : place });
+}
+
+// "Dragon, Tiger and Turtle". Not Intl.ListFormat, which has no Khmer in some browsers.
+export function formatList(locale: Locale, items: string[]): string {
+  if (items.length < 2) return items.join('');
+  return `${items.slice(0, -1).join(', ')} ${translate(locale, 'and')} ${items[items.length - 1]}`;
 }
 
 export const layerLabels = { top: 'Top', middle: 'Middle', bottom: 'Bottom' } as const;
