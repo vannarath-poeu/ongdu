@@ -193,32 +193,29 @@ export default function HandArrangement({ hand, onConfirm, onArrangementChange, 
     const evaluation = getLayerEvaluation(layerData);
 
     return (
-      <div className="space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-slate-400 uppercase tracking-wider">
-              {label}
-            </span>
-            <span className="text-xs text-slate-600">({hint})</span>
-          </div>
+      <div className="flex h-(--card-h) items-center gap-2">
+        <div className="min-w-0 flex-1 arrange-text">
+          <p className="font-medium text-slate-300">
+            {label} <span className="font-normal text-slate-500">({hint})</span>
+          </p>
           {evaluation && (
-            <span className={`text-xs font-medium px-2 py-0.5 rounded ${
-              layer === 'bottom' ? 'bg-emerald-900/50 text-emerald-400' :
-              layer === 'middle' ? 'bg-blue-900/50 text-blue-400' :
-              'bg-slate-700/50 text-slate-400'
+            <p className={`font-medium ${
+              layer === 'bottom' ? 'text-emerald-400' :
+              layer === 'middle' ? 'text-blue-400' :
+              'text-slate-400'
             }`}>
               {handLabel(evaluation, layerData.cards)}
-            </span>
+            </p>
           )}
         </div>
-        <div className="flex gap-2 justify-center">
+        <div className="flex shrink-0 gap-1.5">
           {layerData.cards.map((card, idx) => (
             <Card
               key={`${layer}-${idx}`}
               card={card}
               onClick={() => handleSlotClick(layer, idx)}
               isSelected={selectedSlot?.layer === layer && selectedSlot?.index === idx}
-              size="lg"
+              size="fit"
             />
           ))}
         </div>
@@ -226,17 +223,54 @@ export default function HandArrangement({ hand, onConfirm, onArrangementChange, 
     );
   };
 
+  // Each card keeps its place in the hand, so the others stay put when it is played.
+  const renderUnplacedRow = (cards: CardType[]) => (
+    <div className="flex h-(--card-h) justify-center gap-1.5">
+      {cards.map(card => unplacedCards.some(c => c.id === card.id) ? (
+        <Card
+          key={card.id}
+          card={card}
+          onClick={() => handleCardClick(card)}
+          isSelected={selectedCard?.id === card.id}
+          size="fit"
+        />
+      ) : (
+        <div key={card.id} className="w-(--card-w) rounded-lg bg-slate-800/30" />
+      ))}
+    </div>
+  );
+
   return (
-    <div className="space-y-6">
-      {/* Arrangement Area */}
-      <div className="bg-slate-800/30 backdrop-blur-sm rounded-xl p-3 sm:p-6 border border-slate-700/50 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <h3 className="text-lg font-semibold text-slate-200">{t("Your Arrangement")}</h3>
-          <div className="flex items-center gap-3">
+    <div className="flex flex-1 flex-col gap-1.5 pt-1.5">
+      {/* A special hand is known from the deal, so this strip never appears mid-round. */}
+      {needsNoArranging && (
+        <div role="status" className="rounded-lg border border-emerald-700/50 bg-emerald-900/30 px-2 text-center text-[13px] leading-[1.35] [:lang(km)_&]:leading-[1.55] text-emerald-300">{dealtSpecialHand.id === 'three-wildcards'
+          ? t("Three wildcards! This special hand needs no arranging. You can confirm now.")
+          : t("Four of a kind! This special hand needs no arranging. You can confirm now.")}</div>
+      )}
+
+      <div className="arrange-board flex flex-1 flex-col">
+        <div className="flex flex-1 flex-col justify-center gap-(--gap)">
+          <section aria-label={t("Your Arrangement")} className="flex flex-col gap-(--gap)">
+            {renderLayer('top', t("Top Layer"), t("weakest"))}
+            {renderLayer('middle', t("Middle Layer"), t('Medium'))}
+            {renderLayer('bottom', t("Bottom Layer"), t("strongest"))}
+          </section>
+
+          <div className="flex h-(--toolbar) items-center gap-2">
+            <div className="min-w-0 flex-1 arrange-text">
+              {analysisFailed ? (
+                <p role="alert" className="text-rose-300">{t("bestHandFailed")}</p>
+              ) : unplacedCards.length > 0 && (
+                <p className="text-slate-400">
+                  {unplacedCards.length === hand.length ? t("tapToPlace") : t('cardsLeft', { count: unplacedCards.length })}
+                </p>
+              )}
+            </div>
             <button
               onClick={autoBestHand}
               disabled={isCalculatingBest}
-              className={`text-xs px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500/20 to-orange-500/20 text-amber-400 border border-amber-500/30 hover:from-amber-500/30 hover:to-orange-500/30 hover:border-amber-400/50 transition-all duration-200 flex items-center gap-1.5 ${isCalculatingBest ? 'opacity-70 cursor-wait' : ''}`}
+              className={`h-11 whitespace-nowrap text-[13px] px-2.5 rounded-lg bg-gradient-to-r from-amber-500/20 to-orange-500/20 text-amber-400 border border-amber-500/30 hover:from-amber-500/30 hover:to-orange-500/30 hover:border-amber-400/50 transition-all duration-200 flex items-center gap-1.5 ${isCalculatingBest ? 'opacity-70 cursor-wait' : ''}`}
               title={t("Auto-arrange cards using EV-optimized strategy")}
             >
               {isCalculatingBest ? (
@@ -250,59 +284,29 @@ export default function HandArrangement({ hand, onConfirm, onArrangementChange, 
             </button>
             <button
               onClick={clearAll}
-              className="text-xs text-slate-400 hover:text-slate-300 transition-colors"
+              className="h-11 whitespace-nowrap rounded-lg border border-slate-700 px-2.5 text-[13px] text-slate-300 hover:bg-slate-800 transition-colors"
             >{t("Clear All")}</button>
           </div>
+
+          {/* Unplaced cards. Once all are placed, messages use the same space. */}
+          <section aria-label={t('remaining', { count: unplacedCards.length })} className="flex h-[calc(2*var(--card-h)+var(--gap))] flex-col justify-center gap-(--gap)">
+            {unplacedCards.length > 0 ? (
+              <>
+                {renderUnplacedRow(hand.slice(0, 5))}
+                {renderUnplacedRow(hand.slice(5))}
+              </>
+            ) : isComplete && !canConfirm ? (
+              <p className="rounded-lg border border-rose-700/50 bg-rose-900/30 p-2 text-center text-sm text-rose-300">{t("⚠️ Invalid arrangement! Top layer cannot be stronger than middle, and middle cannot be stronger than bottom.")}</p>
+            ) : (
+              <div className="text-center text-sm text-slate-400">
+                {boom
+                  ? <p role="status" className="mb-1 rounded-lg border border-emerald-700/50 bg-emerald-900/30 p-2 text-emerald-300">{t("boom.ready", { points: boom.points })}</p>
+                  : <p>{t("All cards placed!")}</p>}
+                <p>{t("Tap a placed card to return it to your hand")}</p>
+              </div>
+            )}
+          </section>
         </div>
-
-        {needsNoArranging && (
-          <div role="status" className="bg-emerald-900/30 border border-emerald-700/50 rounded-lg p-3 text-emerald-300 text-sm">{dealtSpecialHand.id === 'three-wildcards'
-            ? t("Three wildcards! This special hand needs no arranging. You can confirm now.")
-            : t("Four of a kind! This special hand needs no arranging. You can confirm now.")}</div>
-        )}
-
-        <div className="space-y-4">
-          {renderLayer('top', t("Top Layer"), t("weakest"))}
-          {renderLayer('middle', t("Middle Layer"), t('Medium'))}
-          {renderLayer('bottom', t("Bottom Layer"), t("strongest"))}
-        </div>
-
-        {analysisFailed && <p role="alert" className="text-sm text-rose-300">{t("error.analysis")}</p>}
-        {boom && (
-          <div role="status" className="bg-emerald-900/30 border border-emerald-700/50 rounded-lg p-3 text-emerald-300 text-sm">{t("boom.ready", { points: boom.points })}</div>
-        )}
-        {/* Validation Warning */}
-        {isComplete && !canConfirm && (
-          <div className="bg-rose-900/30 border border-rose-700/50 rounded-lg p-3 text-rose-300 text-sm">{t("⚠️ Invalid arrangement! Top layer cannot be stronger than middle, and middle cannot be stronger than bottom.")}</div>
-        )}
-      </div>
-
-      {/* Unplaced Cards */}
-      <div className="bg-slate-800/30 backdrop-blur-sm rounded-xl p-3 sm:p-6 border border-slate-700/50">
-        <h3 className="text-sm font-medium text-slate-400 mb-4 uppercase tracking-wider">
-          {t('remaining', { count: unplacedCards.length })}
-        </h3>
-        <div className="flex flex-wrap gap-2 justify-center min-h-[120px]">
-          {unplacedCards.length === 0 ? (
-            <p className="text-slate-500 text-sm self-center">{t("All cards placed!")}</p>
-          ) : (
-            unplacedCards.map((card) => (
-              <Card
-                key={card.id}
-                card={card}
-                onClick={() => handleCardClick(card)}
-                isSelected={selectedCard?.id === card.id}
-                size="lg"
-              />
-            ))
-          )}
-        </div>
-      </div>
-
-      {/* Instructions */}
-      <div className="text-center text-sm text-slate-500 space-y-1">
-        <p>{t("Click a card, then click a slot to place it")}</p>
-        <p>{t("Click a placed card to return it to your hand")}</p>
       </div>
 
       {/* Confirm Button */}
@@ -310,11 +314,11 @@ export default function HandArrangement({ hand, onConfirm, onArrangementChange, 
         onClick={() => onConfirm(needsNoArranging ? fillArrangement(arrangement, hand) : arrangement)}
         disabled={!canConfirm}
         className={`
-          w-full py-4 rounded-xl font-bold text-lg
-          transition-all duration-200
+          h-12 w-full shrink-0 rounded-xl font-bold
+          transition-colors duration-200
           ${canConfirm
-            ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/30 hover:from-emerald-400 hover:to-teal-400 hover:-translate-y-0.5'
-            : 'bg-slate-700 text-slate-500 cursor-not-allowed'
+            ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/30 hover:from-emerald-400 hover:to-teal-400'
+            : 'bg-slate-700 text-slate-400 cursor-not-allowed'
           }
         `}
       >

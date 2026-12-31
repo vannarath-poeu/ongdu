@@ -181,8 +181,9 @@ No.
 - Phase indicator
 
 ### 9.3 Card Arrangement Interface
-- Click to select and click to place. Will swap if existing.
-- Confirmation button before reveal
+- Tap a card to select it, then tap a slot to place it. Will swap if existing. Tap a placed card to return it to the hand.
+- When the layers make a Boom, say so and show what it is worth
+- Confirmation button. The scores appear once everyone is ready
 
 ### 9.4 Scoring Display
 Show summary
