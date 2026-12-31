@@ -11,7 +11,7 @@ Ongdu is a 2-6 player card game where you arrange 9 cards into 3 layers of 3 car
 ### Key Rules
 
 - **55 Card Deck**: Standard 52 cards + 3 Wildcards (Jokers)
-- **Layer Requirement**: No layer may be stronger than the one below it
+- **Layer Requirement**: No layer may be stronger than the one below it. Breaking this is a foul, which costs 10 points to each opponent
 - **Special Hands**, from highest to lowest. The higher one wins its own points from each opponent, and none of them is ever a foul:
   - **Three Wildcards**: Holding all three wildcards wins 10 points. No arranging needed
   - **Four of a Kind**: Four cards of one rank, without wildcards, win 10 points. No arranging needed

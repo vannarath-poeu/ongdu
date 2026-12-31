@@ -311,10 +311,12 @@ test('four of a kind that also makes three Boom layers pays 10', () => {
 
 test('cards that could make a Boom but are arranged as something else are an ordinary hand', () => {
   // The cards of the 7-point Boom 2h 3c 4d / 9s 10h Jc / 7h 7d 7c.
-  const legal = '2h 4d 7h / 3c 7d 9s / 7c 10h Jc';
+  const legal = '2h 4d 7h / 7c 10h Jc / 3c 7d 9s'; // 3, 7, 9
   const foul = '7h 7d 7c / 2h 3c 10h / 4d 9s Jc';
   assert.equal(specialHandId(legal), null);
   assert.equal(specialHandId(foul), null);
+  assert.equal(rules.isFoul(player('a', layers(legal))), false);
+  checkMatchup(legal, STRAIGHT_BOTTOM, [0, 7]); // 3-8, 7-9, 9-straight flush: 1 + 1 + 5
   assert.equal(rules.isFoul(player('a', layers(foul))), true);
   checkMatchup(foul, STRAIGHT_BOTTOM, [0, 10]);
 });

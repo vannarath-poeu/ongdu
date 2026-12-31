@@ -1,6 +1,7 @@
 'use client';
 
 import LanguageSwitch from '@/components/LanguageSwitch';
+import { specialHandLabels } from '@/lib/i18n/core';
 import { useLocale } from '@/lib/i18n/context';
 
 import { Player, RoundScore, PlayerArrangement, SpecialHand } from '@/lib/types';
@@ -18,12 +19,6 @@ export default function ScoreDisplay({ players, roundScores, onContinue, isGameO
   const { t, handLabel, playerLabel, number } = useLocale();
 
   const { scores: sortedScores, winnerIds } = rankResults(players, roundScores, isGameOver);
-
-  const specialHandNames = {
-    'three-wildcards': t("Three Wildcards"),
-    'four-of-a-kind': t("Four of a Kind"),
-    'boom': t("Boom"),
-  };
 
   // Check if a player has special hand or foul
   const getPlayerStatus = (player: Player): { specialHand: SpecialHand | null; isFoul: boolean } => ({
@@ -142,7 +137,7 @@ export default function ScoreDisplay({ players, roundScores, onContinue, isGameO
                         <span className="text-slate-400">{t("Cash:")}<span className="text-emerald-400 font-mono">${number(player.cash)}</span>
                         </span>
                         {specialHand && (
-                          <span className="text-emerald-400 font-bold animate-pulse">✨ {specialHandNames[specialHand.id]} ({t("special.worth", { points: specialHand.points })}){' '}{t("- SPECIAL HAND!")}</span>
+                          <span className="text-emerald-400 font-bold animate-pulse">✨ {t(specialHandLabels[specialHand.id])} ({t("special.worth", { points: specialHand.points })}){' '}{t("- SPECIAL HAND!")}</span>
                         )}
                         {isFoul && (
                           <span className="text-rose-400 font-medium">{t("FOUL")}</span>

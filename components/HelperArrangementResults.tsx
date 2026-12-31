@@ -1,6 +1,6 @@
 'use client';
 
-import { layerLabels } from '@/lib/i18n/core';
+import { layerLabels, specialHandLabels } from '@/lib/i18n/core';
 import { useLocale } from '@/lib/i18n/context';
 
 import { useState } from 'react';
@@ -31,8 +31,11 @@ export default function HelperArrangementResults({ results, opponents, onEdit, o
         <div className="border-b border-slate-700/50 bg-emerald-400/5 px-5 py-5">
           <p className="text-xs uppercase tracking-[0.18em] text-emerald-300">{choice === 0 ? t("Recommended for your hand") : t('alternative', { count: choice })}</p>
           <h2 className="mt-2 text-xl font-semibold text-white">{t("Arrange your cards like this")}</h2>
-          <p className="mt-1 text-sm text-slate-400">{t("Top to bottom, from weakest to strongest.")}</p>
-          {specialHand?.id === 'boom' && <p className="mt-2 text-sm font-medium text-emerald-300">{t("boom.ready", { points: specialHand.points })}</p>}
+          {specialHand
+            ? <p className="mt-2 text-sm font-medium text-emerald-300">{specialHand.id === 'boom'
+              ? t('helper.boom', { points: specialHand.points })
+              : t('helper.dealtSpecial', { name: t(specialHandLabels[specialHand.id]), points: specialHand.points })}</p>
+            : <p className="mt-1 text-sm text-slate-400">{t("Top to bottom, from weakest to strongest.")}</p>}
         </div>
         <div className="divide-y divide-slate-800 px-5">
           {(['top', 'middle', 'bottom'] as const).map((layer, index) => (
