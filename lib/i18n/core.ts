@@ -61,8 +61,9 @@ export function formatMoney(locale: Locale, value: number): string {
   return `${value < 0 ? '−' : ''}$${formatNumber(locale, Math.abs(value))}`;
 }
 
-export function formatSigned(locale: Locale, value: number): string {
-  return (value > 0 ? '+' : value < 0 ? '−' : '') + formatNumber(locale, Math.abs(value));
+export function formatSigned(locale: Locale, value: number, maximumFractionDigits = 0): string {
+  const rounded = Number(value.toFixed(maximumFractionDigits)); // So that −0.04 is "0", not "−0"
+  return (rounded > 0 ? '+' : rounded < 0 ? '−' : '') + formatNumber(locale, Math.abs(rounded), maximumFractionDigits);
 }
 
 export function formatPlace(locale: Locale, place: number): string {

@@ -27,7 +27,7 @@ export default function HandArrangement({ hand, onConfirm, onArrangementChange, 
   const [isCalculatingBest, setIsCalculatingBest] = useState(false);
 
   // Use Web Worker for off-main-thread calculation
-  const { getArrangement } = useAIWorker();
+  const { getBestHand } = useAIWorker();
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- a newly dealt hand resets the board
@@ -157,15 +157,7 @@ export default function HandArrangement({ hand, onConfirm, onArrangementChange, 
     setAnalysisFailed(false);
 
     try {
-      // Use Web Worker for off-main-thread EV calculation
-      // This keeps UI responsive during calculation
-      const bestArrangement = await getArrangement(hand, {
-        difficulty: 'medium', // Uses EV-based strategy with 50 samples
-        myCash: 1000,
-        opponentCashes: [],
-        startingCash: 1000,
-        numOpponents,
-      });
+      const bestArrangement = await getBestHand(hand, numOpponents);
 
       if (bestArrangement) {
         setArrangement(bestArrangement);
@@ -180,7 +172,7 @@ export default function HandArrangement({ hand, onConfirm, onArrangementChange, 
     } finally {
       setIsCalculatingBest(false);
     }
-  }, [hand, numOpponents, isCalculatingBest, getArrangement]);
+  }, [hand, numOpponents, isCalculatingBest, getBestHand]);
 
   const getLayerEvaluation = (layer: Layer) => {
     const cards = layer.cards.filter(c => c !== null) as CardType[];
@@ -273,7 +265,7 @@ export default function HandArrangement({ hand, onConfirm, onArrangementChange, 
               onClick={autoBestHand}
               disabled={isCalculatingBest}
               className={`h-11 whitespace-nowrap text-[13px] px-2.5 rounded-lg bg-gradient-to-r from-amber-500/20 to-orange-500/20 text-amber-400 border border-amber-500/30 hover:from-amber-500/30 hover:to-orange-500/30 hover:border-amber-400/50 transition-all duration-200 flex items-center gap-1.5 ${isCalculatingBest ? 'opacity-70 cursor-wait' : ''}`}
-              title={t("Auto-arrange cards using EV-optimized strategy")}
+              title={t("Arrange your cards for the most expected points")}
             >
               {isCalculatingBest ? (
                 <div className="w-3.5 h-3.5 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />

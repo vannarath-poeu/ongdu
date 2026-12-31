@@ -104,10 +104,14 @@ ongdu/
 
 Every level checks all 1,680 ways to split nine cards into three layers and drops the ones that break the layer order. They differ in how they choose among the rest:
 - **Easy** takes the arrangement with the highest combined hand strength
-- **Medium** estimates the points each arrangement would win against 300 randomly sampled opponent hands, and takes the highest
-- **Hard** does the same with 500 samples, then allows for risk: more cautious when ahead on cash, bolder when behind
+- **Medium** takes the arrangement with the most expected points: points won minus points lost, layer by layer, against 300 randomly sampled opponent hands. It imagines careless opponents, who put their three highest cards together, then the next three, then the rest
+- **Hard** does the same, but imagines capable opponents, who play their special hands and otherwise the strongest layers they can make
 
-When a hand can be played as a special hand, every level instead compares it with the ordinary arrangements by the points won minus the points lost against sampled opponents, so a small Boom is passed over when strong ordinary layers are worth more.
+**Best Hand** and the **Card Helper** use the same search as Hard. No level looks at anyone's cash.
+
+When a hand can be played as a special hand, every level compares it with the ordinary arrangements in Hard's way, so a small Boom is passed over when strong ordinary layers are worth more.
+
+With ten cards, the starting player in a 6-player game discards for the hand that is worth more. A Boom of 15 points is chosen over Single Color, which pays 10, although Single Color still beats every Boom when the two meet. Three Jokers, four of a kind and Single Color are never given up for ordinary layers.
 
 Medium and Hard work from estimates, so the same hand can be played differently from one time to the next.
 
@@ -151,7 +155,8 @@ Black, and Red & Black Joker.
 
 Arrangement analysis runs in a cancellable Web Worker. The result emphasizes the
 top, middle, and bottom layers, and the recommended discard for a ten-card hand.
-Other arrangements and estimated win rates are available on demand. Table size
+Other arrangements, estimated win rates and the expected points per round (points
+won minus points lost, over all opponents, so negative for a weak hand) are available on demand. Table size
 defaults to two players and can be changed before scanning or after seeing a result.
 Editing a result preserves the reviewed hand; **Try another hand** resets the flow.
 

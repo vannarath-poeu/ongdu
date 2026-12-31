@@ -10,9 +10,7 @@ import {
   createDeck,
   shuffleDeck,
   evaluateHand,
-  compareHands,
   getHandPoints,
-  validateArrangement,
   getDealtSpecialHand,
   getBoom,
   compareSpecialHands,
@@ -86,111 +84,15 @@ function combinations<T>(arr: T[], k: number): T[][] {
   return result;
 }
 
-// Fast card value for sorting (used in greedy arrangement)
+// How highly a careless opponent rates a card
 function getCardValue(card: Card): number {
-  if (card.isWild) return 15; // Wildcards are valuable
+  if (card.isWild) return 15; // Jokers are valuable
   const values: Record<string, number> = {
     'A': 14, 'K': 13, 'Q': 12, 'J': 11,
     '10': 10, '9': 9, '8': 8, '7': 7,
     '6': 6, '5': 5, '4': 4, '3': 3, '2': 2,
   };
   return values[card.rank] || 0;
-}
-
-// Fast greedy arrangement for opponent simulation
-// Instead of checking all 1680 combinations, use a heuristic O(n log n) approach
-function findBestArrangementForHand(hand: Card[]): PlayerArrangement | null {
-  if (hand.length !== 9) return null;
-
-  // Sort cards by value (descending)
-  const sorted = [...hand].sort((a, b) => getCardValue(b) - getCardValue(a));
-
-  // Greedy assignment: best 3 to bottom, next 3 to middle, rest to top
-  const arrangement: PlayerArrangement = {
-    bottom: { cards: [sorted[0], sorted[1], sorted[2]] },
-    middle: { cards: [sorted[3], sorted[4], sorted[5]] },
-    top: { cards: [sorted[6], sorted[7], sorted[8]] },
-  };
-
-  // Check if valid, if not try swapping layers
-  if (validateArrangement(arrangement)) {
-    return arrangement;
-  }
-
-  // Try middle-bottom swap
-  const swap1: PlayerArrangement = {
-    bottom: { cards: [sorted[3], sorted[4], sorted[5]] },
-    middle: { cards: [sorted[0], sorted[1], sorted[2]] },
-    top: { cards: [sorted[6], sorted[7], sorted[8]] },
-  };
-  if (validateArrangement(swap1)) {
-    return swap1;
-  }
-
-  // Try top-middle swap
-  const swap2: PlayerArrangement = {
-    bottom: { cards: [sorted[0], sorted[1], sorted[2]] },
-    middle: { cards: [sorted[6], sorted[7], sorted[8]] },
-    top: { cards: [sorted[3], sorted[4], sorted[5]] },
-  };
-  if (validateArrangement(swap2)) {
-    return swap2;
-  }
-
-  // Fallback: reverse order
-  const reversed: PlayerArrangement = {
-    bottom: { cards: [sorted[6], sorted[7], sorted[8]] },
-    middle: { cards: [sorted[3], sorted[4], sorted[5]] },
-    top: { cards: [sorted[0], sorted[1], sorted[2]] },
-  };
-  if (validateArrangement(reversed)) {
-    return reversed;
-  }
-
-  // Last resort: just return something valid by trying a few more permutations
-  const groups = [
-    [sorted[0], sorted[1], sorted[2]],
-    [sorted[3], sorted[4], sorted[5]],
-    [sorted[6], sorted[7], sorted[8]],
-  ];
-
-  for (const [t, m, b] of [[0,1,2], [0,2,1], [1,0,2], [1,2,0], [2,0,1], [2,1,0]]) {
-    const arr: PlayerArrangement = {
-      top: { cards: groups[t] },
-      middle: { cards: groups[m] },
-      bottom: { cards: groups[b] },
-    };
-    if (validateArrangement(arr)) {
-      return arr;
-    }
-  }
-
-  return null;
-}
-
-// Calculate win rate for a single layer against opponent samples
-export function calculateLayerWinRate(
-  myLayerCards: Card[],
-  opponentArrangements: PlayerArrangement[],
-  layer: 'top' | 'middle' | 'bottom'
-): number {
-  if (opponentArrangements.length === 0) return 0.5;
-
-  const myEval = evaluateHand(myLayerCards);
-  let wins = 0;
-  let ties = 0;
-
-  for (const oppArrangement of opponentArrangements) {
-    const oppCards = oppArrangement[layer].cards.filter(c => c !== null) as Card[];
-    const oppEval = evaluateHand(oppCards);
-
-    const result = compareHands(myEval, oppEval);
-    if (result > 0) wins++;
-    else if (result === 0) ties++;
-  }
-
-  // Ties count as 0.5 wins
-  return (wins + ties * 0.5) / opponentArrangements.length;
 }
 
 // Three of the nine cards, with what the net-point search needs to know about them
@@ -201,20 +103,23 @@ interface CardGroup {
   points: number;
 }
 
+function toCardGroup(cards: Card[]): CardGroup {
+  const evaluation = evaluateHand(cards);
+  return {
+    cards,
+    evaluation,
+    strength: (7 - evaluation.type) * 100 + evaluation.value,
+    points: getHandPoints(evaluation),
+  };
+}
+
 // All 280 ways to split nine cards into three groups, weakest group first
 function splitIntoGroups(hand: Card[]): CardGroup[][] {
   const groups = new Map<number, CardGroup>();
   const indexCombos = combinations([0, 1, 2, 3, 4, 5, 6, 7, 8], 3);
   const maskOf = (indices: number[]) => indices.reduce((mask, i) => mask | (1 << i), 0);
   for (const indices of indexCombos) {
-    const cards = indices.map(i => hand[i]);
-    const evaluation = evaluateHand(cards);
-    groups.set(maskOf(indices), {
-      cards,
-      evaluation,
-      strength: (7 - evaluation.type) * 100 + evaluation.value,
-      points: getHandPoints(evaluation),
-    });
+    groups.set(maskOf(indices), toCardGroup(indices.map(i => hand[i])));
   }
 
   const splits: CardGroup[][] = [];
@@ -253,9 +158,7 @@ interface OpponentLayout {
   layers: CardGroup[]; // Top, middle, bottom
 }
 
-// How a capable opponent plays: the best special hand, otherwise the strongest
-// layers. The quick guess in findBestArrangementForHand is too weak for weighing a
-// special hand against ordinary layers, because it makes those layers look better.
+// How a capable opponent plays: the best special hand, otherwise the strongest layers
 function getCapableOpponentLayout(hand: Card[]): OpponentLayout {
   const strengthOf = (layers: CardGroup[]) => layers.reduce((sum, layer) => sum + layer.strength, 0);
   const layouts = findSpecialHands(hand).map(({ groups, specialHand }) => ({ layers: groups, specialHand }));
@@ -266,17 +169,33 @@ function getCapableOpponentLayout(hand: Card[]): OpponentLayout {
   });
 }
 
+// How a careless opponent plays: the three highest cards together, then the next
+// three, then the rest, without looking for better hands or special hands.
+function getCarelessOpponentLayout(hand: Card[]): OpponentLayout {
+  const sorted = [...hand].sort((a, b) => getCardValue(a) - getCardValue(b));
+  const layers = [0, 3, 6].map(start => toCardGroup(sorted.slice(start, start + 3)));
+  return { layers: layers.sort((a, b) => a.strength - b.strength), specialHand: null };
+}
+
+// How well a player reads the others. This, not the sample size, is what separates
+// Medium (careless) from Hard, Best Hand and the helper (capable): even 25 samples
+// play almost as well as 300.
+export type OpponentModel = 'careless' | 'capable';
+
+// Opponent hands sampled for each decision
+const NET_POINTS_SAMPLES = 300;
+
 // Rank every layout of every given hand by the points it wins minus the points it
-// loses. A special hand can only be compared with ordinary layers this way: it
-// loses nothing to them, while the other estimates here count only points won.
-// More than one hand means a choice of discard.
+// loses. More than one hand means a choice of discard.
 function rankByNetPoints(
   hands: { discardedCard?: Card; kept: Card[] }[],
   numOpponents: number,
-  sampleSize: number
+  sampleSize: number,
+  opponentModel: OpponentModel
 ): EVRankedArrangement[] {
   const seenCards = [...new Set(hands.flatMap(({ kept }) => kept))];
-  const opponents = sampleOpponentHands(getRemainingDeck(seenCards), sampleSize).map(getCapableOpponentLayout);
+  const opponents = sampleOpponentHands(getRemainingDeck(seenCards), sampleSize)
+    .map(opponentModel === 'capable' ? getCapableOpponentLayout : getCarelessOpponentLayout);
   const ordinaryOpponents = opponents.filter(opponent => !opponent.specialHand);
   const specialOpponents = opponents.flatMap(({ specialHand }) => specialHand ?? []);
   const lostToSpecialHands = specialOpponents.reduce((sum, { points }) => sum + points, 0);
@@ -381,392 +300,46 @@ function rankByNetPoints(
 
 // Every AI level and the helper come here first. Ranks the layouts of a nine-card
 // hand that can be played as a special hand, or returns null for any other hand.
+// Always against capable opponents: careless ones make ordinary layers look better
+// than they are, and the special hand would be passed over too often.
 export function rankSpecialHandLayouts(cards: Card[], numOpponents: number, sampleSize: number): EVRankedArrangement[] | null {
-  return canBeSpecialHand(cards) ? rankByNetPoints([{ kept: cards }], numOpponents, sampleSize) : null;
+  return canBeSpecialHand(cards) ? rankByNetPoints([{ kept: cards }], numOpponents, sampleSize, 'capable') : null;
 }
 
-// The same for ten cards, where the discard may leave a special hand. Single
-// Color, three Jokers and four of a kind are kept, unless a Boom is worth more.
+// The same for ten cards, where the discard may leave a special hand. The discard that
+// is worth more is chosen: a Boom that pays more is preferred to Single Color or four of
+// a kind, although both would beat it if they met. Without such a Boom, Single Color,
+// three Jokers and four of a kind are never broken up for ordinary layers.
 export function rankSpecialHandDiscards(cards: Card[], numOpponents: number, sampleSize: number): EVRankedArrangement[] | null {
   const options = getDiscardOptions(cards);
   const special = options.filter(({ kept }) => canBeSpecialHand(kept));
   if (special.length === 0) return null;
   const keepsDealtSpecialHand = special.some(({ kept }) => getDealtSpecialHand(kept));
-  return rankByNetPoints(keepsDealtSpecialHand ? special : options, numOpponents, sampleSize);
-}
-
-// Find top N arrangements ranked by expected value
-export function findBestArrangementsByEV(
-  cards: Card[],
-  numOpponents: number = 1,
-  topN: number = 4,
-  sampleSize: number = 50 // Reduced for performance with multiple arrangements
-): EVRankedArrangement[] {
-  if (cards.length !== 9) return [];
-  const special = rankSpecialHandLayouts(cards, numOpponents, sampleSize);
-  if (special) return special.slice(0, topN);
-
-  // First, find all valid arrangements
-  const validArrangements: {
-    arrangement: PlayerArrangement;
-    evaluations: {
-      top: HandEvaluation;
-      middle: HandEvaluation;
-      bottom: HandEvaluation;
-    };
-  }[] = [];
-
-  const firstGroupCombos = combinations(cards, 3);
-  const seen = new Set<string>();
-
-  for (const group1 of firstGroupCombos) {
-    const remaining1 = cards.filter(c => !group1.includes(c));
-    const secondGroupCombos = combinations(remaining1, 3);
-
-    for (const group2 of secondGroupCombos) {
-      const group3 = remaining1.filter(c => !group2.includes(c));
-
-      const groups = [group1, group2, group3];
-      const permutations = [
-        [0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]
-      ];
-
-      for (const perm of permutations) {
-        const arrangement: PlayerArrangement = {
-          top: { cards: [...groups[perm[0]]] },
-          middle: { cards: [...groups[perm[1]]] },
-          bottom: { cards: [...groups[perm[2]]] },
-        };
-
-        // Deduplicate
-        const key = [
-          arrangement.top.cards.map(c => c?.id).sort().join(','),
-          arrangement.middle.cards.map(c => c?.id).sort().join(','),
-          arrangement.bottom.cards.map(c => c?.id).sort().join(','),
-        ].join('|');
-
-        if (seen.has(key)) continue;
-        seen.add(key);
-
-        if (validateArrangement(arrangement)) {
-          const topCards = arrangement.top.cards as Card[];
-          const middleCards = arrangement.middle.cards as Card[];
-          const bottomCards = arrangement.bottom.cards as Card[];
-
-          validArrangements.push({
-            arrangement,
-            evaluations: {
-              top: evaluateHand(topCards),
-              middle: evaluateHand(middleCards),
-              bottom: evaluateHand(bottomCards),
-            },
-          });
-        }
-      }
-    }
-  }
-
-  // Pre-compute opponent samples once for all arrangements
-  const remainingDeck = getRemainingDeck(cards);
-  const opponentHands = sampleOpponentHands(remainingDeck, sampleSize);
-
-  // Find best arrangements for opponents
-  const opponentArrangements: PlayerArrangement[] = [];
-  for (const hand of opponentHands) {
-    const bestArrangement = findBestArrangementForHand(hand);
-    if (bestArrangement) {
-      opponentArrangements.push(bestArrangement);
-    }
-  }
-
-  // Calculate EV for each valid arrangement
-  const rankedArrangements: EVRankedArrangement[] = [];
-
-  for (const { arrangement, evaluations } of validArrangements) {
-    const topCards = arrangement.top.cards as Card[];
-    const middleCards = arrangement.middle.cards as Card[];
-    const bottomCards = arrangement.bottom.cards as Card[];
-
-    const topWinRate = calculateLayerWinRate(topCards, opponentArrangements, 'top');
-    const middleWinRate = calculateLayerWinRate(middleCards, opponentArrangements, 'middle');
-    const bottomWinRate = calculateLayerWinRate(bottomCards, opponentArrangements, 'bottom');
-
-    const topPoints = getHandPoints(evaluations.top);
-    const middlePoints = getHandPoints(evaluations.middle);
-    const bottomPoints = getHandPoints(evaluations.bottom);
-
-    const topEV = topPoints * topWinRate * numOpponents;
-    const middleEV = middlePoints * middleWinRate * numOpponents;
-    const bottomEV = bottomPoints * bottomWinRate * numOpponents;
-
-    rankedArrangements.push({
-      arrangement,
-      evaluations,
-      ev: {
-        topEV,
-        middleEV,
-        bottomEV,
-        totalEV: topEV + middleEV + bottomEV,
-        winRates: {
-          top: topWinRate,
-          middle: middleWinRate,
-          bottom: bottomWinRate,
-        },
-      },
-    });
-  }
-
-  // Sort by total EV descending
-  rankedArrangements.sort((a, b) => b.ev.totalEV - a.ev.totalEV);
-
-  return rankedArrangements.slice(0, topN);
+  return rankByNetPoints(keepsDealtSpecialHand ? special : options, numOpponents, sampleSize, 'capable');
 }
 
 function getDiscardOptions(cards: Card[]): { discardedCard: Card; kept: Card[] }[] {
   return cards.map((discardedCard, i) => ({ discardedCard, kept: cards.filter((_, idx) => idx !== i) }));
 }
 
-// Find best arrangements for 10 cards (try removing each card)
-export function findBestArrangementsByEVFor10(
+// All layouts of nine cards, best first
+export function rankLayouts(
   cards: Card[],
-  numOpponents: number = 1,
-  topN: number = 4,
-  sampleSize: number = 80 // Reduced further for 10-card case
+  numOpponents: number,
+  opponentModel: OpponentModel = 'capable'
+): EVRankedArrangement[] {
+  if (cards.length !== 9) return [];
+  return rankSpecialHandLayouts(cards, numOpponents, NET_POINTS_SAMPLES)
+    ?? rankByNetPoints([{ kept: cards }], numOpponents, NET_POINTS_SAMPLES, opponentModel);
+}
+
+// All discards from ten cards with all layouts of the other nine, best first
+export function rankDiscards(
+  cards: Card[],
+  numOpponents: number,
+  opponentModel: OpponentModel = 'capable'
 ): EVRankedArrangement[] {
   if (cards.length !== 10) return [];
-
-  const special = rankSpecialHandDiscards(cards, numOpponents, sampleSize);
-  if (special) return special.slice(0, topN);
-
-  const allArrangements: EVRankedArrangement[] = [];
-
-  for (const { discardedCard, kept } of getDiscardOptions(cards)) {
-    const arrangements = findBestArrangementsByEV(kept, numOpponents, 2, sampleSize);
-
-    for (const arr of arrangements) {
-      allArrangements.push({
-        ...arr,
-        discardedCard,
-      });
-    }
-  }
-
-  // Sort by EV and take top N
-  allArrangements.sort((a, b) => b.ev.totalEV - a.ev.totalEV);
-  return allArrangements.slice(0, topN);
-}
-
-// Extended result with variance for Hard mode
-export interface EVWithVarianceResult extends ExpectedValueResult {
-  variance: number;
-  adjustedEV: number;
-}
-
-// Calculate variance of outcomes for an arrangement
-// Variance = sum of (points × winRate × (1 - winRate)) for each layer
-export function calculateVariance(ev: ExpectedValueResult): number {
-  const topVariance = ev.topEV * ev.winRates.top * (1 - ev.winRates.top);
-  const middleVariance = ev.middleEV * ev.winRates.middle * (1 - ev.winRates.middle);
-  const bottomVariance = ev.bottomEV * ev.winRates.bottom * (1 - ev.winRates.bottom);
-  return topVariance + middleVariance + bottomVariance;
-}
-
-// Calculate risk factor based on bankroll position
-// riskFactor > 0.2: ahead, prefer conservative
-// riskFactor -0.2 to 0.2: even, play standard
-// riskFactor < -0.2: behind, accept higher variance
-export function calculateRiskFactor(
-  myCash: number,
-  opponentCashes: number[],
-  startingCash: number
-): number {
-  if (opponentCashes.length === 0) return 0;
-  const avgOpponentCash = opponentCashes.reduce((a, b) => a + b, 0) / opponentCashes.length;
-  return (myCash - avgOpponentCash) / startingCash;
-}
-
-// Get risk aversion multiplier based on risk factor
-// Ahead: higher aversion (penalize variance more)
-// Behind: lower aversion (accept variance for comeback)
-function getRiskAversion(riskFactor: number): number {
-  if (riskFactor > 0.2) {
-    // Ahead - be conservative, penalize variance
-    return 0.5 + riskFactor;
-  } else if (riskFactor < -0.2) {
-    // Behind - accept variance for comeback potential
-    return Math.max(0, 0.3 + riskFactor);
-  }
-  // Even - moderate variance penalty
-  return 0.3;
-}
-
-// Find best arrangement with risk adjustment for Hard mode
-export function findBestArrangementWithRisk(
-  cards: Card[],
-  myCash: number,
-  opponentCashes: number[],
-  startingCash: number,
-  numOpponents: number = 1,
-  sampleSize: number = 200
-): PlayerArrangement | null {
-  if (cards.length !== 9) return null;
-  const special = rankSpecialHandLayouts(cards, numOpponents, sampleSize);
-  if (special) return special[0].arrangement;
-
-  const riskFactor = calculateRiskFactor(myCash, opponentCashes, startingCash);
-  const riskAversion = getRiskAversion(riskFactor);
-
-  // First, find all valid arrangements
-  const validArrangements: {
-    arrangement: PlayerArrangement;
-    evaluations: {
-      top: HandEvaluation;
-      middle: HandEvaluation;
-      bottom: HandEvaluation;
-    };
-  }[] = [];
-
-  const firstGroupCombos = combinations(cards, 3);
-  const seen = new Set<string>();
-
-  for (const group1 of firstGroupCombos) {
-    const remaining1 = cards.filter(c => !group1.includes(c));
-    const secondGroupCombos = combinations(remaining1, 3);
-
-    for (const group2 of secondGroupCombos) {
-      const group3 = remaining1.filter(c => !group2.includes(c));
-
-      const groups = [group1, group2, group3];
-      const permutations = [
-        [0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]
-      ];
-
-      for (const perm of permutations) {
-        const arrangement: PlayerArrangement = {
-          top: { cards: [...groups[perm[0]]] },
-          middle: { cards: [...groups[perm[1]]] },
-          bottom: { cards: [...groups[perm[2]]] },
-        };
-
-        // Deduplicate
-        const key = [
-          arrangement.top.cards.map(c => c?.id).sort().join(','),
-          arrangement.middle.cards.map(c => c?.id).sort().join(','),
-          arrangement.bottom.cards.map(c => c?.id).sort().join(','),
-        ].join('|');
-
-        if (seen.has(key)) continue;
-        seen.add(key);
-
-        if (validateArrangement(arrangement)) {
-          const topCards = arrangement.top.cards as Card[];
-          const middleCards = arrangement.middle.cards as Card[];
-          const bottomCards = arrangement.bottom.cards as Card[];
-
-          validArrangements.push({
-            arrangement,
-            evaluations: {
-              top: evaluateHand(topCards),
-              middle: evaluateHand(middleCards),
-              bottom: evaluateHand(bottomCards),
-            },
-          });
-        }
-      }
-    }
-  }
-
-  if (validArrangements.length === 0) return null;
-
-  // Pre-compute opponent samples once for all arrangements
-  const remainingDeck = getRemainingDeck(cards);
-  const opponentHands = sampleOpponentHands(remainingDeck, sampleSize);
-
-  // Find best arrangements for opponents
-  const opponentArrangements: PlayerArrangement[] = [];
-  for (const hand of opponentHands) {
-    const bestArrangement = findBestArrangementForHand(hand);
-    if (bestArrangement) {
-      opponentArrangements.push(bestArrangement);
-    }
-  }
-
-  // Calculate adjusted EV for each valid arrangement
-  let bestArrangement: PlayerArrangement | null = null;
-  let bestAdjustedEV = -Infinity;
-
-  for (const { arrangement, evaluations } of validArrangements) {
-    const topCards = arrangement.top.cards as Card[];
-    const middleCards = arrangement.middle.cards as Card[];
-    const bottomCards = arrangement.bottom.cards as Card[];
-
-    const topWinRate = calculateLayerWinRate(topCards, opponentArrangements, 'top');
-    const middleWinRate = calculateLayerWinRate(middleCards, opponentArrangements, 'middle');
-    const bottomWinRate = calculateLayerWinRate(bottomCards, opponentArrangements, 'bottom');
-
-    const topPoints = getHandPoints(evaluations.top);
-    const middlePoints = getHandPoints(evaluations.middle);
-    const bottomPoints = getHandPoints(evaluations.bottom);
-
-    const topEV = topPoints * topWinRate * numOpponents;
-    const middleEV = middlePoints * middleWinRate * numOpponents;
-    const bottomEV = bottomPoints * bottomWinRate * numOpponents;
-    const totalEV = topEV + middleEV + bottomEV;
-
-    const ev: ExpectedValueResult = {
-      topEV,
-      middleEV,
-      bottomEV,
-      totalEV,
-      winRates: { top: topWinRate, middle: middleWinRate, bottom: bottomWinRate },
-    };
-
-    const variance = calculateVariance(ev);
-    const adjustedEV = totalEV - (variance * riskAversion);
-
-    if (adjustedEV > bestAdjustedEV) {
-      bestAdjustedEV = adjustedEV;
-      bestArrangement = arrangement;
-    }
-  }
-
-  return bestArrangement;
-}
-
-// Choose best discard with risk adjustment for Hard mode (6-player)
-export function chooseDiscardWithRisk(
-  cards: Card[],
-  myCash: number,
-  opponentCashes: number[],
-  startingCash: number,
-  numOpponents: number = 1,
-  sampleSize: number = 100
-): Card | null {
-  if (cards.length !== 10) return null;
-  const special = rankSpecialHandDiscards(cards, numOpponents, sampleSize);
-  if (special) return special[0].discardedCard ?? null;
-
-  const riskFactor = calculateRiskFactor(myCash, opponentCashes, startingCash);
-  const riskAversion = getRiskAversion(riskFactor);
-
-  let bestCardToDiscard: Card | null = null;
-  let bestAdjustedEV = -Infinity;
-
-  for (const { discardedCard, kept } of getDiscardOptions(cards)) {
-    // Get best arrangements for this discard option
-    const arrangements = findBestArrangementsByEV(kept, numOpponents, 1, sampleSize);
-
-    if (arrangements.length > 0) {
-      const { ev } = arrangements[0];
-      const variance = calculateVariance(ev);
-      const adjustedEV = ev.totalEV - (variance * riskAversion);
-
-      if (adjustedEV > bestAdjustedEV) {
-        bestAdjustedEV = adjustedEV;
-        bestCardToDiscard = discardedCard;
-      }
-    }
-  }
-
-  return bestCardToDiscard;
+  return rankSpecialHandDiscards(cards, numOpponents, NET_POINTS_SAMPLES)
+    ?? rankByNetPoints(getDiscardOptions(cards), numOpponents, NET_POINTS_SAMPLES, opponentModel);
 }

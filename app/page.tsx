@@ -16,7 +16,6 @@ import { getAIDelay, AIContext } from '@/lib/ai';
 import { getFallbackDiscard } from '@/lib/ai-fallback';
 import { finishRound, isRoundReady, RESULTS_DELAY_MS, setPlayerReady, startAIArrangements } from '@/lib/round';
 import { useAIWorker } from '@/lib/use-ai-worker';
-import { getStartingCash } from '@/lib/game-setup';
 import { getFaceUpDiscard } from '@/lib/discard';
 import GameLobby from '@/components/GameLobby';
 import GameTable from '@/components/GameTable';
@@ -36,8 +35,6 @@ export default function Home() {
     aiDifficulty: 'easy',
   });
 
-  // Track starting cash for risk calculations (Hard mode)
-  const [startingCash, setStartingCash] = useState(getStartingCash(4, 'standard'));
   const waitingForAI = gameState.phase === 'arrangement'
     && gameState.players.some(player => player.isHuman && player.isReady)
     && gameState.players.some(player => !player.isHuman && !player.isReady);
@@ -48,9 +45,6 @@ export default function Home() {
   // Initialize a new game
   const initializeGame = useCallback((playerCount: number, cash: number, aiDifficulty: AIDifficulty) => {
     const players: Player[] = [];
-
-    // Store starting cash for risk calculations
-    setStartingCash(cash);
 
     // Human player
     players.push({
@@ -127,20 +121,11 @@ export default function Home() {
     });
   }, []);
 
-  // Helper to create AI context for difficulty-aware decisions
-  const createAIContext = useCallback((aiPlayer: Player): AIContext => {
-    const opponentCashes = gameState.players
-      .filter(p => p.id !== aiPlayer.id)
-      .map(p => p.cash);
-
-    return {
-      difficulty: gameState.aiDifficulty,
-      myCash: aiPlayer.cash,
-      opponentCashes,
-      startingCash,
-      numOpponents: gameState.players.length - 1,
-    };
-  }, [gameState.players, gameState.aiDifficulty, startingCash]);
+  // What the AI needs to know besides its cards
+  const createAIContext = useCallback((): AIContext => ({
+    difficulty: gameState.aiDifficulty,
+    numOpponents: gameState.players.length - 1,
+  }), [gameState.players.length, gameState.aiDifficulty]);
 
   // Handle AI discard in 6-player game when starting player is AI
   useEffect(() => {
@@ -156,7 +141,7 @@ export default function Home() {
       await new Promise(resolve => setTimeout(resolve, getAIDelay()));
       if (cancelled) return;
 
-      const context = createAIContext(startingPlayer);
+      const context = createAIContext();
       let cardToDiscard: Card;
       try {
         cardToDiscard = await getDiscard(startingPlayer.hand, context);
@@ -186,7 +171,7 @@ export default function Home() {
   const getUnreadyAI = useEffectEvent(() =>
     gameState.players
       .filter(p => !p.isHuman && !p.isReady)
-      .map(aiPlayer => ({ aiPlayer, context: createAIContext(aiPlayer) }))
+      .map(aiPlayer => ({ aiPlayer, context: createAIContext() }))
   );
 
   // AI players think while the human arranges, from their own cards only. This runs

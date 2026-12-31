@@ -18,7 +18,7 @@ function setUp({ cash = [100, 100, 100] } = {}) {
   }));
   const table = { state: { phase: 'arrangement', players, currentRound: 1, roundScores: null } };
   table.asked = [];
-  const requests = players.slice(1).map(aiPlayer => ({ aiPlayer, context: { myCash: aiPlayer.cash } }));
+  const requests = players.slice(1).map(aiPlayer => ({ aiPlayer, context: { difficulty: 'hard', numOpponents: 3 } }));
   table.stop = startAIArrangements(
     requests,
     (hand, context) => new Promise((resolve, reject) => table.asked.push({ hand, context, resolve, reject })),

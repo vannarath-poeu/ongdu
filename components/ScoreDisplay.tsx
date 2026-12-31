@@ -158,8 +158,8 @@ function Duel({ players, summary, isGameOver }: BoardProps) {
               <span className="text-right"><HandName player={opponent.player} layer={layer} /></span>
             </div>
             <div className="flex justify-between">
-              <div className={points < 0 ? 'opacity-75' : ''}><LayerCards player={you} layer={layer} size="score-lg" /></div>
-              <div className={points > 0 ? 'opacity-75' : ''}><LayerCards player={opponent.player} layer={layer} size="score-lg" /></div>
+              <LayerCards player={you} layer={layer} size="score-lg" />
+              <LayerCards player={opponent.player} layer={layer} size="score-lg" />
             </div>
           </section>
         );

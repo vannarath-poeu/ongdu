@@ -94,6 +94,12 @@ test('all expected errors have localized messages and stable worker-safe codes',
   }
 });
 
+test('net points show a sign, with a real minus, in both languages', () => {
+  for (const locale of ['km', 'en']) {
+    assert.deepEqual([-1.24, 8.1, 3, 0, -0.04].map(value => formatSigned(locale, value, 1)), ['−1.2', '+8.1', '+3', '0', '0']);
+  }
+});
+
 test('numbers use Latin digits and translating never mutates cards or rules results', () => {
   for (const locale of ['km', 'en']) {
     assert.match(formatNumber(locale, 1234), /1.*234/);

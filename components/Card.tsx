@@ -21,6 +21,9 @@ const suitColors: Record<Suit, string> = {
   spades: 'text-slate-900',
 };
 
+// The small print on the score board needs a darker red to stand out from the card.
+const scoreSuitColors: Record<Suit, string> = { ...suitColors, hearts: 'text-rose-700', diamonds: 'text-rose-700' };
+
 const sizeClasses = {
   xs: 'w-8 h-11 text-[8px]',
   sm: 'w-12 h-16 text-xs',
@@ -69,7 +72,7 @@ export default function Card({
       <div
         role="img"
         aria-label={cardLabel(card)}
-        className={`card-face ${sizeClasses[size]} relative flex shrink-0 flex-col items-center justify-center overflow-hidden rounded-[5px] border border-slate-300 bg-slate-50 text-[length:min(var(--card-w)*0.47,var(--card-h)*0.4)] ${card.isWild ? '' : suitColors[card.suit as Suit]}`}
+        className={`card-face ${sizeClasses[size]} relative flex shrink-0 flex-col items-center justify-center overflow-hidden rounded-[5px] border border-slate-300 bg-slate-50 text-[length:min(var(--card-w)*0.47,var(--card-h)*0.4)] ${card.isWild ? '' : scoreSuitColors[card.suit as Suit]}`}
       >
         {card.isWild ? <JokerFace joker={card.suit as Joker} compact={size === 'score'} /> : (
           <>

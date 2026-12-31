@@ -41,7 +41,7 @@ export function useLocale() {
     playerLabel: (player: Parameters<typeof formatPlayer>[1]) => formatPlayer(locale, player),
     number: (value: number, digits = 0) => formatNumber(locale, value, digits),
     money: (value: number) => formatMoney(locale, value),
-    signed: (value: number) => formatSigned(locale, value),
+    signed: (value: number, digits = 0) => formatSigned(locale, value, digits),
     placeLabel: (place: number) => formatPlace(locale, place),
     list: (items: string[]) => formatList(locale, items),
   };

@@ -3,11 +3,11 @@
 
 import type { Card, PlayerArrangement } from './types';
 import type { AIContext } from './ai';
-import type { AIWorkerRequest, AIWorkerResponse } from './ai.worker';
+import type { AIWorkerRequest, AIWorkerResponse, AIWorkerTask } from './ai.worker';
 
 // A worker can die without any event, so silence has to count as a failure.
-// The slowest request measured, a Hard discard, took up to about 1.6 s on a busy
-// laptop. 30 s leaves a phone almost 20 times that before we give up on it.
+// The slowest requests take about 50 ms on a laptop, and up to six are asked for at
+// once. 30 s leaves a phone about 100 times that before we give up on it.
 export const AI_REQUEST_TIMEOUT_MS = 30_000;
 
 type PendingRequest = {
@@ -56,14 +56,14 @@ export function createAIWorkerClient(createWorker: () => Worker, timeoutMs = AI_
     return started;
   };
 
-  const send = (type: AIWorkerRequest['type'], cards: Card[], context: AIContext) =>
+  const send = (task: AIWorkerTask) =>
     new Promise<PlayerArrangement | Card>((resolve, reject) => {
       const target = start(); // If this throws, the promise rejects.
-      const id = `${type}-${++requestCount}`;
+      const id = `${task.type}-${++requestCount}`;
       // The worker handles one request at a time, so if one is stuck, all are.
       const timer = setTimeout(() => stop(new Error(`The AI worker did not answer within ${timeoutMs} ms`)), timeoutMs);
       pending.set(id, { resolve, reject, timer });
-      target.postMessage({ type, id, cards, context } satisfies AIWorkerRequest);
+      target.postMessage({ ...task, id } satisfies AIWorkerRequest);
     });
 
   const cancelled = () => new DOMException('AI request cancelled', 'AbortError');
@@ -78,9 +78,11 @@ export function createAIWorkerClient(createWorker: () => Worker, timeoutMs = AI_
       }
     },
     getArrangement: (cards: Card[], context: AIContext) =>
-      send('arrangement', cards, context) as Promise<PlayerArrangement>,
+      send({ type: 'arrangement', cards, context }) as Promise<PlayerArrangement>,
     getDiscard: (cards: Card[], context: AIContext) =>
-      send('discard', cards, context) as Promise<Card>,
+      send({ type: 'discard', cards, context }) as Promise<Card>,
+    getBestHand: (cards: Card[], numOpponents: number) =>
+      send({ type: 'best-hand', cards, numOpponents }) as Promise<PlayerArrangement>,
     // Abandon unfinished work, but keep an idle worker for the next request.
     cancel: () => {
       if (pending.size > 0) stop(cancelled());
