@@ -7,11 +7,16 @@ export const { HandType } = load('lib/types.ts');
 
 const SUITS = { h: 'hearts', d: 'diamonds', c: 'clubs', s: 'spades' };
 
-// 'W 10h Kd' -> a wildcard, the ten of hearts and the king of diamonds.
+const JOKERS = { RJ: 'red-joker', BJ: 'black-joker', RBJ: 'red-black-joker' };
+
+// 'RJ 10h Kd' -> the Red Joker, the ten of hearts and the king of diamonds. RJ, BJ and
+// RBJ are the three Jokers. W is any Joker that the text does not name.
 export function cards(text) {
-  let wildcards = 0;
-  const parsed = text.trim().split(/\s+/).map(name => {
-    if (name === 'W') return { id: `wild-${++wildcards}`, suit: 'wild', rank: 'WILD', isWild: true };
+  const names = text.trim().split(/\s+/);
+  const unnamed = Object.keys(JOKERS).filter(name => !names.includes(name));
+  const parsed = names.map(name => {
+    const joker = JOKERS[name === 'W' ? unnamed.shift() : name];
+    if (joker) return { id: joker, suit: joker, rank: 'WILD', isWild: true };
     const [, rank, suit] = /^(10|[2-9JQKA])([hdcs])$/.exec(name) ?? assert.fail(`Unknown card: ${name}`);
     return { id: `${rank}-${SUITS[suit]}`, suit: SUITS[suit], rank, isWild: false };
   });

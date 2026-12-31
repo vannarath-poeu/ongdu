@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { arrange, cards, HandType, layers, player, rules } from './support/rules.mjs';
 
-// Cards are written as rank + suit (h, d, c, s). W is a wildcard.
+// Cards are written as rank + suit (h, d, c, s). RJ, BJ and RBJ are the
+// Red, Black and Red & Black Joker, and W is any Joker.
 // Each row: hand, type, points when it wins, result against, other hand.
 const {
   THREE_OF_KIND_PURE: PURE_TRIPLE,
@@ -111,6 +112,8 @@ const FOUR_NINES      = '9h 2d 3c / 9d 4h 2s / 9c 9s Kd';    // 4, 5, 8
 const ILLEGAL_FOUR_NINES = '9h 9d 9c / 9s 2d 3c / 4h 5c 6d'; // triple on top
 const THREE_WILDS     = 'W 3d Kc / W 5s 6h / W 8c 8d';       // 9, 9, triple
 const ILLEGAL_THREE_WILDS = 'W W W / 2h 3d 5c / 4s 6h Kd';   // wildcards on top
+const RED_NINE        = '2h 4d 7h / RJ Kd 10h / RBJ Qh Qd';   // 3, 9, triple
+const BLACK_NINE      = 'BJ 2s 5c / 9s 9c 3s / Ac Ks 4c';     // one color, wrong order
 const FOUL            = 'Kh Kd Kc / 2c 3s 5c / 4h 4s 6h';    // triple on top
 const OTHER_FOUL      = '3d 5d 6c / 8h 8s 8d / 10c 10d 4c';  // triple in the middle
 
@@ -174,7 +177,8 @@ const reorder = text => {
   return LAYER_ORDERS.map(order => order.map(i => parts[i]).join(' / '));
 };
 
-test('special hands are all three wildcards, four of a kind anywhere, or a Boom', () => {
+test('special hands are one color, all three wildcards, four of a kind anywhere, or a Boom', () => {
+  assert.equal(specialHandId(RED_NINE), 'single-color');
   assert.equal(specialHandId(THREE_WILDS), 'three-wildcards');
   assert.equal(specialHandId(FOUR_NINES), 'four-of-a-kind');
   assert.equal(specialHandId(BOOM_3), 'boom');
@@ -261,7 +265,7 @@ test('a hand with two fours of a kind counts the higher one', () => {
   checkMatchup(twoFours, 'Ah Ad Ac / As 3h 4d / 5c 6d 7h', [0, 10]);
 });
 
-test('three wildcards beat everything, four of a kind included', () => {
+test('three wildcards beat everything except Single Color, four of a kind included', () => {
   for (const hand of [THREE_WILDS, ILLEGAL_THREE_WILDS]) {
     for (const other of [TRIPLE_BOTTOM, FOUL, null, FOUR_NINES, ILLEGAL_FOUR_NINES, 'Ah Ad Ac / As 3h 4d / 5c 6d 7h', BOOM_3]) {
       checkMatchup(hand, other, [10, 0]);
@@ -298,6 +302,110 @@ test('three wildcards win in any layer order and are never a foul', () => {
     assert.equal(rules.compareArrangements(p, player('b', layers(STRAIGHT_BOTTOM))).player1TotalPoints, 10);
   }
   assert.ok(illegal > 0, 'none of these broke the layer order');
+});
+
+// Nine cards of each color, with every Joker that color allows.
+const SINGLE_COLORS = [
+  '2h 4d 7h / 9d Kd 10h / 3d Qh Qd',
+  'RJ 4d 7h / 9d Kd 10h / 3d Qh Qd',
+  'RBJ 4d 7h / 9d Kd 10h / 3d Qh Qd',
+  RED_NINE,
+  '2s 4c 7s / 9c Kc 10s / 3c Qs Qc',
+  'BJ 4c 7s / 9c Kc 10s / 3c Qs Qc',
+  'RBJ 4c 7s / 9c Kc 10s / 3c Qs Qc',
+  'BJ RBJ 7s / 9c Kc 10s / 3c Qs Qc',
+  BLACK_NINE,
+];
+
+test('Single Color is nine cards of one color, and the Red & Black Joker counts as either', () => {
+  for (const hand of SINGLE_COLORS) {
+    assert.deepEqual(specialHand(hand), { id: 'single-color', points: 10, value: 0 }, hand);
+    // Known from the deal, so it can be confirmed without arranging.
+    assert.equal(rules.getDealtSpecialHand(cards(hand.replaceAll('/', ' ')))?.id, 'single-color', hand);
+  }
+  for (const hand of [
+    'BJ 4d 7h / 9d Kd 10h / 3d Qh Qd',  // eight red cards and the Black Joker
+    'BJ RBJ 7h / 9d Kd 10h / 3d Qh Qd',
+    'RJ 4c 7s / 9c Kc 10s / 3c Qs Qc',  // eight black cards and the Red Joker
+    'RJ RBJ 7s / 9c Kc 10s / 3c Qs Qc',
+    '2s 4d 7h / 9d Kd 10h / 3d Qh Qd',  // one ordinary card of the other color
+  ]) assert.equal(specialHandId(hand), null, hand);
+  assert.equal(specialHandId('RJ BJ RBJ / 9d Kd 10h / 3d Qh Qd'), 'three-wildcards');
+});
+
+test('an unfinished arrangement of one color is not Single Color', () => {
+  const unfinished = layers(RED_NINE);
+  unfinished.top.cards[0] = null;
+  assert.equal(rules.getSpecialHand(unfinished), null);
+});
+
+test('Single Color wins in any order of its cards and is never a foul', () => {
+  let illegal = 0;
+  for (const hand of SINGLE_COLORS) {
+    const nine = cards(hand.replaceAll('/', ' '));
+    // Stepping through the cards gives different groups, and each is tried in every layer order.
+    for (const step of [1, 2, 4, 5, 7, 8]) {
+      const mixed = nine.map((_, i) => nine[(i * step) % 9]);
+      for (const order of LAYER_ORDERS) {
+        const p = player('a', arrange(order.flatMap(i => mixed.slice(i * 3, i * 3 + 3))));
+        if (!rules.validateArrangement(p.arrangement)) illegal++;
+        assert.equal(rules.isFoul(p), false);
+        assert.equal(rules.getSpecialHand(p.arrangement).id, 'single-color');
+        assert.equal(rules.compareArrangements(p, player('b', layers(STRAIGHT_BOTTOM))).player1TotalPoints, 10);
+      }
+    }
+  }
+  assert.ok(illegal > 0, 'none of these broke the layer order');
+});
+
+test('Single Color beats every other hand for 10 points, and draws with itself', () => {
+  for (const hand of SINGLE_COLORS) {
+    const others = [THREE_WILDS, ILLEGAL_THREE_WILDS, FOUR_NINES, 'Ah Ad Ac / As 3h 4d / 5c 6d 7h',
+      ...BOOMS.map(([, boom]) => boom), TRIPLE_BOTTOM, STRAIGHT_BOTTOM, FOUL, null];
+    for (const other of others) checkMatchup(hand, other, [10, 0]);
+    for (const other of SINGLE_COLORS) checkMatchup(hand, other, [0, 0]);
+  }
+});
+
+test('Single Color that also makes a Boom pays 10, whatever the Boom would pay', () => {
+  // As Booms these would pay 5 + 5 + 3 = 13 and 1 + 1 + 1 = 3.
+  for (const boom of ['Jh Qh Kh / Jd Qd Kd / 2h 3h 4h', '2h 3d 4h / 9d 10h Jd / 8h Ad Kh']) {
+    const evaluations = boom.split(' / ').map(layer => rules.evaluateHand(cards(layer)));
+    assert.ok(rules.getBoom(evaluations, false), boom);
+    for (const text of reorder(boom)) {
+      assert.equal(specialHandId(text), 'single-color', text);
+      checkMatchup(text, TRIPLE_BOTTOM, [10, 0]);
+      checkMatchup(text, BOOMS.at(-1)[1], [10, 0]);
+    }
+  }
+});
+
+// Counts hands without dealing them: whether a hand is Single Color depends only on
+// how many red and black cards it has and on which Jokers.
+test('Single Color is as rare as the deck implies', () => {
+  const choose = (n, k) => { let result = 1; for (let i = 0; i < k; i++) result = result * (n - i) / (i + 1); return result; };
+  const deck = rules.createDeck();
+  const reds = deck.filter(card => ['hearts', 'diamonds'].includes(card.suit));
+  const blacks = deck.filter(card => ['clubs', 'spades'].includes(card.suit));
+  const jokers = deck.filter(card => card.isWild);
+  const isSingleColor = nine => rules.getDealtSpecialHand(nine)?.id === 'single-color';
+  const count = (size, matches) => {
+    let matching = 0;
+    let all = 0;
+    for (let chosen = 0; chosen < 8; chosen++) {
+      const held = jokers.filter((_, i) => chosen & (1 << i));
+      for (let red = 0; red <= size - held.length; red++) {
+        const black = size - held.length - red;
+        const hands = choose(26, red) * choose(26, black);
+        all += hands;
+        if (matches([...held, ...reds.slice(0, red), ...blacks.slice(0, black)])) matching += hands;
+      }
+    }
+    return [matching, all];
+  };
+  assert.deepEqual(count(9, isSingleColor), [13_813_800, 6_358_402_050]); // 1 in 460
+  // Ten cards that can reach it with a discard: 1 in 73.
+  assert.deepEqual(count(10, ten => ten.some((_, i) => isSingleColor(ten.toSpliced(i, 1)))), [399_218_820, 29_248_649_430]);
 });
 
 test('four of a kind that also makes three Boom layers pays 10', () => {
@@ -393,11 +501,11 @@ test('bankrupt players are left out of scoring', () => {
   assert.deepEqual(rules.calculateRoundScores(players).map(score => [score.playerId, score.totalPoints]), [['a', 7], ['b', -7]]);
 });
 
-test('the deck is 52 ordinary cards and 3 wildcards, all different', () => {
+test('the deck is 52 ordinary cards and 3 different Jokers', () => {
   const deck = rules.createDeck();
   assert.equal(deck.length, 55);
   assert.equal(new Set(deck.map(card => card.id)).size, 55);
-  assert.equal(deck.filter(card => card.isWild).length, 3);
+  assert.deepEqual(deck.filter(card => card.isWild).map(card => card.suit), ['red-joker', 'black-joker', 'red-black-joker']);
   assert.equal(new Set(deck.filter(card => !card.isWild).map(card => `${card.rank} ${card.suit}`)).size, 52);
 });
 

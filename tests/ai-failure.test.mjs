@@ -102,7 +102,7 @@ test('the fallback arrangement is legal and uses every card, whatever order they
   }
 });
 
-test('the fallback discard comes from the hand and keeps wildcards', () => {
+test('the fallback discard comes from the hand and keeps Jokers', () => {
   const hand = cards('W W 5h 2c 3c 4d 9s 10h Jc 8d');
   assert.equal(getFallbackDiscard(hand).id, '5-hearts');
   assert.equal(hand.length, 10);

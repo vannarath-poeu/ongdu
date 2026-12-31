@@ -2,7 +2,7 @@
 
 ## Project purpose
 
-Ongdu is a browser-based, single-human-vs-AI implementation of a 2–6 player, three-layer card game inspired by Chinese poker. Players arrange nine cards into top, middle, and bottom three-card layers; the layers must be ordered from weakest to strongest, except in a special hand (three wildcards, four of a kind or a Boom). The canonical product rules are in `spec/ongdu.md`. When behavior, UI copy, and the spec disagree, inspect the current implementation and clarify the intended rule before changing scoring.
+Ongdu is a browser-based, single-human-vs-AI implementation of a 2–6 player, three-layer card game inspired by Chinese poker. Players arrange nine cards into top, middle, and bottom three-card layers; the layers must be ordered from weakest to strongest, except in a special hand (Single Color, three Jokers, four of a kind or a Boom). The canonical product rules are in `spec/ongdu.md`. When behavior, UI copy, and the spec disagree, inspect the current implementation and clarify the intended rule before changing scoring.
 
 The application is a Next.js 16 App Router project using React 19, TypeScript in strict mode, and Tailwind CSS 4. Game state and gameplay run client-side. There is no application server or game-state persistence.
 
@@ -76,7 +76,7 @@ AI and EV behavior is randomized through shuffling and sampling, so compare inva
 
 ## Rules, AI, and scoring workflow
 
-Treat changes to rules as cross-cutting. A hand-ranking or wildcard change may need coordinated updates in:
+Treat changes to rules as cross-cutting. A hand-ranking or Joker change may need coordinated updates in:
 
 1. `spec/ongdu.md` and user-visible descriptions;
 2. `HandType`, evaluations, comparisons, point values, fouls, and special hands in `lib/types.ts` and `lib/game-logic.ts`;
@@ -86,7 +86,7 @@ Treat changes to rules as cross-cutting. A hand-ranking or wildcard change may n
 
 `findBestArrangementByDifficulty` in `lib/ai.ts` picks the search: Easy uses the exhaustive `findBestArrangement` in the same file, while Medium and Hard use the EV logic in `lib/expected-value.ts`. A hand that can be played as a special hand takes a shared path at every level and in the helper (`rankSpecialHandLayouts`, `rankSpecialHandDiscards`), which ranks layouts by points won minus points lost. Special hands are detected only in `lib/game-logic.ts`; `getDealtSpecialHand` names the ones that need no arranging.
 
-Important current invariants include a 55-card deck, exactly three cards per layer, `top <= middle <= bottom`, a 10-point foul, special hands ranked three wildcards > four of a kind > Boom and paying their own points (at least 10 from a foul), special hands never fouling whatever their layer order (`isFoul`, not `validateArrangement`, decides fouls), pairwise zero-sum cash changes, and game end when any player reaches zero or less. One wildcard can complete a same-suit J-Q-K, which ranks below three of a kind with wildcards, and takes the suit of the other two cards for the same-suit bonus; two wildcards always make three of a kind. Wildcards do not count towards four of a kind and rule out a Boom. Use the implementation and spec together when resolving edge cases.
+Important current invariants include a 55-card deck, exactly three cards per layer, `top <= middle <= bottom`, a 10-point foul, special hands ranked Single Color > three Jokers > four of a kind > Boom and paying their own points (at least 10 from a foul), special hands never fouling whatever their layer order (`isFoul`, not `validateArrangement`, decides fouls), pairwise zero-sum cash changes, and game end when any player reaches zero or less. One Joker can complete a same-suit J-Q-K, which ranks below three of a kind with Jokers, and takes the suit of the other two cards for the same-suit bonus; two Jokers always make three of a kind. Jokers do not count towards four of a kind and rule out a Boom. The three Jokers (`red-joker`, `black-joker`, `red-black-joker`, stored in `Card.suit`) are equal in every layer; their color matters only for Single Color. Some internal names still say "wild"; player-facing text must say Joker. Use the implementation and spec together when resolving edge cases.
 
 Worker requests are correlated by generated IDs and return promises. If adding a worker operation, update the request/response unions and handler in `lib/ai.worker.ts` together with `lib/ai-worker-client.ts`, which sends requests and rejects or cleans up outstanding work on errors, timeout, cancel and unmount. The hook only creates and disposes the client.
 

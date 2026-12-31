@@ -11,22 +11,23 @@ Ongdu is a 2-6 player card game based off chinese poker, where you rearrange a h
 
 ## 2. Deck Composition
 
-The deck consists of the standard 2 to Ace (4 suits) plus 3 wildcards. The total number of cards is hence 55.
+The deck consists of the standard 2 to Ace (4 suits) plus 3 Jokers. The total number of cards is hence 55.
 
 **Standard Cards:** 52 (2-Ace, 4 suits: Hearts, Diamonds, Clubs, Spades)  
-**Wildcards:** 3  
+**Jokers:** 3, all different: the Red Joker, the Black Joker and the Red & Black Joker  
 **Total Cards:** 55
 
-### 2.1 Wildcard Rules
-- Can wildcards substitute for any card? Yes, within a layer, as described below
-- Do wildcards have special properties or restrictions? Yes. They do not count towards 4 of a kind, a hand with a wildcard cannot be a Boom, and holding all three is a special hand (see 6.2)
-- Are there visual distinctions for wildcards? No
-- One wildcard in a layer makes the best hand it can with the other two cards:
-  - Two cards of the same rank: three of a kind with wildcards.
-  - Two different face cards of the same suit: J-Q-K of one suit with a wildcard.
+### 2.1 Joker Rules
+- Can Jokers substitute for any card? Yes, within a layer, as described below. All three are equal there: any Joker can stand for any card, whatever its color. The Red Joker with the 2 and 5 of spades gets the same-suit bonus
+- When does the color of a Joker matter? Only for Single Color (see 6.2). The Red Joker is red, the Black Joker is black, and the Red & Black Joker counts as either
+- Do Jokers have special properties or restrictions? Yes. They do not count towards 4 of a kind, a hand with a Joker cannot be a Boom, and holding all three is a special hand (see 6.2)
+- Are there visual distinctions for Jokers? Yes. Each has its own colors and suit symbols (hearts and diamonds, spades and clubs, or both) and its own name, so that they can be told apart without seeing color
+- One Joker in a layer makes the best hand it can with the other two cards:
+  - Two cards of the same rank: three of a kind with Jokers.
+  - Two different face cards of the same suit: J-Q-K of one suit with a Joker.
   - Two different face cards of different suits: three face cards.
   - Any other two cards: a sum of 9. If those two cards share a suit, it gets the same-suit bonus.
-- Two wildcards and any card are always three of a kind of that card's rank, face cards included: two wildcards and a King are three Kings, not J-Q-K.
+- Two Jokers and any card are always three of a kind of that card's rank, face cards included: two Jokers and a King are three Kings, not J-Q-K.
 
 ## 3. Game Setup
 
@@ -49,10 +50,10 @@ Card distribution by the number of players:
 Each player needs to stack up 3 layers of 3 cards. Once done, they take turn to compare against another player, layer by layer. The points scored will be used to settle the payment. Repeat until finish comparison.
 
 ### 4.1 Three-Card Hand Types (Ranked from highest to lowest)
-1. Three of a kind without wildcards (Card number rank for tiebreaker)
-2. Straight Flush: Jack, Queen and King of one suit, without wildcards. All of these tie, whatever the suit
-3. Three of a kind with one or two wildcards (Card number rank for tiebreaker, the same rank ties)
-4. Straight Flush completed by one wildcard: a wildcard and two different face cards of one suit. All of these tie
+1. Three of a kind without Jokers (Card number rank for tiebreaker)
+2. Straight Flush: Jack, Queen and King of one suit, without Jokers. All of these tie, whatever the suit
+3. Three of a kind with one or two Jokers (Card number rank for tiebreaker, the same rank ties)
+4. Straight Flush completed by one Joker: a Joker and two different face cards of one suit. All of these tie
 5. Three face cards: any other mix of Jacks, Queens and Kings, including J-Q-K of mixed suits. All of these tie
 6. Sum of three cards modulo 10 i.e. 0-9, where 9 is best and 0 is the smallest (Jack, Queen and King are valued at 10, Ace at 1). The same number ties, whatever the suits
 
@@ -62,7 +63,7 @@ For three of a kind, Ace is the highest rank and 2 the lowest.
 - Top layer cannot be better than middle or bottom layers.
 - Middle layer cannot be better than bottom layer. 
 - What happens if player violates layer ordering? Invalid hand and automatic 10 points against another player.
-- Exception: special hands (see 6.2) are never an invalid hand, whatever the order of the layers. 4 of a kind and three wildcards need no arranging at all.
+- Exception: special hands (see 6.2) are never an invalid hand, whatever the order of the layers. Single Color, three Jokers and 4 of a kind need no arranging at all.
 
 ## 5. Gameplay Flow
 
@@ -95,15 +96,15 @@ For three of a kind, Ace is the highest rank and 2 the lowest.
 ## 6. Scoring System
 
 The scoring system allocates points as follow:
-1. Three of a kind without wildcards - 5 points
-2. Straight Flush (Jack, Queen and King of one suit) without wildcards - 5 points
-3. Three of a kind with wildcards - 5 points
-4. Straight Flush completed by one wildcard - 5 points
+1. Three of a kind without Jokers - 5 points
+2. Straight Flush (Jack, Queen and King of one suit) without Jokers - 5 points
+3. Three of a kind with Jokers - 5 points
+4. Straight Flush completed by one Joker - 5 points
 5. Three face cards - 3 points
-6. Sum of three cards modulo 10 - 1 point (or 3 if they are of the same suit; a wildcard takes the suit of the other two cards)
+6. Sum of three cards modulo 10 - 1 point (or 3 if they are of the same suit; a Joker takes the suit of the other two cards)
 
 In short, when comparing a layer and player A beats player B, they get the total points of the layers defined above.
-For 1 and 3, the higher rank wins. Two hands of type 3 with the same rank tie, for example 7-7-wildcard and 7-wildcard-wildcard. A tied layer scores no points for either player.
+For 1 and 3, the higher rank wins. Two hands of type 3 with the same rank tie, for example 7-7-Joker and 7-Joker-Joker. A tied layer scores no points for either player.
 
 ### 6.1 Layer-by-Layer Comparison
 For each pair of players (Player A vs Player B):
@@ -114,9 +115,10 @@ For each pair of players (Player A vs Player B):
 ### 6.2 Special Hands
 From highest to lowest:
 
-1. **Three wildcards**: all three wildcards are among the player's 9 cards. 10 points per opponent. Only one player can hold it.
-2. **4 of a kind**: four cards of one rank among the player's 9 cards, not counting wildcards. 10 points per opponent. Between two of them the higher rank wins, with Ace highest.
-3. **Boom**: no wildcard anywhere in the 9 cards, and each of the three layers is one of the hands below. It pays the total of its three layers' normal points, so 3 to 15 and always odd:
+1. **Single Color**: all 9 cards are one color. 10 points per opponent. Red is hearts, diamonds, the Red Joker and the Red & Black Joker. Black is clubs, spades, the Black Joker and the Red & Black Joker. Eight red cards with the Black Joker are not Single Color. Nothing beats it, and two players who both have it draw, whatever their cards.
+2. **Three Jokers**: all three Jokers are among the player's 9 cards. 10 points per opponent. Only one player can hold it.
+3. **4 of a kind**: four cards of one rank among the player's 9 cards, not counting Jokers. 10 points per opponent. Between two of them the higher rank wins, with Ace highest.
+4. **Boom**: no Joker anywhere in the 9 cards, and each of the three layers is one of the hands below. It pays the total of its three layers' normal points, so 3 to 15 and always odd:
    - a sum of 9: 1 point, or 3 if the cards share a suit
    - three face cards: 3 points
    - Jack, Queen and King of one suit: 5 points
@@ -128,14 +130,15 @@ Between two Booms the higher total wins. If the totals are equal, compare the st
 - Two Booms of 3 points always draw, because every layer is a 9.
 
 What a special hand collects:
-- Against another special hand, the higher one wins and collects its own points. A Boom never ranks above three wildcards or 4 of a kind, whatever its total: 4 of a kind against a 13-point Boom wins 10.
+- Against another special hand, the higher one wins and collects its own points. A Boom never ranks above Single Color, three Jokers or 4 of a kind, whatever its total: 4 of a kind against a 13-point Boom wins 10.
 - Against an ordinary hand, it collects its own points. The layers are not compared.
 - Against an invalid hand, it collects its own points, but at least 10.
 
 Arranging a special hand:
-- With 4 of a kind or three wildcards, the player does not have to arrange the cards: the hand can be confirmed as dealt, and cards that are not placed fill the empty slots automatically.
+- With Single Color, three Jokers or 4 of a kind, the player does not have to arrange the cards: the hand can be confirmed as dealt, and cards that are not placed fill the empty slots automatically.
 - A Boom has to be built by the player, but its three layers may be in any order. Cards that could make a Boom but are arranged as something else are an ordinary hand, and can be invalid.
-- A hand with 4 of a kind that also makes three Boom layers counts as 4 of a kind and pays 10. A hand with three wildcards and 4 of a kind counts as three wildcards.
+- A hand with 4 of a kind that also makes three Boom layers counts as 4 of a kind and pays 10. A hand with three Jokers and 4 of a kind counts as three Jokers. A hand of one color that also makes three Boom layers counts as Single Color and pays 10, even if the Boom would pay more.
+- With 6 players, the starting player may discard one of 10 cards to reach a special hand.
 
 ### 6.3 Invalid Hand (Foul)
 Fixed penalty amount of 10 points per opponent, or the points of the opponent's special hand if that is more. Two invalid hands draw. A special hand is never a foul.
@@ -158,11 +161,11 @@ No.
 
 ## 8. Special Rules & Edge Cases
 
-### 8.1 Wildcard Interaction
-- Can multiple wildcards be in the same layer? Yes
-- Wildcard value in tiebreakers? None. A three of a kind with wildcards is compared by its rank, however many wildcards it has. It always loses to a three of a kind without wildcards
-- Three wildcards in one layer? Only possible in a special hand, so the layer is never compared
-- Visual representation of wildcard substitution? Joker
+### 8.1 Joker Interaction
+- Can multiple Jokers be in the same layer? Yes
+- Joker value in tiebreakers? None. A three of a kind with Jokers is compared by its rank, however many Jokers it has. It always loses to a three of a kind without Jokers
+- Three Jokers in one layer? Only possible in a special hand, so the layer is never compared
+- Visual representation of Joker substitution? None: the Joker itself is shown
 
 
 ## 9. User Interface Requirements

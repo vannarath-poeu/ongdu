@@ -9,7 +9,7 @@ const { errorMessages, UIError } = load('lib/i18n/errors.ts');
 const { HandType } = load('lib/types.ts');
 const { evaluateHand, createDeck } = load('lib/game-logic.ts');
 const card = (rank, suit = 'hearts') => ({ id: `${rank}-${suit}`, rank, suit, isWild: rank === 'WILD' });
-const wild = { id: 'wild-1', rank: 'WILD', suit: 'wild', isWild: true };
+const wild = card('WILD', 'red-joker');
 
 test('every English message has Khmer text and exactly matching placeholders', () => {
   assert.deepEqual(Object.keys(en).sort(), Object.keys(km).sort());
@@ -18,6 +18,11 @@ test('every English message has Khmer text and exactly matching placeholders', (
     if (key !== 'cardName') assert.match(km[key], /[\u1780-\u17ff]/, key);
     assert.deepEqual(placeholders(en[key]), placeholders(km[key]), key);
   }
+});
+
+test('no message still says wildcard', () => {
+  for (const text of Object.values(en)) assert.doesNotMatch(text, /\bwild/i);
+  for (const text of Object.values(km)) assert.doesNotMatch(text, /\bwild|ជំនួស/i);
 });
 
 test('complete sentence parameters survive a language change without changing stored messages', () => {
@@ -58,17 +63,19 @@ test('hand descriptions use evaluation data, including every hand category', () 
   const cards = cases[5];
   assert.match(formatHand('en', evaluateHand(cards), cards), /same suit/);
   const label = cards => formatHand('en', evaluateHand(cards), cards);
-  assert.equal(label([wild, wild, card('K')]), 'Three of a kind (with wild): K');
-  assert.equal(label([wild, wild, wild]), 'Three wildcards');
-  assert.equal(label([wild, card('J'), card('Q')]), 'Straight Flush J-Q-K (with wild)');
-  assert.equal(label([wild, card('2'), card('5')]), 'Sum: 9 (wild, same suit)');
-  assert.match(formatHand('km', evaluateHand(cases[6]), cases[6]), /បៀជំនួស/);
+  assert.equal(label([wild, wild, card('K')]), 'Three of a kind (with Joker): K');
+  assert.equal(label([wild, wild, wild]), 'Three Jokers');
+  assert.equal(label([wild, card('J'), card('Q')]), 'Straight Flush J-Q-K (with Joker)');
+  assert.equal(label([wild, card('2'), card('5')]), 'Sum: 9 (Joker, same suit)');
+  assert.match(formatHand('km', evaluateHand(cases[6]), cases[6]), /ចូកឃ័រ/);
 });
 
 test('card notation stays recognizable while spoken names and built-in player names switch', () => {
   assert.equal(formatCard('en', card('J')), 'J of hearts');
   assert.match(formatCard('km', card('J')), /J/);
-  assert.equal(formatCard('en', wild), 'Wildcard');
+  const jokers = ['red-joker', 'black-joker', 'red-black-joker'].map(joker => card('WILD', joker));
+  assert.deepEqual(jokers.map(joker => formatCard('en', joker)), ['Red Joker', 'Black Joker', 'Red & Black Joker']);
+  assert.equal(new Set(jokers.map(joker => formatCard('km', joker))).size, 3);
   const human = { id: 'human', name: 'You', isHuman: true };
   const opponent = { id: 'ai-0', name: 'Dragon', isHuman: false };
   assert.equal(formatPlayer('en', opponent), 'Dragon');

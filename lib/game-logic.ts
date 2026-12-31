@@ -3,6 +3,7 @@
 import {
   Card,
   Suit,
+  Joker,
   Rank,
   Player,
   PlayerArrangement,
@@ -17,8 +18,9 @@ import {
 
 const SUITS: Suit[] = ['hearts', 'diamonds', 'clubs', 'spades'];
 const RANKS: Rank[] = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+export const JOKERS: Joker[] = ['red-joker', 'black-joker', 'red-black-joker'];
 
-// Create a full deck of 55 cards (52 standard + 3 wildcards)
+// Create a full deck of 55 cards (52 standard + 3 Jokers)
 export function createDeck(): Card[] {
   const deck: Card[] = [];
   
@@ -34,11 +36,11 @@ export function createDeck(): Card[] {
     }
   }
   
-  // 3 Wildcards (Jokers)
-  for (let i = 1; i <= 3; i++) {
+  // 3 different Jokers
+  for (const joker of JOKERS) {
     deck.push({
-      id: `wild-${i}`,
-      suit: 'wild',
+      id: joker,
+      suit: joker,
       rank: 'WILD',
       isWild: true,
     });
@@ -236,7 +238,7 @@ function evaluateHandCore(cards: Card[]): HandEvaluation {
     return {
       type: HandType.THREE_OF_KIND_WILD,
       value: threeOfKind.rankValue,
-      description: ordinary ? `Three of a kind (with wild): ${ordinary.rank}s` : 'Three wildcards',
+      description: ordinary ? `Three of a kind (with Joker): ${ordinary.rank}s` : 'Three Jokers',
     };
   }
   
@@ -245,7 +247,7 @@ function evaluateHandCore(cards: Card[]): HandEvaluation {
     return {
       type: HandType.STRAIGHT_FLUSH_JQK_WILD,
       value: 0,
-      description: 'Straight Flush J-Q-K (with wild)',
+      description: 'Straight Flush J-Q-K (with Joker)',
     };
   }
   
@@ -267,7 +269,7 @@ function evaluateHandCore(cards: Card[]): HandEvaluation {
     return {
       type: HandType.SUM_MODULO,
       value: 9, // Wildcard guarantees minimum of 9 (best sum)
-      description: sameSuit ? 'Sum: 9 (wild, same suit)' : 'Sum: 9 (wild)',
+      description: sameSuit ? 'Sum: 9 (Joker, same suit)' : 'Sum: 9 (Joker)',
       isSameSuit: sameSuit,
     };
   }
@@ -575,8 +577,26 @@ export function getFourOfAKindRank(cards: Card[]): number {
   return Math.max(0, ...ranks.map(getComparisonRankValue));
 }
 
+// The color each suit and Joker has. The Red & Black Joker counts as either one.
+const CARD_COLORS: Record<Card['suit'], 'red' | 'black' | 'either'> = {
+  'hearts': 'red',
+  'diamonds': 'red',
+  'red-joker': 'red',
+  'clubs': 'black',
+  'spades': 'black',
+  'black-joker': 'black',
+  'red-black-joker': 'either',
+};
+
+// Nine cards of one color. Fewer cards, as in an unfinished arrangement, do not count.
+function isSingleColor(cards: Card[]): boolean {
+  const colors = new Set(cards.map(card => CARD_COLORS[card.suit]));
+  return cards.length === 9 && !(colors.has('red') && colors.has('black'));
+}
+
 // The special hand that wins as dealt, without arranging the cards, if there is one
 export function getDealtSpecialHand(cards: Card[]): SpecialHand | null {
+  if (isSingleColor(cards)) return { id: 'single-color', points: 10, value: 0 };
   if (cards.filter(c => c.isWild).length === 3) return { id: 'three-wildcards', points: 10, value: 0 };
   const rank = getFourOfAKindRank(cards);
   return rank > 0 ? { id: 'four-of-a-kind', points: 10, value: rank } : null;
@@ -594,6 +614,7 @@ export function getSpecialHand(arrangement: PlayerArrangement): SpecialHand | nu
 }
 
 const SPECIAL_HAND_STRENGTH: Record<SpecialHand['id'], number> = {
+  'single-color': 4,
   'three-wildcards': 3,
   'four-of-a-kind': 2,
   'boom': 1,

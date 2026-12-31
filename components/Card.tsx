@@ -2,7 +2,8 @@
 
 import { useLocale } from '@/lib/i18n/context';
 
-import { Card as CardType } from '@/lib/types';
+import { Card as CardType, Joker, Suit } from '@/lib/types';
+import JokerFace from './JokerFace';
 
 interface CardProps {
   card: CardType | null;
@@ -12,20 +13,18 @@ interface CardProps {
   size?: 'xs' | 'sm' | 'md' | 'fit';
 }
 
-const suitSymbols: Record<string, string> = {
+const suitSymbols: Record<Suit, string> = {
   hearts: '♥',
   diamonds: '♦',
   clubs: '♣',
   spades: '♠',
-  wild: '★',
 };
 
-const suitColors: Record<string, string> = {
+const suitColors: Record<Suit, string> = {
   hearts: 'text-rose-600',
   diamonds: 'text-rose-600',
   clubs: 'text-slate-900',
   spades: 'text-slate-900',
-  wild: 'text-amber-500',
 };
 
 const sizeClasses = {
@@ -68,10 +67,6 @@ export default function Card({
     );
   }
 
-  const suitSymbol = suitSymbols[card.suit];
-  const colorClass = suitColors[card.suit];
-  const displayRank = card.isWild ? 'W' : card.rank;
-
   return (
     <div
       onClick={isDisabled ? undefined : onClick}
@@ -97,12 +92,22 @@ export default function Card({
           : ''
         }
         ${isDisabled ? 'opacity-50 cursor-not-allowed' : ''}
-        ${card.isWild ? 'bg-gradient-to-br from-amber-50 to-amber-100 border-amber-300' : ''}
       `}
     >
+      {card.isWild ? <JokerFace joker={card.suit as Joker} /> : <OrdinaryFace card={card} size={size} />}
+    </div>
+  );
+}
+
+function OrdinaryFace({ card, size }: { card: CardType; size: CardProps['size'] }) {
+  const suitSymbol = suitSymbols[card.suit as Suit];
+  const colorClass = suitColors[card.suit as Suit];
+
+  return (
+    <>
       {/* Top left rank/suit */}
       <div className={`flex flex-col items-start leading-none ${colorClass}`}>
-        <span className={`font-bold ${size === 'fit' ? 'text-[length:calc(var(--card-h)*0.32)]' : ''}`}>{displayRank}</span>
+        <span className={`font-bold ${size === 'fit' ? 'text-[length:calc(var(--card-h)*0.32)]' : ''}`}>{card.rank}</span>
         <span className={size === 'fit' ? 'text-[length:calc(var(--card-h)*0.4)]' : 'text-lg -mt-1'}>{suitSymbol}</span>
       </div>
       
@@ -114,16 +119,10 @@ export default function Card({
       {/* Bottom right rank/suit (inverted). The other sizes have no room for it. */}
       {size === 'md' && (
         <div className={`flex flex-col items-end leading-none rotate-180 ${colorClass}`}>
-          <span className="font-bold">{displayRank}</span>
+          <span className="font-bold">{card.rank}</span>
           <span className="text-lg -mt-1">{suitSymbol}</span>
         </div>
       )}
-
-      {/* Wild card glow effect */}
-      {card.isWild && (
-        <div className="absolute inset-0 bg-gradient-to-br from-amber-400/10 to-orange-400/10 pointer-events-none" />
-      )}
-    </div>
+    </>
   );
 }
-

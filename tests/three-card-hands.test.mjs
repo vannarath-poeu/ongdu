@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { allThreeCardHands, buildSnapshot, compareSnapshots, describeHand, snapshotUrl } from './support/hand-snapshot.mjs';
-import { cardName, HandType, rules } from './support/rules.mjs';
+import { cardName, cards, HandType, rules } from './support/rules.mjs';
 
 test('all 26,235 three-card hands keep their type, value, points and strength', () => {
   assert.equal(allThreeCardHands().length, 26_235);
@@ -24,7 +24,7 @@ test('each kind of hand occurs as often as the rules imply', () => {
   assert.deepEqual(counts, {
     'THREE_OF_KIND_PURE 5': 52,
     'STRAIGHT_FLUSH_JQK 5': 4,
-    'THREE_OF_KIND_WILD 5': 391, // 390, and the three wildcards
+    'THREE_OF_KIND_WILD 5': 391, // 390, and the three Jokers
     'STRAIGHT_FLUSH_JQK_WILD 5': 36,
     'THREE_FACE_CARDS 3': 312,
     'SUM_MODULO 1': 23_400,
@@ -41,4 +41,24 @@ test('the order of the cards within a hand never matters', () => {
     const reordered = i % 2 ? [c, a, b] : [b, c, a];
     assert.equal(describeHand(reordered), expected[i], reordered.map(cardName).join(' '));
   });
+});
+
+test('all three Jokers give the same result with any other cards', () => {
+  const deck = rules.createDeck();
+  const jokers = deck.filter(card => card.isWild);
+  const ordinary = deck.filter(card => !card.isWild);
+  assert.equal(jokers.length, 3);
+  rules.clearHandEvaluationCache();
+  const checkAlike = hands => {
+    const [first, ...others] = hands.map(hand => rules.evaluateHand(hand));
+    for (const other of others) assert.deepEqual(other, first, hands[0].map(cardName).join(' '));
+  };
+  ordinary.forEach((a, i) => {
+    checkAlike(jokers.map(left => [...jokers.filter(joker => joker !== left), a]));
+    for (const b of ordinary.slice(i + 1)) checkAlike(jokers.map(joker => [joker, a, b]));
+  });
+  // The color of the Joker does not matter for the same-suit bonus.
+  for (const text of ['RJ 2s 5s', 'BJ 2s 5s', 'RBJ 2s 5s']) {
+    assert.equal(rules.getHandPoints(rules.evaluateHand(cards(text))), 3, text);
+  }
 });

@@ -3,7 +3,7 @@
 #
 # "strength" lines list the possible results from weakest to strongest.
 # The other lines cover all 26,235 hands, grouped by rank. "suited" means that all
-# the ordinary cards (two or more) share a suit. W is a wildcard.
+# the ordinary cards (two or more) share a suit. W is any of the three Jokers.
 
 strength 01: SUM_MODULO 0
 strength 02: SUM_MODULO 1

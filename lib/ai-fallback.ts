@@ -14,7 +14,7 @@ export function getFallbackArrangement(hand: Card[]): PlayerArrangement {
   return { top: { cards: top }, middle: { cards: middle }, bottom: { cards: bottom } };
 }
 
-// Any card may be discarded, but do not throw away a wildcard.
+// Any card may be discarded, but do not throw away a Joker.
 export function getFallbackDiscard(hand: Card[]): Card {
   return hand.find(card => !card.isWild) ?? hand[0];
 }

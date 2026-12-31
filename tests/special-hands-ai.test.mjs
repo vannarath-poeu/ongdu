@@ -16,6 +16,7 @@ const context = difficulty => ({
 for (const [name, hand] of [
   ['four of a kind', '9h 9d 9c 9s 2d 3c 4h 5c 6d'],
   ['three wildcards', 'W W W 9s 2d 3c 4h 5c 6d'],
+  ['Single Color', 'RJ 9h 2d 3d 4h 5h 6d Kd Kh'],
 ]) {
   test(`${name} is estimated at 10 points per opponent, less the rare losses`, () => {
     const results = findBestArrangementsByEV(cards(hand), 3, 4, 300);
@@ -95,3 +96,39 @@ for (const difficulty of ['easy', 'medium', 'hard']) {
     assert.equal(chooseCardToDiscardByDifficulty(fourOrBoom, context(difficulty)).rank, 'K');
   });
 }
+
+for (const difficulty of ['easy', 'medium', 'hard']) {
+  test(`${difficulty} AI discards the only card that leaves Single Color, and plays it`, () => {
+    for (const [text, discarded] of [
+      ['2h 4d 7h 9d Kd 10h 3d Qh 5d 8s', '8-spades'],
+      ['2s 4c 7s 9c Kc 10s 3c Qs 5c 8h', '8-hearts'],
+      ['RJ RBJ 7h 9d Kd 10h 3d Qh 5d 8s', '8-spades'],
+      // The wrong Joker is the card to give up, however useful it is in a layer.
+      ['BJ 4d 7h 9d Kd 10h 3d Qh Qd 5d', 'black-joker'],
+      // Three Jokers pay the same, but Single Color ranks above them.
+      ['RJ RBJ BJ 4c 7s 9c Kc 10s 3c Qs', 'red-joker'],
+    ]) {
+      const ten = cards(text);
+      const discard = chooseCardToDiscardByDifficulty(ten, context(difficulty));
+      assert.equal(discard.id, discarded, text);
+      const nine = ten.filter(card => card.id !== discard.id);
+      const arrangement = findBestArrangementByDifficulty(nine, context(difficulty));
+      assert.deepEqual(ids(getCardsFromArrangement(arrangement)), ids(nine));
+      assert.equal(getSpecialHand(arrangement).id, 'single-color');
+    }
+  });
+
+  test(`${difficulty} AI gives up Single Color for a Boom of 15`, () => {
+    const ten = cards('Jh Qh Kh Jd Qd Kd 7h 7d 2h 7s');
+    assert.equal(chooseCardToDiscardByDifficulty(ten, context(difficulty)).id, '2-hearts');
+  });
+}
+
+test('the helper recommends the discard that leaves Single Color', () => {
+  const results = findBestArrangementsByEVFor10(cards('BJ 4d 7h 9d Kd 10h 3d Qh Qd 5d'), 1, 4, 50);
+  assert.equal(results.length, 4);
+  for (const { arrangement, discardedCard } of results) {
+    assert.equal(discardedCard.id, 'black-joker');
+    assert.equal(getSpecialHand(arrangement).id, 'single-color');
+  }
+});

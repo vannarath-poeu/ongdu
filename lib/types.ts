@@ -3,9 +3,13 @@
 export type Suit = 'hearts' | 'diamonds' | 'clubs' | 'spades';
 export type Rank = '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | 'J' | 'Q' | 'K' | 'A';
 
+// The three Jokers, one of each. In a layer they are all the same wildcard. Their
+// color matters only for Single Color.
+export type Joker = 'red-joker' | 'black-joker' | 'red-black-joker';
+
 export interface Card {
   id: string;
-  suit: Suit | 'wild';
+  suit: Suit | Joker;         // Rank and suit together identify every card of the deck
   rank: Rank | 'WILD';
   isWild: boolean;
 }
@@ -96,7 +100,7 @@ export interface MatchupResult {
 
 
 export interface SpecialHand {
-  id: 'three-wildcards' | 'four-of-a-kind' | 'boom';
+  id: 'single-color' | 'three-wildcards' | 'four-of-a-kind' | 'boom';
   points: number;             // Won from each opponent
   value: number;              // Decides between two of the same kind: rank or Boom total
   layers?: HandEvaluation[];  // Boom only, strongest first: decides between equal totals

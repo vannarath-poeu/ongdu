@@ -16,23 +16,29 @@ test('accepts nine or ten reviewed cards and creates unique domain IDs', () => {
   assert.ok(hand.every(card => !card.isWild));
 });
 
-test('rejects wrong counts, missing values, duplicates and too many wildcards', () => {
+test('rejects wrong counts, missing values, duplicates and Jokers used twice', () => {
   assert.match(validateDetectedCards(validHand().slice(0, 8)), /exactly 9 or 10/);
   const cards = validHand();
   cards[0].rank = '';
   assert.match(validateDetectedCards(cards), /rank and suit/);
   cards[0] = { ...cards[1] };
   assert.match(validateDetectedCards(cards), /Duplicate/);
-  for (let i = 0; i < 4; i++) cards[i] = { ...cards[i], rank: 'WILD', suit: '' };
-  assert.match(validateDetectedCards(cards), /Maximum 3/);
-  assert.throws(() => detectedCardsToHand(cards), /Maximum 3/);
+  for (let i = 0; i < 2; i++) cards[i] = { ...cards[i], rank: 'WILD', suit: 'red-joker' };
+  assert.match(validateDetectedCards(cards), /only one of each Joker/);
+  assert.throws(() => detectedCardsToHand(cards), /only one of each Joker/);
+  cards[0] = { ...cards[0], suit: '' };
+  assert.match(validateDetectedCards(cards), /rank and suit/, 'which Joker it is must be known');
+  cards[0] = { ...cards[0], rank: '2', suit: 'red-joker' };
+  assert.match(validateDetectedCards(cards), /rank and suit/);
 });
 
-test('wildcards receive the game wildcard suit without requiring a printed suit', () => {
+test('a reviewed hand keeps which Joker each one is', () => {
   const cards = validHand();
-  for (let i = 0; i < 3; i++) cards[i] = { ...cards[i], rank: 'WILD', suit: '' };
+  const jokers = ['red-joker', 'black-joker', 'red-black-joker'];
+  jokers.forEach((suit, i) => { cards[i] = { ...cards[i], rank: 'WILD', suit }; });
   const hand = detectedCardsToHand(cards);
-  assert.ok(hand.slice(0, 3).every(card => card.isWild && card.suit === 'wild' && card.rank === 'WILD'));
+  assert.deepEqual(hand.slice(0, 3).map(card => card.suit), jokers);
+  assert.ok(hand.slice(0, 3).every(card => card.isWild && card.rank === 'WILD'));
 });
 
 test('isolates separated card faces and sorts by row then column', () => {
