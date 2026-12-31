@@ -18,10 +18,15 @@ The deck consists of the standard 2 to Ace (4 suits) plus 3 wildcards. The total
 **Total Cards:** 55
 
 ### 2.1 Wildcard Rules
-- Can wildcards substitute for any card? Yes
-- Do wildcards have special properties or restrictions? No
+- Can wildcards substitute for any card? Yes, within a layer, as described below
+- Do wildcards have special properties or restrictions? Yes. They do not count towards 4 of a kind or towards the "9 or better" special hand, and holding all three is a special hand (see 6.2)
 - Are there visual distinctions for wildcards? No
-- Once a wild card is introduced into a layer, it can represent any card. Hence, minimum value of the layer becomes. It can be higher if it's 3 face cards or 3 of a kind.
+- One wildcard in a layer makes the best hand it can with the other two cards:
+  - Two cards of the same rank: three of a kind with wildcards.
+  - Two different face cards of the same suit: J-Q-K of one suit with a wildcard.
+  - Two different face cards of different suits: three face cards.
+  - Any other two cards: a sum of 9. If those two cards share a suit, it gets the same-suit bonus.
+- Two wildcards and any card are always three of a kind of that card's rank, face cards included: two wildcards and a King are three Kings, not J-Q-K.
 
 ## 3. Game Setup
 
@@ -45,17 +50,19 @@ Each player needs to stack up 3 layers of 3 cards. Once done, they take turn to 
 
 ### 4.1 Three-Card Hand Types (Ranked from highest to lowest)
 1. Three of a kind without wildcards (Card number rank for tiebreaker)
-2. Straight Flush (Jack, Queen and King only) - Can be tied
-3. Straight (Jack, Queen and King only) - Can be tied
-4. Three of a kind with wildcards (Card number rank for tiebreaker)
-5. Three of any Jack, Queen King
-6. Sum of three cards modulo 10 i.e. 1-9 (Jack, Queen and King are valued at 10, Ace at 1)
+2. Straight Flush: Jack, Queen and King of one suit, without wildcards. All of these tie, whatever the suit
+3. Three of a kind with one or two wildcards (Card number rank for tiebreaker, the same rank ties)
+4. Straight Flush completed by one wildcard: a wildcard and two different face cards of one suit. All of these tie
+5. Three face cards: any other mix of Jacks, Queens and Kings, including J-Q-K of mixed suits. All of these tie
+6. Sum of three cards modulo 10 i.e. 0-9, where 9 is best and 0 is the smallest (Jack, Queen and King are valued at 10, Ace at 1). The same number ties, whatever the suits
+
+For three of a kind, Ace is the highest rank and 2 the lowest.
 
 ### 4.2 Layer Requirements/Restrictions
 - Top layer cannot be better than middle or bottom layers.
 - Middle layer cannot be better than bottom layer. 
 - What happens if player violates layer ordering? Invalid hand and automatic 10 points against another player.
-- Exception: 4 of a kind (see 6.2) needs no arranging. It is never an invalid hand, whatever the order of the layers.
+- Exception: 4 of a kind and three wildcards (see 6.2) need no arranging. They are never an invalid hand, whatever the order of the layers.
 
 ## 5. Gameplay Flow
 
@@ -88,15 +95,15 @@ Each player needs to stack up 3 layers of 3 cards. Once done, they take turn to 
 ## 6. Scoring System
 
 The scoring system allocates points as follow:
-1. Three of a kind - 5 points
-2. Straight Flush (Jack, Queen and King only) - 3 points
-3. Straight (Jack, Queen and King only) - 3 points
-4. Three of a kind with wildcards - 5 points
-5. Three of any Jack, Queen King - 3 points
-6. Sum of three cards modulo 10 - 1 point (or 3 if they are of the same suit)
+1. Three of a kind without wildcards - 5 points
+2. Straight Flush (Jack, Queen and King of one suit) without wildcards - 5 points
+3. Three of a kind with wildcards - 5 points
+4. Straight Flush completed by one wildcard - 5 points
+5. Three face cards - 3 points
+6. Sum of three cards modulo 10 - 1 point (or 3 if they are of the same suit; a wildcard takes the suit of the other two cards)
 
 In short, when comparing a layer and player A beats player B, they get the total points of the layers defined above.
-For 1 and 4, there can be no tie. The value of the 3 of a kind is used as tiebreaker.
+For 1 and 3, the higher rank wins. Two hands of type 3 with the same rank tie, for example 7-7-wildcard and 7-wildcard-wildcard. A tied layer scores no points for either player.
 
 ### 6.1 Layer-by-Layer Comparison
 For each pair of players (Player A vs Player B):
@@ -105,13 +112,15 @@ For each pair of players (Player A vs Player B):
 - Compare bottom layer: Use scoring above
 
 ### 6.2 Bonuses
-- Special hands: 4 of a kind, or no layer with less than 9 score for all 3 layers without wildcard
+- Special hands: 4 of a kind, all three wildcards, or no layer with less than 9 score for all 3 layers without wildcard
 - These special hands score 10 points per opponent who do not have special hands. If 2 players have special hands, they are considered a draw.
-- 4 of a kind means four cards of one rank among the player's 9 cards, not counting wildcards. The player does not have to arrange the cards: the hand can be confirmed as dealt, and cards that are not placed fill the empty slots automatically.
+- 4 of a kind means four cards of one rank among the player's 9 cards, not counting wildcards.
+- Three wildcards means all three wildcards are among the player's 9 cards.
+- With 4 of a kind or three wildcards, the player does not have to arrange the cards: the hand can be confirmed as dealt, and cards that are not placed fill the empty slots automatically.
 - The other special hand (all 3 layers at 9 or better) depends on the layers, so it must still follow the layer order in 4.2.
 
 ### 6.3 Invalid Hand (Foul)
-Fixed penalty amount of 10 points per opponent. 4 of a kind is never a foul.
+Fixed penalty amount of 10 points per opponent. 4 of a kind and three wildcards are never a foul.
 
 ### 6.4 Cash Conversion
 - 1 point = $1$
@@ -133,7 +142,8 @@ No.
 
 ### 8.1 Wildcard Interaction
 - Can multiple wildcards be in the same layer? Yes
-- Wildcard value in tiebreakers? No tiebreaker
+- Wildcard value in tiebreakers? None. A three of a kind with wildcards is compared by its rank, however many wildcards it has. It always loses to a three of a kind without wildcards
+- Three wildcards in one layer? Only possible in a special hand, so the layer is never compared
 - Visual representation of wildcard substitution? Joker
 
 

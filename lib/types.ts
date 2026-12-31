@@ -64,11 +64,11 @@ export interface RoundScore {
 // Hand types ranked from highest (1) to lowest
 export enum HandType {
   THREE_OF_KIND_PURE = 1,      // Three of a kind without wildcards
-  STRAIGHT_FLUSH_JQK = 2,      // J-Q-K same suit
-  STRAIGHT_JQK = 3,            // J-Q-K any suits
-  THREE_OF_KIND_WILD = 4,      // Three of a kind with wildcards
-  THREE_FACE_CARDS = 5,        // Any J, Q, K combination
-  SUM_MODULO = 6,              // Sum mod 10 (1-9)
+  STRAIGHT_FLUSH_JQK = 2,      // J-Q-K same suit without wildcards
+  THREE_OF_KIND_WILD = 3,      // Three of a kind with wildcards
+  STRAIGHT_FLUSH_JQK_WILD = 4, // J-Q-K same suit completed by one wildcard
+  THREE_FACE_CARDS = 5,        // Any other J, Q, K combination
+  SUM_MODULO = 6,              // Sum mod 10 (0-9)
 }
 
 export interface HandEvaluation {
@@ -96,4 +96,4 @@ export interface MatchupResult {
 }
 
 
-export type SpecialHandId = 'all-nines' | 'four-of-a-kind';
+export type SpecialHandId = 'all-nines' | 'four-of-a-kind' | 'three-wildcards';

@@ -37,6 +37,9 @@ export default function ScoreDisplay({ players, roundScores, onContinue, isGameO
     if (specialHandId === 'four-of-a-kind') {
       return { isSpecialHand: true, specialHandType: t("Four of a Kind"), isFoul: false };
     }
+    if (specialHandId === 'three-wildcards') {
+      return { isSpecialHand: true, specialHandType: t("Three Wildcards"), isFoul: false };
+    }
     
     return { isSpecialHand: false, specialHandType: null, isFoul: false };
   };

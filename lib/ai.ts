@@ -3,7 +3,6 @@
 import {
   Card,
   PlayerArrangement,
-  HandType,
   HandEvaluation,
   AIDifficulty,
 } from './types';
@@ -11,55 +10,13 @@ import {
   evaluateHand,
   createEmptyArrangement,
   validateArrangement,
+  hasSpecialHand,
 } from './game-logic';
 import {
   findBestArrangementsByEV,
   findBestArrangementWithRisk,
   chooseDiscardWithRisk,
 } from './expected-value';
-
-// Check if arrangement qualifies for all nines (all layers = 9, no wildcards)
-function isAllNinesArrangement(arrangement: PlayerArrangement): boolean {
-  const layers = [arrangement.top, arrangement.middle, arrangement.bottom];
-  
-  for (const layer of layers) {
-    const cards = layer.cards.filter(c => c !== null) as Card[];
-    if (cards.length !== 3) return false;
-    if (cards.some(c => c.isWild)) return false;
-    
-    const eval_ = evaluateHand(cards);
-    // Must be sum 9+ OR a better hand type (three of a kind, straight, etc.)
-    // Better hand types (lower enum values) automatically qualify
-    if (eval_.type === HandType.SUM_MODULO && eval_.value < 9) {
-      return false;
-    }
-  }
-  
-  return true;
-}
-
-// Check if arrangement has 4 of a kind across all 9 cards
-function hasFourOfAKindArrangement(arrangement: PlayerArrangement): boolean {
-  const allCards = [
-    ...arrangement.top.cards,
-    ...arrangement.middle.cards,
-    ...arrangement.bottom.cards,
-  ].filter(c => c !== null) as Card[];
-  
-  const rankCounts: Record<string, number> = {};
-  for (const card of allCards) {
-    if (!card.isWild) {
-      rankCounts[card.rank] = (rankCounts[card.rank] || 0) + 1;
-    }
-  }
-  
-  return Object.values(rankCounts).some(count => count >= 4);
-}
-
-// Check if arrangement has ANY special hand (all nines OR 4 of a kind)
-function hasSpecialHandArrangement(arrangement: PlayerArrangement): boolean {
-  return isAllNinesArrangement(arrangement) || hasFourOfAKindArrangement(arrangement);
-}
 
 // Calculate arrangement score (higher is better)
 function scoreArrangement(arrangement: PlayerArrangement): number {
@@ -71,14 +28,14 @@ function scoreArrangement(arrangement: PlayerArrangement): number {
     return -Infinity;
   }
   
-  // Validate layer ordering. Four of a kind wins in any order, but it always has
-  // a legal layout too, so the search only considers those.
+  // Validate layer ordering. Four of a kind and three wildcards win in any order,
+  // but they always have a legal layout too, so the search only considers those.
   if (!validateArrangement(arrangement)) {
     return -Infinity;
   }
   
-  // Check for special hand (all nines OR 4 of a kind) - massive bonus!
-  if (hasSpecialHandArrangement(arrangement)) {
+  // Check for special hand (all nines, 4 of a kind OR three wildcards) - massive bonus!
+  if (hasSpecialHand({ arrangement })) {
     return 10000; // Special hand is the best possible outcome
   }
   

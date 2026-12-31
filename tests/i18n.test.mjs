@@ -40,6 +40,8 @@ test('hand descriptions use evaluation data, including every hand category', () 
     [card('J'), card('J', 'diamonds'), card('K', 'spades')],
     [card('2'), card('3'), card('4')],
     [card('2'), card('3', 'clubs'), wild],
+    [wild, wild, wild],
+    [card('J'), card('K'), wild],
   ];
   const types = new Set();
   for (const cards of cases) {
@@ -55,6 +57,11 @@ test('hand descriptions use evaluation data, including every hand category', () 
   assert.equal(formatHand('en', { type: HandType.SUM_MODULO, value: 0 }, []), 'Invalid hand');
   const cards = cases[5];
   assert.match(formatHand('en', evaluateHand(cards), cards), /same suit/);
+  const label = cards => formatHand('en', evaluateHand(cards), cards);
+  assert.equal(label([wild, wild, card('K')]), 'Three of a kind (with wild): K');
+  assert.equal(label([wild, wild, wild]), 'Three wildcards');
+  assert.equal(label([wild, card('J'), card('Q')]), 'Straight Flush J-Q-K (with wild)');
+  assert.equal(label([wild, card('2'), card('5')]), 'Sum: 9 (wild, same suit)');
   assert.match(formatHand('km', evaluateHand(cases[6]), cases[6]), /បៀជំនួស/);
 });
 

@@ -14,9 +14,12 @@ export function formatHand(locale: Locale, evaluation: HandEvaluation, cards: re
   if (hand.length !== 3) return translate(locale, 'hand.invalid');
   switch (evaluation.type) {
     case HandType.THREE_OF_KIND_PURE: return translate(locale, 'hand.triple', { rank: hand[0].rank });
-    case HandType.THREE_OF_KIND_WILD: return translate(locale, 'hand.wildTriple', { rank: evaluation.value });
+    case HandType.THREE_OF_KIND_WILD: {
+      const ordinary = hand.find(card => !card.isWild);
+      return ordinary ? translate(locale, 'hand.wildTriple', { rank: ordinary.rank }) : translate(locale, 'hand.threeWildcards');
+    }
     case HandType.STRAIGHT_FLUSH_JQK: return translate(locale, 'hand.straightFlush');
-    case HandType.STRAIGHT_JQK: return translate(locale, 'hand.straight');
+    case HandType.STRAIGHT_FLUSH_JQK_WILD: return translate(locale, 'hand.wildStraightFlush');
     case HandType.THREE_FACE_CARDS: return translate(locale, 'hand.faces');
     default: {
       const details = [hand.some(card => card.isWild) ? translate(locale, 'hand.wild') : '', evaluation.isSameSuit ? translate(locale, 'hand.sameSuit') : ''].filter(Boolean);

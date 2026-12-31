@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { allThreeCardHands, buildSnapshot, compareSnapshots, describeHand, snapshotUrl } from './support/hand-snapshot.mjs';
-import { cardName, rules } from './support/rules.mjs';
+import { cardName, HandType, rules } from './support/rules.mjs';
 
 test('all 26,235 three-card hands keep their type, value, points and strength', () => {
   assert.equal(allThreeCardHands().length, 26_235);
@@ -12,6 +12,24 @@ test('all 26,235 three-card hands keep their type, value, points and strength', 
   assert.ok(changes.length === 0,
     `The rules now treat some hands differently (${changes.length} snapshot lines):\n${shown}${hidden}\n` +
     'If you did not mean to change a rule, undo it. If you did, run "npm run test:update-hands" and review the diff.');
+});
+
+test('each kind of hand occurs as often as the rules imply', () => {
+  const counts = {};
+  for (const hand of allThreeCardHands()) {
+    const evaluation = rules.evaluateHand(hand);
+    const key = `${HandType[evaluation.type]} ${rules.getHandPoints(evaluation)}`;
+    counts[key] = (counts[key] ?? 0) + 1;
+  }
+  assert.deepEqual(counts, {
+    'THREE_OF_KIND_PURE 5': 52,
+    'STRAIGHT_FLUSH_JQK 5': 4,
+    'THREE_OF_KIND_WILD 5': 391, // 390, and the three wildcards
+    'STRAIGHT_FLUSH_JQK_WILD 5': 36,
+    'THREE_FACE_CARDS 3': 312,
+    'SUM_MODULO 1': 23_400,
+    'SUM_MODULO 3': 2_040,       // one suit
+  });
 });
 
 test('the order of the cards within a hand never matters', () => {
