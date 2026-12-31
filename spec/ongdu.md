@@ -19,7 +19,7 @@ The deck consists of the standard 2 to Ace (4 suits) plus 3 wildcards. The total
 
 ### 2.1 Wildcard Rules
 - Can wildcards substitute for any card? Yes, within a layer, as described below
-- Do wildcards have special properties or restrictions? Yes. They do not count towards 4 of a kind or towards the "9 or better" special hand, and holding all three is a special hand (see 6.2)
+- Do wildcards have special properties or restrictions? Yes. They do not count towards 4 of a kind, a hand with a wildcard cannot be a Boom, and holding all three is a special hand (see 6.2)
 - Are there visual distinctions for wildcards? No
 - One wildcard in a layer makes the best hand it can with the other two cards:
   - Two cards of the same rank: three of a kind with wildcards.
@@ -62,7 +62,7 @@ For three of a kind, Ace is the highest rank and 2 the lowest.
 - Top layer cannot be better than middle or bottom layers.
 - Middle layer cannot be better than bottom layer. 
 - What happens if player violates layer ordering? Invalid hand and automatic 10 points against another player.
-- Exception: 4 of a kind and three wildcards (see 6.2) need no arranging. They are never an invalid hand, whatever the order of the layers.
+- Exception: special hands (see 6.2) are never an invalid hand, whatever the order of the layers. 4 of a kind and three wildcards need no arranging at all.
 
 ## 5. Gameplay Flow
 
@@ -111,16 +111,34 @@ For each pair of players (Player A vs Player B):
 - Compare middle layer: Use scoring above
 - Compare bottom layer: Use scoring above
 
-### 6.2 Bonuses
-- Special hands: 4 of a kind, all three wildcards, or no layer with less than 9 score for all 3 layers without wildcard
-- These special hands score 10 points per opponent who do not have special hands. If 2 players have special hands, they are considered a draw.
-- 4 of a kind means four cards of one rank among the player's 9 cards, not counting wildcards.
-- Three wildcards means all three wildcards are among the player's 9 cards.
+### 6.2 Special Hands
+From highest to lowest:
+
+1. **Three wildcards**: all three wildcards are among the player's 9 cards. 10 points per opponent. Only one player can hold it.
+2. **4 of a kind**: four cards of one rank among the player's 9 cards, not counting wildcards. 10 points per opponent. Between two of them the higher rank wins, with Ace highest.
+3. **Boom**: no wildcard anywhere in the 9 cards, and each of the three layers is one of the hands below. It pays the total of its three layers' normal points, so 3 to 15 and always odd:
+   - a sum of 9: 1 point, or 3 if the cards share a suit
+   - three face cards: 3 points
+   - Jack, Queen and King of one suit: 5 points
+   - three of a kind: 5 points
+
+Between two Booms the higher total wins. If the totals are equal, compare the strongest layer of each Boom using the normal ranking (see 4.1), then the second strongest, then the weakest. It is a draw only if all three tie. Layers are compared by strength, not by where the player put them. For example:
+- 2-3-4 / J-J-Q / 7-7-7 (9 points) beats three layers of three face cards (9 points).
+- 2-3-4 / J-J-Q / 8-8-8 beats 2-3-4 / J-J-Q / 7-7-7.
+- Two Booms of 3 points always draw, because every layer is a 9.
+
+What a special hand collects:
+- Against another special hand, the higher one wins and collects its own points. A Boom never ranks above three wildcards or 4 of a kind, whatever its total: 4 of a kind against a 13-point Boom wins 10.
+- Against an ordinary hand, it collects its own points. The layers are not compared.
+- Against an invalid hand, it collects its own points, but at least 10.
+
+Arranging a special hand:
 - With 4 of a kind or three wildcards, the player does not have to arrange the cards: the hand can be confirmed as dealt, and cards that are not placed fill the empty slots automatically.
-- The other special hand (all 3 layers at 9 or better) depends on the layers, so it must still follow the layer order in 4.2.
+- A Boom has to be built by the player, but its three layers may be in any order. Cards that could make a Boom but are arranged as something else are an ordinary hand, and can be invalid.
+- A hand with 4 of a kind that also makes three Boom layers counts as 4 of a kind and pays 10. A hand with three wildcards and 4 of a kind counts as three wildcards.
 
 ### 6.3 Invalid Hand (Foul)
-Fixed penalty amount of 10 points per opponent. 4 of a kind and three wildcards are never a foul.
+Fixed penalty amount of 10 points per opponent, or the points of the opponent's special hand if that is more. Two invalid hands draw. A special hand is never a foul.
 
 ### 6.4 Cash Conversion
 - 1 point = $1$
@@ -163,8 +181,9 @@ No.
 - Phase indicator
 
 ### 9.3 Card Arrangement Interface
-- Click to select and click to place. Will swap if existing.
-- Confirmation button before reveal
+- Tap a card to select it, then tap a slot to place it. Will swap if existing. Tap a placed card to return it to the hand.
+- When the layers make a Boom, say so and show what it is worth
+- Confirmation button. The scores appear once everyone is ready
 
 ### 9.4 Scoring Display
 Show summary

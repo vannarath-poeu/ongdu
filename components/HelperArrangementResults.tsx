@@ -1,11 +1,12 @@
 'use client';
 
-import { layerLabels } from '@/lib/i18n/core';
+import { layerLabels, specialHandLabels } from '@/lib/i18n/core';
 import { useLocale } from '@/lib/i18n/context';
 
 import { useState } from 'react';
 import Card from '@/components/Card';
 import type { EVRankedArrangement } from '@/lib/expected-value';
+import { getSpecialHand } from '@/lib/game-logic';
 
 
 export default function HelperArrangementResults({ results, opponents, onEdit, onNewHand }: {
@@ -22,13 +23,19 @@ export default function HelperArrangementResults({ results, opponents, onEdit, o
     </div>
   );
 
+  const specialHand = getSpecialHand(result.arrangement);
+
   return (
     <div className="space-y-5">
       <div className="overflow-hidden rounded-3xl border border-emerald-400/25 bg-slate-900/90">
         <div className="border-b border-slate-700/50 bg-emerald-400/5 px-5 py-5">
           <p className="text-xs uppercase tracking-[0.18em] text-emerald-300">{choice === 0 ? t("Recommended for your hand") : t('alternative', { count: choice })}</p>
           <h2 className="mt-2 text-xl font-semibold text-white">{t("Arrange your cards like this")}</h2>
-          <p className="mt-1 text-sm text-slate-400">{t("Top to bottom, from weakest to strongest.")}</p>
+          {specialHand
+            ? <p className="mt-2 text-sm font-medium text-emerald-300">{specialHand.id === 'boom'
+              ? t('helper.boom', { points: specialHand.points })
+              : t('helper.dealtSpecial', { name: t(specialHandLabels[specialHand.id]), points: specialHand.points })}</p>
+            : <p className="mt-1 text-sm text-slate-400">{t("Top to bottom, from weakest to strongest.")}</p>}
         </div>
         <div className="divide-y divide-slate-800 px-5">
           {(['top', 'middle', 'bottom'] as const).map((layer, index) => (

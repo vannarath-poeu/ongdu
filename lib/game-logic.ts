@@ -12,7 +12,7 @@ import {
   MatchupResult,
   LayerComparison,
   RoundScore,
-  SpecialHandId,
+  SpecialHand,
 } from './types';
 
 const SUITS: Suit[] = ['hearts', 'diamonds', 'clubs', 'spades'];
@@ -368,11 +368,14 @@ export function validateArrangement(arrangement: PlayerArrangement): boolean {
 }
 
 // A player fouls by breaking the layer order, or by having no arrangement.
-// Hands that win as dealt are never a foul, whatever the order of their layers.
+// Special hands are never a foul, whatever the order of their layers.
 export function isFoul(player: Pick<Player, 'arrangement'>): boolean {
   if (!player.arrangement) return true;
-  return !validateArrangement(player.arrangement) && !getDealtSpecialHand(getCardsFromArrangement(player.arrangement));
+  return !validateArrangement(player.arrangement) && !getSpecialHand(player.arrangement);
 }
+
+// What a foul pays each opponent
+const FOUL_POINTS = 10;
 
 // Compare two players' arrangements
 export function compareArrangements(
@@ -389,22 +392,17 @@ export function compareArrangements(
     player2Foul: isFoul(player2),
   };
   
-  // Check for special hands (4 of a kind, three wildcards OR all nines without wildcards)
-  const p1SpecialHand = !result.player1Foul && hasSpecialHand(player1);
-  const p2SpecialHand = !result.player2Foul && hasSpecialHand(player2);
-  
-  // If both have special hands, it's a draw (per spec: "If 2 players have special hands, they are considered a draw")
-  if (p1SpecialHand && p2SpecialHand) {
-    return result;
-  }
-  
-  // Special hand scores 10 points against opponent who doesn't have special hand
-  if (p1SpecialHand) {
-    result.player1TotalPoints = 10;
-    return result;
-  }
-  if (p2SpecialHand) {
-    result.player2TotalPoints = 10;
+  // The higher special hand wins and collects its own points. The layers are not
+  // compared. A foul costs at least the usual penalty, however small the special hand.
+  const p1SpecialHand = player1.arrangement && getSpecialHand(player1.arrangement);
+  const p2SpecialHand = player2.arrangement && getSpecialHand(player2.arrangement);
+  if (p1SpecialHand || p2SpecialHand) {
+    const comparison = compareSpecialHands(p1SpecialHand, p2SpecialHand);
+    if (comparison > 0) {
+      result.player1TotalPoints = Math.max(p1SpecialHand!.points, result.player2Foul ? FOUL_POINTS : 0);
+    } else if (comparison < 0) {
+      result.player2TotalPoints = Math.max(p2SpecialHand!.points, result.player1Foul ? FOUL_POINTS : 0);
+    }
     return result;
   }
   
@@ -415,11 +413,11 @@ export function compareArrangements(
   
   // If one player fouls, the other gets 10 points
   if (result.player1Foul) {
-    result.player2TotalPoints = 10;
+    result.player2TotalPoints = FOUL_POINTS;
     return result;
   }
   if (result.player2Foul) {
-    result.player1TotalPoints = 10;
+    result.player1TotalPoints = FOUL_POINTS;
     return result;
   }
   
@@ -555,33 +553,17 @@ export function fillArrangement(arrangement: PlayerArrangement, hand: Card[]): P
   };
 }
 
-// Check for all nines: all 3 layers have sum = 9 without wildcards
-export function checkAllNines(player: Pick<Player, 'arrangement'>): boolean {
-  if (!player.arrangement) return false;
-  
-  const layers = [player.arrangement.top, player.arrangement.middle, player.arrangement.bottom];
-  
-  for (const layer of layers) {
-    const cards = layer.cards.filter(c => c !== null) as Card[];
-    if (cards.length !== 3) return false;
-    
-    // Must not have any wildcards
-    if (cards.some(c => c.isWild)) return false;
-    
-    const eval_ = evaluateHand(cards);
-
-    // Must be sum 9+ OR a better hand type (three of a kind, three face cards, etc.)
-    // Better hand types (lower enum values) automatically qualify
-    if (eval_.type === HandType.SUM_MODULO && eval_.value < 9) {
-      return false;
-    }
-  }
-  
-  return true;
+// The Boom that three layers make, if any: each must be a nine or better without
+// wildcards. It pays the total of their normal points, whatever their order.
+export function getBoom(layers: HandEvaluation[], hasWildcard: boolean): SpecialHand | null {
+  if (hasWildcard || layers.some(layer => layer.type === HandType.SUM_MODULO && layer.value < 9)) return null;
+  const points = layers.reduce((sum, layer) => sum + getHandPoints(layer), 0);
+  return { id: 'boom', points, value: points, layers: [...layers].sort((a, b) => compareHands(b, a)) };
 }
 
-// Check for four natural cards of one rank. Wildcards do not count.
-export function hasFourOfAKind(cards: Card[]): boolean {
+// The highest rank of which the cards hold all four. Wildcards do not count.
+// Returns its comparison value, or 0 without four of a kind.
+export function getFourOfAKindRank(cards: Card[]): number {
   const rankCounts: Record<string, number> = {};
   for (const card of cards) {
     if (!card.isWild) {
@@ -589,44 +571,46 @@ export function hasFourOfAKind(cards: Card[]): boolean {
     }
   }
   
-  return Object.values(rankCounts).some(count => count >= 4);
+  const ranks = Object.keys(rankCounts).filter(rank => rankCounts[rank] >= 4) as Rank[];
+  return Math.max(0, ...ranks.map(getComparisonRankValue));
 }
 
 // The special hand that wins as dealt, without arranging the cards, if there is one
-export function getDealtSpecialHand(cards: Card[]): 'four-of-a-kind' | 'three-wildcards' | null {
-  if (hasFourOfAKind(cards)) return 'four-of-a-kind';
-  if (cards.filter(c => c.isWild).length === 3) return 'three-wildcards';
-  return null;
+export function getDealtSpecialHand(cards: Card[]): SpecialHand | null {
+  if (cards.filter(c => c.isWild).length === 3) return { id: 'three-wildcards', points: 10, value: 0 };
+  const rank = getFourOfAKindRank(cards);
+  return rank > 0 ? { id: 'four-of-a-kind', points: 10, value: rank } : null;
 }
 
-// Check if player has ANY special hand (4 of a kind, three wildcards OR all nines without wildcards)
-// Special hands score 10 points per opponent who doesn't have a special hand
-// If both players have special hands, it's a draw
-export function hasSpecialHand(player: Pick<Player, 'arrangement'>): boolean {
-  if (!player.arrangement) return false;
-  return getDealtSpecialHand(getCardsFromArrangement(player.arrangement)) !== null || checkAllNines(player);
+// The special hand an arrangement makes, if any. Hands that win as dealt come
+// first: they rank above a Boom, even when their layers would make one too.
+export function getSpecialHand(arrangement: PlayerArrangement): SpecialHand | null {
+  const cards = getCardsFromArrangement(arrangement);
+  const dealtSpecialHand = getDealtSpecialHand(cards);
+  if (dealtSpecialHand || cards.length !== 9) return dealtSpecialHand;
+
+  const layers = [arrangement.top, arrangement.middle, arrangement.bottom];
+  return getBoom(layers.map(layer => evaluateHand(layer.cards as Card[])), cards.some(c => c.isWild));
 }
 
-// Check for special bonuses and return details
-export function checkBonuses(player: Player): { hasBonus: boolean; bonusType: string | null; specialHandId: SpecialHandId | null; isSpecialHand: boolean } {
-  if (!player.arrangement) return { hasBonus: false, bonusType: null, specialHandId: null, isSpecialHand: false };
-  
-  // Hands that win as dealt come first because they win in any layer order, so
-  // theirs is the right name for a hand that is also all nines.
-  const dealtSpecialHand = getDealtSpecialHand(getCardsFromArrangement(player.arrangement));
-  if (dealtSpecialHand === 'four-of-a-kind') {
-    return { hasBonus: true, bonusType: 'Four of a Kind - Special Hand!', specialHandId: dealtSpecialHand, isSpecialHand: true };
-  }
-  if (dealtSpecialHand === 'three-wildcards') {
-    return { hasBonus: true, bonusType: 'Three Wildcards - Special Hand!', specialHandId: dealtSpecialHand, isSpecialHand: true };
-  }
+const SPECIAL_HAND_STRENGTH: Record<SpecialHand['id'], number> = {
+  'three-wildcards': 3,
+  'four-of-a-kind': 2,
+  'boom': 1,
+};
 
-  // Check for all nines (all layers = 9 without wildcards)
-  if (checkAllNines(player)) {
-    return { hasBonus: true, bonusType: 'All Nines - Special Hand!', specialHandId: 'all-nines', isSpecialHand: true };
+// Returns 1 if the first hand wins, -1 if the second wins, 0 for a tie. Any
+// special hand beats null, a hand that is not special. Booms with equal totals
+// compare their layers from strongest to weakest, wherever they were placed.
+export function compareSpecialHands(hand1: SpecialHand | null, hand2: SpecialHand | null): number {
+  const strength = (hand: SpecialHand | null) => (hand ? SPECIAL_HAND_STRENGTH[hand.id] : 0);
+  const difference = strength(hand1) - strength(hand2) || (hand1?.value ?? 0) - (hand2?.value ?? 0);
+  if (difference !== 0) return Math.sign(difference);
+  for (const [i, layer] of (hand1?.layers ?? []).entries()) {
+    const comparison = compareHands(layer, hand2!.layers![i]);
+    if (comparison !== 0) return comparison;
   }
-  
-  return { hasBonus: false, bonusType: null, specialHandId: null, isSpecialHand: false };
+  return 0;
 }
 
 // Everyone who shares the highest cash: more than one player when they tie

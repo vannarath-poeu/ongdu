@@ -6,7 +6,7 @@ import { loadTypeScript } from './support/load-typescript.mjs';
 const { load } = loadTypeScript('lib/ai.ts');
 const { findBestArrangementsByEV, findBestArrangementsByEVFor10, chooseDiscardWithRisk } = load('lib/expected-value.ts');
 const { findBestArrangementByDifficulty, chooseCardToDiscardByDifficulty } = load('lib/ai.ts');
-const { checkBonuses, getCardsFromArrangement, validateArrangement } = load('lib/game-logic.ts');
+const { getSpecialHand, getCardsFromArrangement, validateArrangement } = load('lib/game-logic.ts');
 
 const ids = hand => hand.map(card => card.id).sort();
 const context = difficulty => ({
@@ -17,12 +17,12 @@ for (const [name, hand] of [
   ['four of a kind', '9h 9d 9c 9s 2d 3c 4h 5c 6d'],
   ['three wildcards', 'W W W 9s 2d 3c 4h 5c 6d'],
 ]) {
-  test(`${name} is estimated at 10 points per opponent, less the rare draws`, () => {
+  test(`${name} is estimated at 10 points per opponent, less the rare losses`, () => {
     const results = findBestArrangementsByEV(cards(hand), 3, 4, 300);
     assert.equal(results.length, 4);
     for (const { arrangement, ev } of results) {
       assert.ok(validateArrangement(arrangement));
-      // Sampled, so not always exactly 30: now and then an opponent has a special hand too.
+      // Sampled, so not always exactly 30: now and then an opponent has a higher four of a kind.
       assert.ok(ev.totalEV > 24 && ev.totalEV <= 30, `${ev.totalEV}`);
       assert.ok(Math.abs(ev.topEV + ev.middleEV + ev.bottomEV - ev.totalEV) < 1e-9);
     }
@@ -51,7 +51,7 @@ for (const difficulty of ['easy', 'medium', 'hard']) {
       const nine = ten.filter(card => card.id !== discard.id);
       const arrangement = findBestArrangementByDifficulty(nine, context(difficulty));
       assert.deepEqual(ids(getCardsFromArrangement(arrangement)), ids(nine));
-      assert.equal(checkBonuses({ arrangement }).specialHandId, 'three-wildcards');
+      assert.equal(getSpecialHand(arrangement).id, 'three-wildcards');
     }
   });
 }
@@ -63,3 +63,35 @@ test('the helper keeps three wildcards when it recommends a discard', () => {
     for (const { discardedCard } of results) assert.equal(discardedCard.isWild, false);
   }
 });
+
+const best = (hand, difficulty) => findBestArrangementByDifficulty(cards(hand), context(difficulty));
+
+for (const difficulty of ['easy', 'medium', 'hard']) {
+  test(`${difficulty} AI plays the highest-paying Boom`, () => {
+    for (const [hand, points] of [
+      ['2h 3c 4d 9s 10h Jc 8d Ah Kc', 3],
+      ['2h 3c 4d Jh Jd Qc 7h 7d 7c', 9],
+      ['7h 7d 7c Js Qs Ks Ah Ad Ac', 15],
+      ['2h 3h 4h 2c 3c 4c 9s 10d Jh', 7], // only 3 when the suits are mixed
+    ]) {
+      const arrangement = best(hand, difficulty);
+      assert.equal(getSpecialHand(arrangement)?.points, points, hand);
+      assert.ok(validateArrangement(arrangement), 'the weakest layer goes on top');
+    }
+  });
+
+  test(`${difficulty} AI passes over a small Boom when ordinary layers are worth more`, () => {
+    // The best Boom here pays 7. Three kings with three fours win more on average.
+    const arrangement = best('4d 7h 9d 4h 4c Kc 2d Kh Ks', difficulty);
+    assert.equal(getSpecialHand(arrangement), null);
+    assert.ok(validateArrangement(arrangement));
+  });
+
+  test(`${difficulty} AI discards the card that leaves the best Boom`, () => {
+    const ten = cards('2h 3c 4d Jh Jd Qc 7h 7d 7c 8s');
+    assert.equal(chooseCardToDiscardByDifficulty(ten, context(difficulty)).id, '8-spades');
+    // Four kings pay 10. Giving one up leaves a 15-point Boom.
+    const fourOrBoom = cards('Kh Kd Kc Ks Qh Qd Qc Ah Ad Ac');
+    assert.equal(chooseCardToDiscardByDifficulty(fourOrBoom, context(difficulty)).rank, 'K');
+  });
+}

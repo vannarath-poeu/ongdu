@@ -3,7 +3,7 @@
 import LanguageSwitch from '@/components/LanguageSwitch';
 import { useLocale } from '@/lib/i18n/context';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { AIDifficulty } from '@/lib/types';
 import { GAME_LENGTH_OPTIONS, getStartingCash, type GameLength } from '@/lib/game-setup';
@@ -17,6 +17,30 @@ const DIFFICULTY_OPTIONS = [
   { value: 'medium', label: 'Medium', description: 'Calculates odds and plays strategically' },
   { value: 'hard', label: 'Hard', description: 'Tournament-level AI that adapts to game state' },
 ] as const;
+
+function RuleItem({ marker = '•', children }: { marker?: string; children: ReactNode }) {
+  return (
+    <li className="flex gap-2">
+      <span className={marker === '⚠' ? 'text-rose-400' : 'text-amber-400'}>{marker}</span>
+      <span>{children}</span>
+    </li>
+  );
+}
+
+// Example cards in the rules, such as '★ Q♥ K♥'. ★ is a wildcard, as on the cards.
+function ExampleCards({ cards }: { cards: string }) {
+  return (
+    <span className="whitespace-nowrap font-semibold">
+      {cards.split(' ').map((card, i) => (
+        <span key={i} className={`mr-1 ${card === '★' ? 'text-amber-400' : /[♥♦]/.test(card) ? 'text-rose-400' : 'text-slate-100'}`}>{card}</span>
+      ))}
+    </span>
+  );
+}
+
+function SpecialHandTitle({ name, points }: { name: string; points: string }) {
+  return <p className="flex justify-between gap-3"><strong>{name}</strong><span className="shrink-0 text-amber-400">{points}</span></p>;
+}
 
 export default function GameLobby({ onStartGame }: GameLobbyProps) {
   const { t, number } = useLocale();
@@ -196,103 +220,98 @@ export default function GameLobby({ onStartGame }: GameLobbyProps) {
                 <p className="text-slate-300 text-sm leading-relaxed">{t("Arrange 9 cards into 3 layers (3 cards each). Beat opponents layer-by-layer to win points and cash!")}</p>
               </section>
 
+              {/* A round */}
+              <section>
+                <h3 className="text-emerald-400 font-semibold mb-2">{t("help.round")}</h3>
+                <ol className="list-inside list-decimal text-slate-300 text-sm space-y-1.5 marker:text-amber-400">
+                  <li>{t("help.round.deal")}</li>
+                  <li>{t("help.round.arrange")}</li>
+                  <li>{t("help.round.score")}</li>
+                </ol>
+              </section>
+
               {/* Layer Rules */}
               <section>
                 <h3 className="text-emerald-400 font-semibold mb-2">{t("📚 Layer Rules")}</h3>
                 <ul className="text-slate-300 text-sm space-y-1.5">
-                  <li className="flex gap-2">
-                    <span className="text-amber-400">•</span>
-                    <span><strong>{t("Bottom")}</strong>{' '}{t("must be your strongest hand")}</span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="text-amber-400">•</span>
-                    <span><strong>{t("Middle")}</strong>{' '}{t("must be weaker than bottom")}</span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="text-amber-400">•</span>
-                    <span><strong>{t("Top")}</strong>{' '}{t("must be your weakest hand")}</span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="text-rose-400">⚠</span>
-                    <span>{t("Breaking this order =")}<strong>{t("Foul")}</strong>{' '}{t("(10 pts penalty)")}</span>
-                  </li>
+                  <RuleItem><strong>{t("Top")}</strong>{' '}{t("help.layers.top")}</RuleItem>
+                  <RuleItem><strong>{t("Middle")}</strong>{' '}{t("help.layers.middle")}</RuleItem>
+                  <RuleItem><strong>{t("Bottom")}</strong>{' '}{t("help.layers.bottom")}</RuleItem>
+                  <RuleItem>{t("help.layers.equal")} {t("help.layers.exception")}</RuleItem>
+                  <RuleItem marker="⚠">{t("help.layers.foul")}</RuleItem>
                 </ul>
               </section>
 
               {/* Hand Rankings */}
               <section>
                 <h3 className="text-emerald-400 font-semibold mb-2">{t("🏆 Hand Rankings (Strongest → Weakest)")}</h3>
-                <div className="bg-slate-800/50 rounded-lg p-3 space-y-1.5 text-sm">
-                  <div className="flex justify-between text-slate-300">
-                    <span>{t("Three of a Kind")}</span>
-                    <span className="text-amber-400 font-mono">{t("5 pts")}</span>
-                  </div>
-                  <div className="flex justify-between text-slate-300">
-                    <span>{t("Straight Flush (J-Q-K same suit)")}</span>
-                    <span className="text-amber-400 font-mono">{t("5 pts")}</span>
-                  </div>
-                  <div className="flex justify-between text-slate-300">
-                    <span>{t("Three of a Kind (with wild)")}</span>
-                    <span className="text-amber-400 font-mono">{t("5 pts")}</span>
-                  </div>
-                  <div className="flex justify-between text-slate-300">
-                    <span>{t("Straight Flush (with wild)")}</span>
-                    <span className="text-amber-400 font-mono">{t("5 pts")}</span>
-                  </div>
-                  <div className="flex justify-between text-slate-300">
-                    <span>{t("Three Face Cards (J/Q/K mix)")}</span>
-                    <span className="text-amber-400 font-mono">{t("3 pts")}</span>
-                  </div>
-                  <div className="flex justify-between text-slate-300">
-                    <span>{t("Sum Modulo 10 (9 best, 0 worst)")}</span>
-                    <span className="text-amber-400 font-mono">{t("1 pt")}<span className="text-slate-500">{t("(3 if same suit)")}</span></span>
-                  </div>
+                <div className="bg-slate-800/50 rounded-lg p-3 space-y-2 text-sm text-slate-300">
+                  {([
+                    ["Three of a Kind", '7♠ 7♥ 7♦', t("help.pts", { points: 5 })],
+                    ["help.rank.flush", 'J♥ Q♥ K♥', t("help.pts", { points: 5 })],
+                    ["help.rank.wildTriple", '★ 7♠ 7♥', t("help.pts", { points: 5 })],
+                    ["help.rank.wildFlush", '★ Q♥ K♥', t("help.pts", { points: 5 })],
+                    ["help.rank.faces", 'J♠ J♥ Q♦', t("help.pts", { points: 3 })],
+                    ["help.rank.sum", '2♠ 3♥ 4♦', t("help.pts.sum")],
+                  ] as const).map(([name, example, points]) => (
+                    <div key={name} className="flex items-start justify-between gap-3">
+                      <span>{t(name)} <ExampleCards cards={example} /></span>
+                      <span className="max-w-24 shrink-0 text-right text-amber-400">{points}</span>
+                    </div>
+                  ))}
                 </div>
+                <p className="mt-2 text-slate-400 text-sm">{t("help.rank.ties")}</p>
+              </section>
+
+              {/* Card Values */}
+              <section>
+                <h3 className="text-emerald-400 font-semibold mb-2">{t("🃏 Card Values (for Sum)")}</h3>
+                <p className="text-slate-300 text-sm">{t("help.values")}</p>
+                <p className="mt-1 text-slate-300 text-sm"><ExampleCards cards="8♠ 7♥ K♦" /> = 25 → <strong>5</strong></p>
+              </section>
+
+              {/* Wildcards */}
+              <section>
+                <h3 className="text-emerald-400 font-semibold mb-2">{t("help.wilds")}</h3>
+                <ul className="text-slate-300 text-sm space-y-1.5">
+                  <RuleItem><ExampleCards cards="★ 7♠ 7♥" /> {t("help.wilds.pair")}</RuleItem>
+                  <RuleItem><ExampleCards cards="★ Q♥ K♥" /> {t("help.wilds.flush")}</RuleItem>
+                  <RuleItem><ExampleCards cards="★ Q♥ K♠" /> {t("help.wilds.faces")}</RuleItem>
+                  <RuleItem><ExampleCards cards="★ 2♠ 5♦" /> {t("help.wilds.nine")}</RuleItem>
+                  <RuleItem><ExampleCards cards="★ ★ K♣" /> {t("help.wilds.two")}</RuleItem>
+                </ul>
               </section>
 
               {/* Scoring */}
               <section>
                 <h3 className="text-emerald-400 font-semibold mb-2">{t("💰 Scoring")}</h3>
                 <ul className="text-slate-300 text-sm space-y-1.5">
-                  <li className="flex gap-2">
-                    <span className="text-amber-400">•</span>
-                    <span>{t("Compare each layer vs each opponent")}</span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="text-amber-400">•</span>
-                    <span>{t("Winner gets points based on winning hand type")}</span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="text-amber-400">•</span>
-                    <span><strong>{t("$1 per point")}</strong>{' '}{t("- loser pays winner")}</span>
-                  </li>
+                  <RuleItem>{t("help.scoring.layers")}</RuleItem>
+                  <RuleItem><strong>{t("$1 per point")}</strong>{' '}{t("- loser pays winner")}</RuleItem>
                 </ul>
               </section>
 
               {/* Special Hands */}
               <section>
-                <h3 className="text-emerald-400 font-semibold mb-2">{t("✨ Special Bonuses")}</h3>
-                <ul className="text-slate-300 text-sm space-y-1.5">
-                  <li className="flex gap-2">
-                    <span className="text-amber-400">•</span>
-                    <span><strong>{t("Four of a Kind")}</strong>{' '}{t("across all cards = 10 pts/opponent")}<span className="block text-slate-400">{t("No need to arrange it, and it is never a foul.")}</span></span>
+                <h3 className="text-emerald-400 font-semibold mb-2">{t("help.special")}</h3>
+                <p className="mb-2 text-slate-300 text-sm">{t("help.special.intro")}</p>
+                <ol className="space-y-2 text-sm text-slate-300">
+                  <li className="rounded-lg bg-slate-800/50 p-3">
+                    <SpecialHandTitle name={t("Three Wildcards")} points={t("help.pts", { points: 10 })} />
+                    <ExampleCards cards="★ ★ ★" /> {t("help.special.noArranging")}
                   </li>
-                  <li className="flex gap-2">
-                    <span className="text-amber-400">•</span>
-                    <span><strong>{t("Three Wildcards")}</strong>{' '}{t("across all cards = 10 pts/opponent")}<span className="block text-slate-400">{t("No need to arrange it, and it is never a foul.")}</span></span>
+                  <li className="rounded-lg bg-slate-800/50 p-3">
+                    <SpecialHandTitle name={t("Four of a Kind")} points={t("help.pts", { points: 10 })} />
+                    <ExampleCards cards="9♠ 9♥ 9♦ 9♣" /> {t("help.special.noArranging")} {t("help.special.four")}
                   </li>
-                  <li className="flex gap-2">
-                    <span className="text-amber-400">•</span>
-                    <span><strong>{t("All Nines")}</strong>{' '}{t("(all 3 layers 9 or better, no wilds) = 10 pts/opponent")}</span>
+                  <li className="space-y-1.5 rounded-lg bg-slate-800/50 p-3">
+                    <SpecialHandTitle name={t("Boom")} points={t("help.pts", { points: '3–15' })} />
+                    <p>{t("help.special.boom")}</p>
+                    <p><ExampleCards cards="2♠ 3♥ 4♦" /> + <ExampleCards cards="J♠ J♥ Q♦" /> + <ExampleCards cards="7♠ 7♥ 7♦" /> = 1 + 3 + 5 = <strong>9</strong></p>
+                    <p>{t("help.special.boomOrder")} {t("help.special.boomTie")}</p>
                   </li>
-                </ul>
-              </section>
-
-              {/* Card Values */}
-              <section>
-                <h3 className="text-emerald-400 font-semibold mb-2">{t("🃏 Card Values (for Sum)")}</h3>
-                <p className="text-slate-300 text-sm">{t("A=1, 2-10=face value, J/Q/K=10,")}<span className="text-amber-400">{t("any sum with a wild=9")}</span>
-                </p>
+                </ol>
+                <p className="mt-2 text-slate-300 text-sm">{t("help.special.foul")}</p>
               </section>
 
               {/* Game End */}

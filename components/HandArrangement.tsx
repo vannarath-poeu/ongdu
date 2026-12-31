@@ -4,7 +4,7 @@ import { useLocale } from '@/lib/i18n/context';
 
 import { useState, useEffect, useCallback } from 'react';
 import { Card as CardType, PlayerArrangement, Layer } from '@/lib/types';
-import { createEmptyArrangement, fillArrangement, getDealtSpecialHand, isArrangementComplete, validateArrangement, evaluateHand } from '@/lib/game-logic';
+import { createEmptyArrangement, fillArrangement, getDealtSpecialHand, getSpecialHand, isArrangementComplete, isFoul, evaluateHand } from '@/lib/game-logic';
 import { useAIWorker } from '@/lib/use-ai-worker';
 import Card from './Card';
 
@@ -46,7 +46,9 @@ export default function HandArrangement({ hand, onConfirm, onArrangementChange, 
   // without placing any cards.
   const dealtSpecialHand = hand.length === 9 ? getDealtSpecialHand(hand) : null;
   const needsNoArranging = dealtSpecialHand !== null;
-  const canConfirm = needsNoArranging || (isComplete && validateArrangement(arrangement));
+  // A Boom has to be built, but its layers may be in any order.
+  const boom = isComplete && !needsNoArranging ? getSpecialHand(arrangement) : null;
+  const canConfirm = needsNoArranging || (isComplete && !isFoul({ arrangement }));
 
   const handleCardClick = (card: CardType) => {
     if (selectedSlot) {
@@ -242,7 +244,7 @@ export default function HandArrangement({ hand, onConfirm, onArrangementChange, 
     <div className="flex flex-1 flex-col gap-1.5 pt-1.5">
       {/* A special hand is known from the deal, so this strip never appears mid-round. */}
       {needsNoArranging && (
-        <div role="status" className="rounded-lg border border-emerald-700/50 bg-emerald-900/30 px-2 text-center text-[13px] leading-[1.35] [:lang(km)_&]:leading-[1.55] text-emerald-300">{dealtSpecialHand === 'three-wildcards'
+        <div role="status" className="rounded-lg border border-emerald-700/50 bg-emerald-900/30 px-2 text-center text-[13px] leading-[1.35] [:lang(km)_&]:leading-[1.55] text-emerald-300">{dealtSpecialHand.id === 'three-wildcards'
           ? t("Three wildcards! This special hand needs no arranging. You can confirm now.")
           : t("Four of a kind! This special hand needs no arranging. You can confirm now.")}</div>
       )}
@@ -297,8 +299,10 @@ export default function HandArrangement({ hand, onConfirm, onArrangementChange, 
               <p className="rounded-lg border border-rose-700/50 bg-rose-900/30 p-2 text-center text-sm text-rose-300">{t("⚠️ Invalid arrangement! Top layer cannot be stronger than middle, and middle cannot be stronger than bottom.")}</p>
             ) : (
               <div className="text-center text-sm text-slate-400">
-                <p>{t("All cards placed!")}</p>
-                <p>{t("Click a placed card to return it to your hand")}</p>
+                {boom
+                  ? <p role="status" className="mb-1 rounded-lg border border-emerald-700/50 bg-emerald-900/30 p-2 text-emerald-300">{t("boom.ready", { points: boom.points })}</p>
+                  : <p>{t("All cards placed!")}</p>}
+                <p>{t("Tap a placed card to return it to your hand")}</p>
               </div>
             )}
           </section>

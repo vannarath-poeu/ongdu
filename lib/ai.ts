@@ -10,11 +10,12 @@ import {
   evaluateHand,
   createEmptyArrangement,
   validateArrangement,
-  hasSpecialHand,
 } from './game-logic';
 import {
   findBestArrangementsByEV,
   findBestArrangementWithRisk,
+  rankSpecialHandLayouts,
+  rankSpecialHandDiscards,
   chooseDiscardWithRisk,
 } from './expected-value';
 
@@ -28,15 +29,9 @@ function scoreArrangement(arrangement: PlayerArrangement): number {
     return -Infinity;
   }
   
-  // Validate layer ordering. Four of a kind and three wildcards win in any order,
-  // but they always have a legal layout too, so the search only considers those.
+  // Validate layer ordering
   if (!validateArrangement(arrangement)) {
     return -Infinity;
-  }
-  
-  // Check for special hand (all nines, 4 of a kind OR three wildcards) - massive bonus!
-  if (hasSpecialHand({ arrangement })) {
-    return 10000; // Special hand is the best possible outcome
   }
   
   const topEval = evaluateHand(topCards);
@@ -52,6 +47,10 @@ function scoreArrangement(arrangement: PlayerArrangement): number {
   return handScore(topEval) + handScore(middleEval) + handScore(bottomEval);
 }
 
+// Opponent hands sampled by Easy, and by Medium for its discard, when a special hand
+// is possible. Whether a small Boom beats strong ordinary layers depends on them.
+const SPECIAL_HAND_SAMPLES = 200;
+
 // Find best arrangement for given 9 cards using brute force
 // With 9 cards arranged into 3 groups of 3, there are C(9,3) * C(6,3) * C(3,3) = 1680 combinations
 export function findBestArrangement(cards: Card[]): PlayerArrangement {
@@ -60,6 +59,9 @@ export function findBestArrangement(cards: Card[]): PlayerArrangement {
     return createEmptyArrangement();
   }
   
+  const special = rankSpecialHandLayouts(cards, 1, SPECIAL_HAND_SAMPLES);
+  if (special) return special[0].arrangement;
+
   let bestArrangement: PlayerArrangement | null = null;
   let bestScore = -Infinity;
   
@@ -168,6 +170,9 @@ export function chooseCardToDiscard(cards: Card[]): Card {
   if (cards.length !== 10) {
     return cards[0]; // Fallback
   }
+
+  const special = rankSpecialHandDiscards(cards, 1, SPECIAL_HAND_SAMPLES);
+  if (special) return special[0].discardedCard ?? cards[0];
 
   // Try removing each card and see which gives best arrangement
   let bestCardToRemove = cards[0];
